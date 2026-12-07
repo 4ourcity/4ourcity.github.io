@@ -3865,7 +3865,7 @@ const FMSAMPLE=[{sc:"푸른초",nm:"하늘",k:"m",n:4,p:22},{sc:"바다초",nm:"
 function g4CityPick(goSun){const live=g4FMOpen();
   modal("⚓ 교류할 도시를 고르세요",'<p>화물선은 한 달에 한 번, 한 도시로만 출발할 수 있어요.</p>'+
     '<div style="display:flex;gap:10px;margin-top:6px"><button id="g4cpS" style="flex:1;padding:14px 8px;border-radius:14px;border:2px solid #e8a33a;background:#fff8e6;font-size:16px"><div style="font-size:30px">☀️</div><b>햇살시</b><div class="fine">주문에 맞춰 팔고, 상점에서 사 와요</div></button>'+
-    '<button id="g4cpF" style="flex:1;padding:14px 8px;border-radius:14px;border:2px solid #2f7a55;background:#eef7f0;font-size:16px"><div style="font-size:30px">🏙️</div><b>친구 도시</b><div class="fine">'+(live?'값을 정해 팔고, 친구 물건을 사요':'🔒 선생님이 열어 주면 진짜 친구와 교류해요 (지금은 미리 보기)')+'</div></button></div>',[{t:"닫기"}]);
+    '<button id="g4cpF" style="flex:1;padding:14px 8px;border-radius:14px;border:2px solid #2f7a55;background:#eef7f0;font-size:16px"><div style="font-size:30px">🏙️</div><b>친구 도시</b><div class="fine">'+(live?'값을 정해 팔고, 친구 물건을 사요':(typeof g4MktWhy==='function'?g4MktWhy(1):'🔒 미리 보기'))+'</div></button></div>',[{t:"닫기"}]);
   $("g4cpS").onclick=()=>{$("veil").hidden=true;setTimeout(goSun,30)};$("g4cpF").onclick=()=>{$("veil").hidden=true;setTimeout(g4FriendMarket,30)}}
 function g4FMRange(k){return[Math.max(1,Math.round(SHOP3[k]*FMMIN)),Math.round(SHOP3[k]*FMMAX)]}
 function g4FriendMarket(){const fm=g4FM(),live=g4FMOpen(),M=g4M3();if(live&&fm.mine.some(x=>x.pv)){fm.mine=fm.mine.filter(x=>!x.pv);save()}const shelf=live?(fm.shelf||[]):FMSAMPLE;
@@ -3878,7 +3878,7 @@ function g4FriendMarket(){const fm=g4FM(),live=g4FMOpen(),M=g4M3();if(live&&fm.m
       '<div style="display:flex;gap:6px;margin-top:6px"><button id="g4fmOK" style="flex:1;padding:6px;border-radius:8px;background:#2f7a55;color:#fff">진열대에 올리기</button><button id="g4fmCancel" style="padding:6px 10px;border-radius:8px">취소</button></div></div>'}
     return '<button class="g4fmAdd" data-i="'+i+'" style="width:100%;padding:8px;margin:4px 0;border-radius:10px;border:1.5px dashed #b9ab8c;background:#fff;color:#8a7a5a">＋ 팔 물건 올리기</button>'};
   const fRow=(x,i)=>{const on=!!fm.cart[i],can=on||cartN+x.n<=SHIPCAP;return '<label style="display:flex;align-items:center;gap:8px;margin:4px 0;padding:7px 9px;background:'+(on?'#e5f4e4':'#faf6ec')+';border-radius:10px;'+(can?'cursor:pointer':'opacity:.45')+'"><input type="checkbox" class="g4fmC" data-i="'+i+'"'+(on?' checked':'')+(can?'':' disabled')+' style="width:20px;height:20px"><img src="assets/'+M3I[x.k]+'.webp" style="width:32px;height:32px"><span style="flex:1"><b>'+x.sc+' '+x.nm+' 시장님</b> · '+M3N[x.k]+' '+x.n+'개<br><span class="fine">1개 💰'+x.p+' '+(x.p<SHOP3[x.k]?'(햇살시보다 싸요)':x.p>SHOP3[x.k]?'(햇살시보다 비싸요)':'(햇살시와 같아요)')+'</span></span><b style="color:#c0392b">−💰'+x.n*x.p+'</b></label>'};
-  modal("🏙️ 친구 도시 장터"+(live?"":" · 미리 보기"),(live?'':'<p style="background:#fff4d6;padding:7px 9px;border-radius:9px;font-weight:700">🔒 지금은 미리 보기예요. 선생님이 열어 주면 다른 학교 친구들과 진짜로 사고팔 수 있어요.</p>')+
+  modal("🏙️ 친구 도시 장터"+(live?"":" · 미리 보기"),(live?'':'<p style="background:#fff4d6;padding:7px 9px;border-radius:9px;font-weight:700">'+(typeof g4MktWhy==='function'?g4MktWhy(0):'🔒 미리 보기예요.')+'</p>')+
     '<div style="font-weight:700;margin:6px 0 2px">📤 내 진열대 · 팔 물건 <span class="fine">('+fm.mine.length+'/'+FMSLOT+'칸 · 값은 내가 정해요)</span></div>'+[0,1,2,3].filter(i=>i<=fm.mine.length&&i<FMSLOT).map(mySlot).join("")+
     '<p class="fine" style="margin:2px 0 8px">값이 비싸면 사려는 친구가 적고, 싸면 금방 팔려요. 팔린 돈은 다음 달에 들어와요.</p>'+
     '<div style="font-weight:700;margin:6px 0 2px">📥 친구들 진열대 · 살 물건 <span class="fine">('+cartN+'/'+SHIPCAP+'칸)</span></div>'+shelf.map(fRow).join("")+
@@ -6787,6 +6787,40 @@ function g4RdDir(r,c){const run=(dr,dc)=>{let n=0;for(let i=1;i<6;i++){if(g4IsRd
 {const _gr=g4Road;g4Road=function(r,c){let dir=null;try{dir=g4RdDir(r,c)}catch(e){}if(!dir)return _gr.apply(this,arguments);const _irt=isRoadT;
   const par=(a,b)=>{try{return _irt(a,b)&&g4RdDir(a,b)===dir}catch(e){return false}};/* 옆 칸이 같은 방향으로 나란히 뻗은 길일 때만 */
   isRoadT=(a,b)=>((dir==="v"&&a===r&&Math.abs(b-c)===1&&par(a,b))||(dir==="h"&&b===c&&Math.abs(a-r)===1&&par(a,b)))?false:_irt(a,b);try{return _gr.apply(this,arguments)}finally{isRoadT=_irt}}}
+/* ===================== 12/7 친구 도시 장터: Firebase(Firestore)로 진짜 연결 =====================
+   - 아이디(별명#번호)로 로그인한 도시만 진짜 장터에 들어가요. 이 기기에서만 하는 도시는 미리 보기.
+   - 매물: market/{자동} {uid(로그인 uid),aid(아이디),sc(도시 이름),nm(별명),k,n,p,at,st:"on"|"sold",buyer}
+   - 선생님 켜기/끄기: config/app {market:true|false, board:true|false} (관리실에서 바꿔요. 없으면 장터 켜짐, 자랑 게시판 꺼짐) */
+const MKT={on:true,board:false,ld:false};
+function g4MktLive(){return !!(typeof ACCT!=="undefined"&&ACCT.db&&ACCT.fb&&ACCT.id&&ACCT.uid&&MKT.on)}
+function g4MktCfg(){if(MKT.ld||typeof ACCT==="undefined"||!ACCT.db)return;MKT.ld=true;
+  ACCT.db.collection("config").doc("app").get().then(d=>{const v=d.exists?d.data():{};MKT.on=v.market!==false;MKT.board=v.board===true}).catch(()=>{MKT.ld=false})}
+{const _alM=afterLogin;afterLogin=function(){const r=_alM.apply(this,arguments);try{g4MktCfg()}catch(e){}return r}}
+g4FMOpen=function(){const fm=S&&S.g4&&S.g4.fm;if(fm&&fm.fake)return true;return g4MktLive()};
+function g4MktCity(){const c=S&&S.g4&&S.g4.s8&&S.g4.s8.city;const ok=c&&!(typeof BAD!=="undefined"&&BAD.some(w=>String(c).toLowerCase().includes(w)))&&!/\d{3,}/.test(c);return String(ok?c:"친구 도시").slice(0,12)}
+{const _me=g4FMMe;g4FMMe=function(){const r=_me.apply(this,arguments);if(g4MktLive()&&!(S.g4.fm&&S.g4.fm.fake)){r.uid=ACCT.uid;r.aid=ACCT.id;r.sc=g4MktCity();r.nm=String(ACCT.nick||"시장님").slice(0,8)}return r}}
+const FMB_FS={
+  col(){return ACCT.db.collection("market")},
+  async shelf(uid,kinds,n){const now=Date.now();const q=await TMO(this.col().orderBy("at","desc").limit(120).get(),12000);
+    const L=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.st==="on"&&now-x.at<FMEXP&&x.uid!==ACCT.uid&&x.aid!==ACCT.id&&kinds.includes(x.k));
+    for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L.slice(0,n)},
+  async post(x){const d={uid:ACCT.uid,aid:String(ACCT.id).slice(0,60),sc:g4MktCity(),nm:String(ACCT.nick||"시장님").slice(0,8),k:x.k,n:Math.round(x.n),p:Math.round(x.p),at:Date.now(),st:"on"};
+    const r=await TMO(this.col().add(d),12000);return r.id},
+  async buy(id){const ref=this.col().doc(id);
+    return ACCT.db.runTransaction(async t=>{const s=await t.get(ref);if(!s.exists)return false;const x=s.data();if(x.st!=="on"||Date.now()-x.at>FMEXP||x.uid===ACCT.uid)return false;t.update(ref,{st:"sold",buyer:ACCT.uid});return true})},
+  async mine(){const q=await TMO(this.col().where("aid","==",ACCT.id).get(),12000),now=Date.now();
+    return q.docs.map(d=>{const x={id:d.id,...d.data()};if(x.st==="on"&&now-x.at>FMEXP)x.st="back";return x})},
+  async cancel(id){const ref=this.col().doc(id);try{return await ACCT.db.runTransaction(async t=>{const s=await t.get(ref);if(!s.exists||s.data().st!=="on"||s.data().uid!==ACCT.uid)return false;t.delete(ref);return true})}catch(e){return false}},
+  async done(id){try{await this.col().doc(id).delete()}catch(e){}}};
+["shelf","post","buy","mine","cancel","done"].forEach(f=>{const loc=FMB[f];FMB[f]=function(){const real=g4MktLive()&&!(S.g4&&S.g4.fm&&S.g4.fm.fake);return real?FMB_FS[f].apply(FMB_FS,arguments):loc.apply(FMB,arguments)}});
+/* 자랑 게시판은 선생님이 관리실에서 열어야 써요 (반 테스트 뒤에 열기로 함) */
+{const _bo=boastOpen;boastOpen=function(){if(typeof ACCT!=="undefined"&&ACCT.db&&!MKT.board){modal("📸 도시 자랑하기",'<p>자랑 게시판은 <b>선생님이 열어 주면</b> 쓸 수 있어요. 조금만 기다려 주세요!</p>',[{t:"닫기"}]);return}return _bo.apply(this,arguments)}}
+
+function g4MktWhy(short){const A=typeof ACCT!=="undefined"?ACCT:{};
+  if(!A.db)return short?"🔒 인터넷 서버에 연결되면 진짜 친구와 교류해요 (지금은 미리 보기)":"🔒 지금은 미리 보기예요. 인터넷 서버에 연결되면 다른 친구들과 진짜로 사고팔 수 있어요.";
+  if(!A.id)return short?"🔒 아이디(별명#번호)로 들어오면 진짜 친구와 교류해요 (지금은 미리 보기)":"🔒 지금은 미리 보기예요. 처음 화면에서 아이디(별명#번호)를 만들어 들어오면 다른 친구들과 진짜로 사고팔 수 있어요.";
+  if(!MKT.on)return short?"🔒 선생님이 장터를 잠시 닫았어요 (지금은 미리 보기)":"🔒 선생님이 친구 장터를 잠시 닫았어요. 지금은 미리 보기예요.";
+  return short?"🔒 미리 보기":"🔒 지금은 미리 보기예요."}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
