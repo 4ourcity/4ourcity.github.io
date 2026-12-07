@@ -5830,9 +5830,9 @@ setInterval(()=>{try{if(!G4||!S||!S.g4)return;const G=S.g4;if(G.musTip2||!G.musS
 function g4TrOpen(){const G=S&&S.g4;return !!(G4&&G&&G.tr&&G.tr.open)}
 function g4PostB(){return bList().find(x=>x.type==="post"&&!x.building)}
 if(G4&&DEFS.post){DEFS.post.w=0;DEFS.post.tip="편지와 택배를 보내고 받는 곳이에요. 이웃 도시 햇살시와 소식과 물건을 주고받아요."}
-{const _bv103=baseVis;baseVis=function(t){if(G4&&t==="post")return g4TrOpen()&&!!(S.g4.postIntro||bList().some(x=>x.type==="post"));return _bv103.apply(this,arguments)}}
+{const _bv103=baseVis;baseVis=function(t){if(G4&&t==="post")return g4TrOpen()&&!!(g4PostOK()||bList().some(x=>x.type==="post"));return _bv103.apply(this,arguments)}}
 {const _tco103=tcatOf;tcatOf=function(t){if(G4&&t==="post")return "pub";return _tco103.apply(this,arguments)}}
-{const _il103=isLocked;isLocked=function(t){if(G4&&t==="post")return !g4TrOpen()||!S.g4.postIntro||bList().some(x=>x.type==="post");return _il103.apply(this,arguments)}}
+{const _il103=isLocked;isLocked=function(t){if(G4&&t==="post")return !g4TrOpen()||!g4PostOK()||bList().some(x=>x.type==="post");return _il103.apply(this,arguments)}}
 {const _lm103=lockMsg;lockMsg=function(t){if(G4&&t==="post")return bList().some(x=>x.type==="post")?"우체국은 하나면 충분해요.":"햇살시에서 편지가 올 때 지을 수 있어요.";return _lm103.apply(this,arguments)}}
 /* 편지가 햇살시에서 우체국으로 날아와요 */
 function g4PostFly(msg,ico){try{const x=g4PostB();if(!x)return;const z=view.z,q=wpos(x.r+.5,x.c+.5),tx=q.x*z+view.x,ty=q.y*z+view.y-TW*.5*z;
@@ -6410,7 +6410,7 @@ function g4WaitNext(){const G=S&&S.g4;if(!G||g4S3())return false;const P=G.pub||
 {const ONCE=new Set(["fire","police","hospital","school","post","port","store4","stage8","gate8","mapboard","tower","farm4","bakery","mart","culture4","survey",...FACSEQ]);
  const _nl=window.g4NowList;window.g4NowList=function(){const L=_nl.apply(this,arguments);try{const G=S.g4;const out=L.filter(k=>!(ONCE.has(k)&&k!=="survey"&&bList().some(x=>x.type===k)));if(G.nowK)G.nowK=G.nowK.filter(x=>!(ONCE.has(x.k)&&x.k!=="survey"&&bList().some(y=>y.type===x.k)));return out}catch(e){return L}}}
 /* 우체국 카드는 시우가 우체국 이야기를 한 뒤에만 칸에 보여요 */
-{const _tlP=tcatList;tcatList=function(c){const L=_tlP.apply(this,arguments);try{if(G4&&S&&S.g4&&!S.g4.postIntro&&!bList().some(x=>x.type==="post"))return L.filter(t=>t!=="post")}catch(e){}return L}}
+{const _tlP=tcatList;tcatList=function(c){const L=_tlP.apply(this,arguments);try{if(G4&&S&&S.g4&&!g4PostOK()&&!bList().some(x=>x.type==="post"))return L.filter(t=>t!=="post")}catch(e){}return L}}
 
 /* 가게 '재료가 모자라요'는 달이 바뀔 때만 다시 셌어요. 그 뒤 농산물을 거두거나 사 오면 바로 채워서 표시를 지워요 */
 setInterval(()=>{try{if(!G4||!S||!S.g4||!g4ShopNeedOn())return;const M=g4M3();let fix=0;
@@ -6855,6 +6855,12 @@ function g4FMIntroLines(){const live=g4FMOpen();
 setInterval(()=>{try{const G=S&&S.g4;if(!G4||!G||!G.tr||(G.tr.done||0)<3||G.tr.fAnn||!g4Port())return;const SD=g4ShipD();if(SD.st==="away")return;
   if(!$("veil").hidden||!$("elder").hidden||(typeof g4UserBusy==="function"&&g4UserBusy())||(typeof SAYQ!=="undefined"&&SAYQ.length))return;
   G.tr.fAnn=1;save();g4Say(g4FMIntroLines(),()=>{try{const P=bList().find(x=>x.type==="port");if(P){centerOn(P.r,P.c);clampView();update()}}catch(e){}})}catch(e){}},7000);
+
+/* 12/8: 햇살시 편지를 기다리는데(기술 교류) 우체국이 없으면 — 개발자 모드로 시점을 되돌린 경우 등 — 우체국을 고를 수 있게 하고 시우가 꼭 알려 줘요 */
+function g4PostOK(){const G=S&&S.g4;return !!(G&&(G.postIntro||(G.tech&&G.tech.pend)))}
+setInterval(()=>{try{const G=S&&S.g4;if(!G4||!G||!(G.tech&&G.tech.pend)||G.postIntro||bList().some(x=>x.type==="post"))return;
+  if(!$("veil").hidden||!$("elder").hidden||(typeof g4UserBusy==="function"&&g4UserBusy())||(typeof SAYQ!=="undefined"&&SAYQ.length))return;
+  G.postIntro=1;save();update();g4PostAsk()}catch(e){}},6000);
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
