@@ -3287,7 +3287,12 @@ function g4PubTick(){const G=S.g4;if(!G||!$("veil").hidden||!$("elder").hidden)r
   if(!P.all&&P.ok.length===PUBT.length&&PUBT.every(t=>bList().some(x=>x.type===t&&!x.building))){P.all=1;P.allM=S.seasonsTotal;save();
     g4Say(["공공기관 네 곳을 모두 지었어요! 이제 주민들이 불이 나도, 아파도, 밤길도, 학교도 걱정이 줄었어요.","공공기관은 주민 모두를 위해 시의 돈(세금)으로 지어요. 그래서 꼭 필요한 곳부터 차례로 짓는 게 중요해요.","🎉 수고했어요! 다음 달에는 새 이야기가 기다리고 있어요."]);return}
   if(!(G.unl&&G.unl.shop)&&P.all&&(P.allM==null||S.seasonsTotal>P.allM)){G.unl.shop=1;G.shopM=S.seasonsTotal;save();update();
-    g4Say(["이제 '쉼터·가게' 칸에서 빵집과 마트를 지을 수 있어요! 가게는 일자리가 되고, 가게 근처 집은 빌라로 자라요."],()=>pulse("bakery"))}}
+    g4ShopSay()}}
+/* 12/7: 가게가 열린 걸 시우가 꼭 알려 줘요 — 다른 창과 겹쳐 말이 묻히면, 화면이 비었을 때 다시 말해요 */
+function g4ShopSay(){const G=S.g4;if(!G||G.shopSaid)return;G.shopSaid=-1;
+  g4Say(["이제 '쉼터·가게' 칸에서 빵집과 동네 마트를 지을 수 있어요! 가게는 주민들의 일자리가 되고, 가게 근처 집은 빌라로 자라요.","빵집과 동네 마트를 하나씩 지어 보세요. 지금 할 일 칸에 무엇이 남았는지 보여 줘요."],()=>{G.shopSaid=1;save();pulse(bList().some(x=>x.type==="bakery")?"mart":"bakery")})}
+setInterval(()=>{try{const G=S&&S.g4;if(!G4||!G||!(G.unl&&G.unl.shop)||G.shopSaid===1)return;if(bList().some(x=>x.type==="bakery")&&bList().some(x=>x.type==="mart")){G.shopSaid=1;return}
+  if(!$("veil").hidden||!$("elder").hidden||(typeof g4UserBusy==="function"&&g4UserBusy())||(typeof SAYQ!=="undefined"&&SAYQ.length))return;G.shopSaid=0;g4ShopSay()}catch(e){}},6000);
 function g4PubOpen(){const P=g4Pub();const left=PUB4.filter(x=>!P.ok.includes(x.t));if(!left.length)return;const first=!P.ok.length;
   const head=first?'<p style="background:#eef6ef;border-radius:10px;padding:8px 10px"><b>시우:</b> 도시가 커지자 주민들이 여러 가지를 부탁해요. 모두 주민들에게 꼭 필요한 <b>공공기관</b>이에요. 그런데 공공기관을 지을 <b>자재</b><img src=\"assets/ic_crate.webp\" alt=\"\" style=\"width:22px;vertical-align:-5px;margin:0 2px\">가 지금 <b>한 곳 몫</b>밖에 없어요. 자재는 이웃 도시에서 사 와요. 우리 도시에는 아직 자재를 만드는 곳이 없거든요. 무엇을 먼저 지을까요?</p>'
     :'<p style="background:#eef6ef;border-radius:10px;padding:8px 10px"><b>시우:</b> 남은 부탁 가운데 무엇이 가장 급할까요?</p>';
@@ -3561,7 +3566,10 @@ function g4Todo(){const G=S&&S.g4;if(!G)return{t:"🏙️ 도시 가꾸기",say:
   if(G.mw.length){const id=G.mw[0],d=MWDIR[id];if(d&&!g4SurvIn(d,true))return{t:"📐 "+DIRNM[d]+"에 측량소 짓기",say:DIRNM[d]+" 땅을 재려면 "+DIRNM[d]+"에 측량소가 있어야 해요. "+(d==="N"?"북쪽에 있는 새솔동에 지어 보세요.":"방위표를 보고 "+DIRNM[d]+"에 있는 동을 찾아 지어 보세요."),p:"survey"};
     if(/^m\d/.test(id)){const n=["m1","m2","m3","m4","m5"].filter(x=>G.md.includes(x)).length;return{t:"📐 측량 민원 풀기 "+n+"/5",say:"민원함에 측량 민원이 와 있어요. 「📮 민원함」을 눌러 「풀어 보기」를 해 보세요. 동서남북 땅을 모두 재야 공장을 지을 새 땅을 찾을 수 있어요.",p:null,go:()=>g4MwOpen()}}
     return{t:"📮 민원 풀기 ("+G.mw.length+"개)",say:"민원함에 주민의 부탁이 와 있어요. 한 달 안에 들어주지 않으면 주민들이 실망해요. 오른쪽 「📮 민원함」을 눌러 보세요.",p:null,go:()=>g4MwOpen()}}
-  if(G.unl&&G.unl.shop&&bList().filter(x=>(x.type==="bakery"||x.type==="mart")&&!x.building).length<2)return{t:"🥖 가게 짓기",say:"'쉼터·가게' 칸에서 빵집과 동네 마트를 지어 보세요. 가게는 주민들의 일자리가 돼요.",p:"bakery"};
+  if(G.unl&&G.unl.shop){const hb=bList().some(x=>x.type==="bakery"),hm=bList().some(x=>x.type==="mart");/* 12/7: 남은 가게 이름을 콕 집어 알려 줘요 */
+    if(!hb&&!hm)return{t:"🥖 빵집·🛒 동네 마트 짓기 (0/2)",say:"'쉼터·가게' 칸에서 빵집과 동네 마트를 하나씩 지어 보세요. 먼저 빵집부터! 가게는 주민들의 일자리가 돼요.",p:"bakery"};
+    if(!hm)return{t:"🛒 동네 마트 짓기 (1/2)",say:"빵집은 다 지었어요! 이제 '쉼터·가게' 칸에서 「동네 마트」를 지어 보세요. 빵집과 다른 가게예요.",p:"mart"};
+    if(!hb)return{t:"🥖 빵집 짓기 (1/2)",say:"동네 마트는 다 지었어요! 이제 '쉼터·가게' 칸에서 「빵집」을 지어 보세요.",p:"bakery"}}
   const nx=MWSEQ.find(id=>!G.md.includes(id));if(nx&&MWPOP[nx]&&g4PopMax()<MWPOP[nx])return{t:"👥 주민 "+MWPOP[nx]+"명 모으기 ("+(pop()||0)+"명)",say:"주민이 "+MWPOP[nx]+"명이 되면 다음 측량 민원이 와요. 길 옆에 집을 더 짓고, 놀이터·공원·가게를 가까이 지어 주민들을 행복하게 해 주세요.",p:"house"};
   if(G.s3===1)return{t:"🏭 다음 달에 새 이야기",say:"「다음 달」을 누르면 새 이야기가 시작돼요!"};if(G.s3>=2){const f=g4FacDone(),M=g4M3(),mx=Math.max(M.w,M.m,M.p,M.f);
     if(G.tr&&G.tr.open){if(!g4Port())return{t:"⚓ 강가에 항구 짓기",say:"「공장·농장」 칸에서 ⚓ 항구를 골라 강가에 지어 보세요. 강을 따라 내려가면 바다로 이어져서, 화물선이 햇살시까지 갈 수 있어요.",go:()=>{TRAYCAT="work";update();setTool("port")}};if((G.tr.done||0)>=3&&G.s3end&&G.cult&&G.cult.open&&!bList().some(x=>x.type==="culture4"))return{t:"🎭 문화 센터 짓기",say:"「쉼터·가게」 칸에서 🎭 문화 센터를 골라 지어 보세요. 근처(8칸 안)에 사는 주민들이 아주 행복해져요.",go:()=>{TRAYCAT="rest";update();setTool("culture4")}};if((G.tr.done||0)>=3&&G.s3end&&!bList().some(x=>FAC4[x.type]&&(S.b[x.k].lv||1)>1))return{t:"⬆ 공장 하나 키우기",say:"공장을 눌러 「2단계로 키우기」를 해 보세요. 다른 공장에서 만든 자재로 새 기계를 들여오면, 한 달에 더 많이 만들 수 있어요.",go:()=>{const f=bList().find(x=>FAC4[x.type]);if(f){centerOn(f.r+.5,f.c+.5);showInfo(f)}}};if((G.tr.done||0)>=3&&G.s3end)return{t:"🏙️ 도시 가꾸기",say:"행복 칸을 눌러 주민들이 무엇을 불편해하는지 살펴보고, 도시를 더 살기 좋게 가꿔 보세요.",p:null};return{t:"🤝 햇살시와 교류 "+Math.min(3,G.tr.done||0)+"/3",say:"⚓ 항구를 눌러 팔 것과 살 것을 화물선에 싣고 출발시켜 보세요. 배는 한 달에 한 번 출발하고 다음 달에 돌아와요.",go:()=>g4PortOpen()}}
