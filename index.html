@@ -6800,23 +6800,26 @@ function g4RdDir(r,c){const run=(dr,dc)=>{let n=0;for(let i=1;i<6;i++){if(g4IsRd
    - 매물: market/{자동} {uid(로그인 uid),aid(아이디),sc(도시 이름),nm(별명),k,n,p,at,st:"on"|"sold",buyer}
    - 선생님 켜기/끄기: config/app {market:true|false, board:true|false} (관리실에서 바꿔요. 없으면 장터 켜짐, 자랑 게시판 꺼짐) */
 const MKT={on:true,board:false,ld:false};
-function g4MktLive(){return !!(typeof ACCT!=="undefined"&&ACCT.db&&ACCT.fb&&ACCT.id&&ACCT.uid&&MKT.on)}
+/* 12/8: 공개 전 시험 기간 — 개발자 모드(DEV)는 아이디가 없어도 진짜 장터에 들어가요 (공개할 때 G4DEVMKT=false로) */
+const G4DEVMKT=true;
+function g4MktAid(){return String(ACCT.id||("dev-"+ACCT.uid)).slice(0,60)}
+function g4MktLive(){return !!(typeof ACCT!=="undefined"&&ACCT.db&&ACCT.fb&&ACCT.uid&&(ACCT.id||(G4DEVMKT&&typeof DEV!=="undefined"&&DEV))&&MKT.on)}
 function g4MktCfg(){if(MKT.ld||typeof ACCT==="undefined"||!ACCT.db)return;MKT.ld=true;
   ACCT.db.collection("config").doc("app").get().then(d=>{const v=d.exists?d.data():{};MKT.on=v.market!==false;MKT.board=v.board===true}).catch(()=>{MKT.ld=false})}
 {const _alM=afterLogin;afterLogin=function(){const r=_alM.apply(this,arguments);try{g4MktCfg()}catch(e){}return r}}
 g4FMOpen=function(){const fm=S&&S.g4&&S.g4.fm;if(fm&&fm.fake)return true;return g4MktLive()};
 function g4MktCity(){const c=S&&S.g4&&S.g4.s8&&S.g4.s8.city;const ok=c&&!(typeof BAD!=="undefined"&&BAD.some(w=>String(c).toLowerCase().includes(w)))&&!/\d{3,}/.test(c);return String(ok?c:"친구 도시").slice(0,12)}
-{const _me=g4FMMe;g4FMMe=function(){const r=_me.apply(this,arguments);if(g4MktLive()&&!(S.g4.fm&&S.g4.fm.fake)){r.uid=ACCT.uid;r.aid=ACCT.id;r.sc=g4MktCity();r.nm=String(ACCT.nick||"시장님").slice(0,8)}return r}}
+{const _me=g4FMMe;g4FMMe=function(){const r=_me.apply(this,arguments);if(g4MktLive()&&!(S.g4.fm&&S.g4.fm.fake)){r.uid=ACCT.uid;r.aid=g4MktAid();r.sc=g4MktCity();r.nm=String(ACCT.nick||(DEV?"선생님":"시장님")).slice(0,8)}return r}}
 const FMB_FS={
   col(){return ACCT.db.collection("market")},
   async shelf(uid,kinds,n){const now=Date.now();const q=await TMO(this.col().orderBy("at","desc").limit(120).get(),12000);
-    const L=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.st==="on"&&now-x.at<FMEXP&&x.uid!==ACCT.uid&&x.aid!==ACCT.id&&kinds.includes(x.k));
+    const L=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.st==="on"&&now-x.at<FMEXP&&x.uid!==ACCT.uid&&x.aid!==g4MktAid()&&kinds.includes(x.k));
     for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L.slice(0,n)},
-  async post(x){const d={uid:ACCT.uid,aid:String(ACCT.id).slice(0,60),sc:g4MktCity(),nm:String(ACCT.nick||"시장님").slice(0,8),k:x.k,n:Math.round(x.n),p:Math.round(x.p),at:Date.now(),st:"on"};
+  async post(x){const d={uid:ACCT.uid,aid:g4MktAid(),sc:g4MktCity(),nm:String(ACCT.nick||(DEV?"선생님":"시장님")).slice(0,8),k:x.k,n:Math.round(x.n),p:Math.round(x.p),at:Date.now(),st:"on"};
     const r=await TMO(this.col().add(d),12000);return r.id},
   async buy(id){const ref=this.col().doc(id);
     return ACCT.db.runTransaction(async t=>{const s=await t.get(ref);if(!s.exists)return false;const x=s.data();if(x.st!=="on"||Date.now()-x.at>FMEXP||x.uid===ACCT.uid)return false;t.update(ref,{st:"sold",buyer:ACCT.uid});return true})},
-  async mine(){const q=await TMO(this.col().where("aid","==",ACCT.id).get(),12000),now=Date.now();
+  async mine(){const q=await TMO(this.col().where("aid","==",g4MktAid()).get(),12000),now=Date.now();
     return q.docs.map(d=>{const x={id:d.id,...d.data()};if(x.st==="on"&&now-x.at>FMEXP)x.st="back";return x})},
   async cancel(id){const ref=this.col().doc(id);try{return await ACCT.db.runTransaction(async t=>{const s=await t.get(ref);if(!s.exists||s.data().st!=="on"||s.data().uid!==ACCT.uid)return false;t.delete(ref);return true})}catch(e){return false}},
   async done(id){try{await this.col().doc(id).delete()}catch(e){}}};
@@ -6829,6 +6832,9 @@ function g4MktWhy(short){const A=typeof ACCT!=="undefined"?ACCT:{};
   if(!A.id)return short?"🔒 아이디(별명#번호)로 들어오면 진짜 친구와 교류해요 (지금은 미리 보기)":"🔒 지금은 미리 보기예요. 처음 화면에서 아이디(별명#번호)를 만들어 들어오면 다른 친구들과 진짜로 사고팔 수 있어요.";
   if(!MKT.on)return short?"🔒 선생님이 장터를 잠시 닫았어요 (지금은 미리 보기)":"🔒 선생님이 친구 장터를 잠시 닫았어요. 지금은 미리 보기예요.";
   return short?"🔒 미리 보기":"🔒 지금은 미리 보기예요."}
+
+/* 12/8: 진짜 장터에 연결돼 있으면 개발자 모드로 쓴 도시도 막지 않아요 (공개 전 시험 기간) */
+{const _blk=g4FMBlocked;g4FMBlocked=function(){if(G4DEVMKT&&g4MktLive())return false;return _blk.apply(this,arguments)}}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
