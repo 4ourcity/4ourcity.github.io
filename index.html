@@ -3846,7 +3846,11 @@ function g4ShipGo(){const tr=g4Tr(),SD=g4ShipD(),Q=g4LoadSum(),M=g4M3();if(SD.st
   const sTxt=sent.map(o=>M3N[o.k]+" "+o.n+"개").join(", ");LOAD={sel:{},buy:{w:0,m:0,p:0,f:0}};save();update();
   $("veil").hidden=true;$("modal").innerHTML="";try{sfx("coin")}catch(e){}
   g4ShipTrip("send",sent.length?"🚢 화물선이 햇살시에 "+sTxt+"를 내려놓고 💰"+Q.pay+"을 받았어요!":"🚢 화물선이 햇살시에 도착했어요. 사 올 자재를 싣고 다음 달에 돌아와요.",null);
-  if(tr.done===1)setTimeout(()=>g4Say(["화물선이 출발했어요! 남는 것은 보내고 모자란 것은 받아 오며 두 도시가 서로 도와요. 배는 다음 달에 돌아와요."]),400);else toast("🚢 화물선이 출발했어요! 다음 달에 돌아와요.")}
+  const dn=tr.done;/* 12/8: 물건 교류는 3번 — 몇 번째인지 시우가 짚어 줘요 */
+  if(dn===1)setTimeout(()=>g4Say(["화물선이 출발했어요! 남는 것은 보내고 모자란 것은 받아 오며 두 도시가 서로 도와요. 배는 다음 달에 돌아와요.","📦 물건 교류는 모두 3번 해요. 지금 1번째예요! 한 달에 한 번씩, 배가 돌아오면 다시 보내요."]),400);
+  else if(dn===2)setTimeout(()=>g4Say(["📦 물건 교류 2번째! 화물선이 출발했어요. 이제 한 번만 더 하면 돼요."]),400);
+  else if(dn===3)setTimeout(()=>g4Say(["📦 물건 교류 3번을 모두 마쳤어요! 화물선이 돌아오면 햇살시와의 교류를 정리해요."]),400);
+  else toast("🚢 화물선이 출발했어요! 다음 달에 돌아와요.")}
 /* 「다음 달」: 배가 사 온 자재를 싣고 돌아와요 */
 {const _gm8=g4Month;g4Month=function(){_gm8();if(!G4||!S||!S.g4||!S.g4.tr)return;const SD=g4ShipD();if(SD.st!=="away"||S.seasonsTotal<=SD.at)return;
   const M=g4M3(),b=SD.buy||{},L=M3K.filter(k=>b[k]);L.forEach(k=>M[k]=Math.min(g4Cap(),M[k]+b[k]));SD.st="dock";SD.buy=null;SD.back=1;save();update();
@@ -3868,7 +3872,7 @@ function g4FMOpen(){return !!(S.g4&&S.g4.fm&&S.g4.fm.live)}/* Firebase 연결 + 
 function g4FM(){const G=S.g4;G.fm=G.fm||{mine:[],cart:{},draft:null};return G.fm}
 const FMSAMPLE=[{sc:"푸른초",nm:"하늘",k:"m",n:4,p:22},{sc:"바다초",nm:"별",k:"p",n:3,p:30},{sc:"산들초",nm:"솔",k:"w",n:6,p:12},{sc:"햇빛초",nm:"구름",k:"p",n:5,p:24}];
 {const _po9=g4PortOpen;g4PortOpen=function(){const tr=g4Tr(),SD=g4ShipD();if(SD.st==="away"||(tr.done||0)<3){_po9();return}
-  if(!tr.fAnn){tr.fAnn=1;save();$("veil").hidden=true;g4Say(["햇살시와 교류를 세 번 했어요! 두 도시가 서로 도우며 함께 자라고 있어요."],()=>g4CityPick(_po9));return}
+  if(!tr.fAnn){tr.fAnn=1;save();$("veil").hidden=true;g4Say(g4FMIntroLines(),()=>g4CityPick(_po9));return}
   g4CityPick(_po9)}}
 function g4CityPick(goSun){const live=g4FMOpen();
   modal("⚓ 교류할 도시를 고르세요",'<p>화물선은 한 달에 한 번, 한 도시로만 출발할 수 있어요.</p>'+
@@ -6618,11 +6622,14 @@ setInterval(()=>{try{const tr=G4&&S&&S.g4&&S.g4.tr;if(!tr||tr.portM==null||tr.sh
 function g4TrSteps(){try{const G=S.g4;if(!G4||!G||!g4S3()||G.s3end||G.s3doneM!=null)return null;const tr=G.tr;if(!tr||!tr.open)return null;const T=G.tech||{};
   const farm=bList().some(x=>x.type==="farm4"&&!x.building),d=Math.min(3,tr.done||0),a=d>=3,b=!!T.first&&(!!G.green||!farm),c=!!(G.cult&&G.cult.open);
   const now=!T.first?(d<1?0:1):!b?1:!c?(d<2?0:2):!a?0:-1;
-  return [["📦 물건 교류 "+d+"/3",a,now===0],["🛠️ 기술 교류",b,now===1],["🎭 문화 교류",c,now===2]]}catch(e){return null}}
+  /* 12/8: 한 달에 교류 하나씩 — 지금 하는 교류 하나만 크게, 아래에 전체 진행도(물건 3 + 기술 1 + 문화 1 = 5) */
+  const tot=d+(b?1:0)+(c?1:0);if(now<0)return null;
+  const lab=now===0?"🚢 물건 교류 "+d+"/3 · "+(3-d)+"번 더":now===1?"🛠️ 기술 교류 (햇살시 편지)":"🎭 문화 교류";
+  return {cur:lab,tot,dots:"●".repeat(tot)+"○".repeat(Math.max(0,5-tot))}}catch(e){return null}}
 {const _ms=g4MisSync;g4MisSync=function(){_ms.apply(this,arguments);try{const card=$("g4miscard");if(!card)return;let el=$("g4mistr");const L=g4TrSteps();
   if(!L){if(el)el.remove();return}
   if(!el){el=document.createElement("div");el.id="g4mistr";const md=card.querySelector(".md");card.insertBefore(el,md)}
-  const h=L.map(x=>'<span class="'+(x[1]?"dn":x[2]?"cur":"")+'">'+(x[1]?"✅ ":x[2]?"👉 ":"")+x[0]+'</span>').join("");if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}catch(e){}}}
+  const h='<span class="cur">👉 '+L.cur+'</span><span class="g4trp" title="햇살시 교류 진행도">'+L.dots+' 교류 '+L.tot+'/5</span>';if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}catch(e){}}}
 /* 🤝 햇살시 교류 구간의 「지금 할 일」을 한곳에서 차례대로 정해요 (가장 마지막에 덮어써요)
    항구 → (항구 지은 달) 다음 달 → 화물선 보내기 → (배가 떠나면) 다음 달 → … 3번
    사이사이: 우체국 짓기 · 햇살시 편지 기다리기 · 문화 교류 기다리기 · 정리 기다리기 */
@@ -6634,8 +6641,8 @@ function g4TrSteps(){try{const G=S.g4;if(!G4||!G||!g4S3()||G.s3end||G.s3doneM!=n
   if(tr.portM===S.seasonsTotal&&d===0)return NX("화물선","항구를 지었어요! 다음 달에 화물선이 항구로 와요.");
   if(T.pend&&!hasPost)return{t:"📮 우체국 짓기",say:"햇살시에서 편지를 보내려고 해요. 「공공기관」 칸에서 우체국을 지으면 편지가 도착해요.",p:"post"};
   if(T.pend&&hasPost)return{t:"✉️ 햇살시 편지 기다리기",say:"우체국에 햇살시 편지가 곧 도착해요. 잠깐 기다리거나 「다음 달」을 눌러요.",p:"next"};
-  if(SD.st==="away")return NX(d>=3?"정리":"화물선이 돌아와요","화물선이 햇살시에 가 있어요. 「다음 달」을 누르면 사 온 물건을 싣고 돌아와요.");
-  if(d<3)return{t:"🚢 화물선으로 물건 교류하기 ("+d+"/3)",say:"⚓ 항구를 눌러 팔 것·살 것을 고르고 「화물선 출발!」을 눌러요. 배는 한 달에 한 번 떠나요.",go:()=>g4PortOpen()};
+  if(SD.st==="away")return NX(d>=3?"정리":"화물선이 돌아와요 · 물건 교류 "+Math.min(3,d)+"/3","화물선이 햇살시에 가 있어요. 「다음 달」을 누르면 사 온 물건을 싣고 돌아와요."+(d<3?" 물건 교류는 "+(3-d)+"번 더 남았어요.":""));
+  if(d<3)return{t:"🚢 물건 교류 "+(d+1)+"번째 하기 ("+d+"/3)",say:"⚓ 항구를 눌러 팔 것·살 것을 고르고 「화물선 출발!」을 눌러요. 배는 한 달에 한 번 떠나요. 물건 교류를 3번 하면 다음 단계로 넘어가요. ("+(3-d)+"번 더!)",go:()=>g4PortOpen()};
   if(!T.first)return NX("햇살시 편지","다음 달에 햇살시에서 편지가 와요.");
   if(!G.green&&bList().some(x=>x.type==="farm4"&&!x.building))return NX("햇살시 농부","다음 달에 햇살시 농부들이 찾아와 유리 온실 기술을 알려 줘요(기술 교류).");
   if(!(G.cult&&G.cult.open))return NX("문화 교류","다음 달에 햇살시와 문화 교류 이야기가 시작돼요.");
@@ -6835,6 +6842,19 @@ function g4MktWhy(short){const A=typeof ACCT!=="undefined"?ACCT:{};
 
 /* 12/8: 진짜 장터에 연결돼 있으면 개발자 모드로 쓴 도시도 막지 않아요 (공개 전 시험 기간) */
 {const _blk=g4FMBlocked;g4FMBlocked=function(){if(G4DEVMKT&&g4MktLive())return false;return _blk.apply(this,arguments)}}
+
+/* 12/8: 교류 진행도 점 */
+{const st=document.createElement("style");st.textContent="#g4mistr span.g4trp{background:transparent!important;border:none!important;color:#2f7a55!important;letter-spacing:1px;padding:3px 2px!important}";document.head.appendChild(st)}
+/* 12/8: 친구 도시 교류가 열릴 때 시우 안내 (진짜 장터 / 미리 보기에 맞춰) */
+function g4FMIntroLines(){const live=g4FMOpen();
+  return ["햇살시와 물건 교류를 세 번 했어요! 두 도시가 서로 도우며 함께 자라고 있어요.",
+    live?"🏙️ 이제 햇살시뿐 아니라 다른 친구들의 도시와도 교류할 수 있어요! 항구에서 「🏙️ 친구 도시」를 골라 보세요."
+        :"🏙️ 다른 친구들의 도시와 교류하는 「친구 도시」 장터도 있어요. "+(typeof g4MktWhy==="function"?g4MktWhy(0).replace(/^🔒\s*/,""):"지금은 미리 보기예요."),
+    live?"남는 자재는 값을 정해서 진열하고, 친구가 올린 물건은 사 올 수 있어요. 값이 싸면 빨리 팔리고, 비싸면 늦게 팔려요. 팔린 돈은 다음 달에 들어와요."
+        :"미리 보기로 어떻게 사고파는지 둘러볼 수 있어요."]}
+setInterval(()=>{try{const G=S&&S.g4;if(!G4||!G||!G.tr||(G.tr.done||0)<3||G.tr.fAnn||!g4Port())return;const SD=g4ShipD();if(SD.st==="away")return;
+  if(!$("veil").hidden||!$("elder").hidden||(typeof g4UserBusy==="function"&&g4UserBusy())||(typeof SAYQ!=="undefined"&&SAYQ.length))return;
+  G.tr.fAnn=1;save();g4Say(g4FMIntroLines(),()=>{try{const P=bList().find(x=>x.type==="port");if(P){centerOn(P.r,P.c);clampView();update()}}catch(e){}})}catch(e){}},7000);
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
