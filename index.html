@@ -6947,6 +6947,11 @@ function g4XSeen(){const G=S.g4,m=S.seasonsTotal,f=G.xSeenM!==m;if(f){G.xSeenM=m
   return _po10.apply(this,arguments)}}
 /* 12/8: 고고학자 걷기 그림이 정면이라 길에서는 걷지 않아요 (대화·발굴 장면에만 나와요) */
 try{WK.forEach((P,i)=>{if(P.nm==="고고학자"){P.need=()=>false;setInterval(()=>{for(let j=WALK.length-1;j>=0;j--)if(WALK[j].p===i)WALK.splice(j,1)},2000)}})}catch(e){}
+/* 12/8: 위쪽 줄 맨 끝에 「💬 건의」 칸 — 누르면 「선생님께 말하기」 창 (도시 수첩 버튼도 그대로) */
+function g4FbChip(){const st=$("stats");if(!st||typeof fbOpen!=="function")return;let ch=$("g4fb");
+  if(!ch){ch=document.createElement("span");ch.className="chip";ch.id="g4fb";ch.style.cursor="pointer";ch.title="어렵거나 이상한 점, 바라는 점을 선생님께 보내요";ch.innerHTML="💬 건의";ch.onclick=()=>fbOpen()}
+  if(st.lastElementChild!==ch)st.appendChild(ch)}
+{const _u7=update;update=function(){_u7();if(G4&&S)try{g4FbChip()}catch(e){}}}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
