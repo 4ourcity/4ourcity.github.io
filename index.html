@@ -7066,6 +7066,47 @@ function g4BkStat(){const R=[];try{
   if(!ul){const p=md.querySelector("p");ul=document.createElement("ul");ul.style.lineHeight="1.7";if(p)p.replaceWith(ul);else md.insertBefore(ul,md.querySelector(".row"))}
   const v=B.st==="ok"?"+5":B.st==="dev"?"−"+Math.min(6,Math.round(3+(B.r-.65)*10)):"−3";
   const li=document.createElement("li");li.innerHTML='⚖️ '+(B.st==="ok"?"개발과 자연이 알맞아요":B.st==="dev"?"개발이 너무 많아요":"자연만 있고 개발이 너무 적어요")+' <b>('+v+')</b>'+(B.st==="ok"?"":' · 📖 도시 수첩에서 확인해요');ul.appendChild(li)}catch(e){}}}
+/* ===== 12/8: 아파트에 가려 신호등·버스 정류장을 못 지을 때 — 「🚗 막혀요」 창에서 바로 달기
+   🚦 신호등: 막힌 길 칸 길가에 바로 (빈 땅 필요 없음)
+   🚌 버스 정류장: 5칸 안 가장 가까운 빈 길가 칸에 자동으로 → 없으면 길가 정류장(길 위) ===== */
+function g4RdX(){const G=S.g4;G.rdx=G.rdx||{};return G.rdx}
+function g4BlkMid(r,c){let B=[];try{B=WIDEPRE&&WIDEPRE.length?WIDEPRE:g4Block(r,c)}catch(e){}if(!B.length)return[r,c];const RD=new Set(g4Red()),red=B.filter(k=>RD.has(k)),L=red.length?red:B;return L[Math.floor(L.length/2)].split(",").map(Number)}
+{const _te=g4TrafEff;g4TrafEff=function(k,raw){let v=_te.apply(this,arguments);try{const X=S.g4&&S.g4.rdx;if(!X)return v;const [r,c]=k.split(",").map(Number);let sg=false,bs=false;
+  for(const q in X){const [a,b]=q.split("|")[0].split(",").map(Number),o=X[q];if(o.t==="sig"&&Math.abs(a-r)<=2&&Math.abs(b-c)<=2)sg=true;if(o.t==="bus"&&o.m<S.seasonsTotal&&Math.abs(a-r)<=5&&Math.abs(b-c)<=5)bs=true}
+  if(bs&&!bList().some(x=>x.type==="bus6"&&!x.building&&(x.bornM==null||x.bornM<S.seasonsTotal)&&Math.abs(x.r-r)<=5&&Math.abs(x.c-c)<=5))v*=.55;
+  if(sg&&!bList().some(x=>x.type==="sig6"&&!x.building&&Math.abs(x.r-r)<=2&&Math.abs(x.c-c)<=2))v*=.8}catch(e){}return v}}
+function g4PayX(m,nm){if(DEV)return true;if(S.money<m){toast("💰 돈이 모자라요. ("+nm+" 💰"+m+" 필요)");return false}S.money-=m;return true}
+function g4SigHere(r,c){const [a,b]=g4BlkMid(r,c),X=g4RdX(),k=a+","+b+"|sig";
+  if(Object.keys(X).some(q=>{const [i,j]=q.split("|")[0].split(",").map(Number);return X[q].t==="sig"&&Math.abs(i-a)<=1&&Math.abs(j-b)<=1})||bList().some(x=>x.type==="sig6"&&Math.abs(x.r-a)<=1&&Math.abs(x.c-b)<=1)){toast("🚦 이 근처에는 이미 신호등이 있어요.");return}
+  const m=(DEFS.sig6&&DEFS.sig6.m)||15;if(!g4PayX(m,"신호등"))return;X[k]={t:"sig",m:S.seasonsTotal};g4S6Use("traf","sig");REDC=0;TRAFC=0;try{sfx("build")}catch(e){}
+  floats.push({r:a,c:b,txt:"🚦 신호등을 달았어요!",t0:tAnim});save();update();try{centerOn(a,b);clampView()}catch(e){}}
+function g4BusHere(r,c){const [a,b]=g4BlkMid(r,c),m=(DEFS.bus6&&DEFS.bus6.m)||40;let best=null,bd=99;
+  for(let i=a-5;i<=a+5;i++)for(let j=b-5;j<=b+5;j++){if(i<0||j<0||i>=N||j>=N)continue;const d=Math.abs(i-a)+Math.abs(j-b);if(d>=bd)continue;
+    if(!roadN(i,j).length)continue;let ok=false;try{const o=canPlace("bus6",i,j);ok=o&&o.ok}catch(e){}if(ok){best=[i,j];bd=d}}
+  if(!g4PayX(m,"버스 정류장"))return;g4S6Use("traf","bus");
+  if(best){const [i,j]=best,k=i+","+j;S.b[k]={type:"bus6",n:1,occ:0,stock:0,building:0,bornM:S.seasonsTotal};connDirty=true;try{computeConn()}catch(e){}
+    floats.push({r:i,c:j,txt:"🚌 버스 정류장이 생겼어요!",t0:tAnim});try{centerOn(i,j);clampView();sel=bList().find(x=>x.k===k);if(sel)showInfo(sel)}catch(e){}}
+  else{const X=g4RdX();X[a+","+b+"|bus"]={t:"bus",m:S.seasonsTotal};floats.push({r:a,c:b,txt:"🚌 길가 정류장을 세웠어요!",t0:tAnim});try{centerOn(a,b);clampView()}catch(e){}}
+  REDC=0;TRAFC=0;try{sfx("build")}catch(e){}save();update();
+  const s=g4S6();if(s&&!s.busTip){s.busTip=1;save()}setTimeout(()=>toast("🚌 버스 정류장 효과는 다음 달부터 나타나요. 사람들이 버스 타는 데 익숙해지려면 시간이 걸려요."),900)}
+/* 길가 신호등·정류장 그리기 */
+{const _loX=g4LogiObjs;g4LogiObjs=function(objs){_loX(objs);try{if(!G4||!S||!S.g4||!S.g4.rdx)return;const z=view.z,X=S.g4.rdx;
+  for(const k in X){const [r,c]=k.split("|")[0].split(",").map(Number),o=X[k],nm=o.t==="sig"?"sig6":"s_busstop";const im=IMG[nm];if(!im){need(nm);continue}const m=META[nm]||{ax:.5};
+    let d=null;try{d=g4RdDir(r,c)}catch(e){}const sg=o.t==="sig",pr=d==="v"?r+.5:(sg?r+.08:r+1.02),pc=d==="v"?(sg?c+.08:c+1.02):c+(sg?.35:.6);
+    objs.push({depth:pr+pc,box:[pr-.05,pr+.05,pc-.05,pc+.05],f:()=>{const p=wpos(pr,pc),x=p.x*z+view.x,y=p.y*z+view.y,h=(o.t==="sig"?44:34)*z,w=h*im.width/im.height;ctx.drawImage(im,x-m.ax*w,y-h,w,h)}})}}catch(e){}}}
+/* 「막혀요」 창(넓히기 · 4차선인데도 막혀요)에 바로 달기 단추 */
+{const _waX=g4WideAsk;g4WideAsk=function(r,c){const r0=_waX.apply(this,arguments);try{if(!G4||$("veil").hidden)return r0;const md=$("modal"),h=md.querySelector("h2");if(!h||!/길 넓히기|4차선인데도/.test(h.textContent))return r0;
+  const can=t=>{try{return !isLocked(t)}catch(e){return false}};if(!can("sig6")&&!can("bus6"))return r0;
+  md.querySelectorAll(".row button").forEach(b=>{if(/버스 정류장 짓기|신호등 세우기/.test(b.textContent))b.remove()});
+  const box=document.createElement("div");box.style.cssText="margin:8px 0 4px;padding:8px 10px;background:#f3f7fb;border-radius:12px";
+  box.innerHTML='<div class="fine" style="margin:0 0 6px">건물에 가려서 짓기 어렵다면, 이 길에 바로 달 수도 있어요.</div><div style="display:flex;gap:8px;flex-wrap:wrap">'+
+    (can("sig6")?'<button id="g4xSig" style="flex:1;padding:8px;border-radius:10px">🚦 이 길에 신호등 달기 <small>💰'+((DEFS.sig6&&DEFS.sig6.m)||15)+'</small></button>':'')+
+    (can("bus6")?'<button id="g4xBus" style="flex:1;padding:8px;border-radius:10px">🚌 이 길에 버스 정류장 세우기 <small>💰'+((DEFS.bus6&&DEFS.bus6.m)||40)+'</small></button>':'')+'</div>';
+  const row=md.querySelector(".row");if(row)md.insertBefore(box,row);else md.appendChild(box);
+  const close=()=>{WIDEPRE_X=WIDEPRE;$("veil").hidden=true;try{g4VeilReset()}catch(e){}};
+  const bs=$("g4xSig");if(bs)bs.onclick=()=>{const B=WIDEPRE;close();WIDEPRE=B;try{g4SigHere(r,c)}finally{WIDEPRE=null}};
+  const bb=$("g4xBus");if(bb)bb.onclick=()=>{const B=WIDEPRE;close();WIDEPRE=B;try{g4BusHere(r,c)}finally{WIDEPRE=null}}}catch(e){console.warn(e)}return r0}}
+let WIDEPRE_X=null;
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
