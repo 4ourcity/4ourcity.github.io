@@ -6982,7 +6982,7 @@ function g4BkHTML(){const G=S.g4||{},ci=Math.min(g4ChapI(),8),Ls=BK4[ci]||[];let
   const W=g4BkWait(r.t),tips=W?g4BkTips():[];
   return '<div class="todo"><small>'+CHAP4[ci][0]+' '+CHAP4[ci][1]+' · 지금 할 일</small><b>'+r.t+'</b>'+(r.say?'<p style="margin:6px 0 4px">'+r.say+'</p>':'')+(r.go?'<button id="tdgo">찾아보기 →</button>':'')+'</div>'+
     (tips.length?'<div class="pact"><h4>⏳ 다음 달을 기다리는 동안 해 볼 일</h4>'+tips.map(t=>'<p>· '+t+'</p>').join("")+'</div>':'')+
-    (Ls.length?'<div class="pact"><h4>'+CHAP4[ci][0]+' 「'+CHAP4[ci][1]+'」 단계에서 할 일</h4>'+rows+'</div>':'')}
+    (Ls.length?'<div class="pact"><h4>'+CHAP4[ci][0]+' 「'+CHAP4[ci][1]+'」 단계에서 할 일</h4>'+rows+'</div>':'')+g4BkStat()}
 {const _bk=book;book=function(tab){if(G4&&(tab==="coll"||(!tab&&BOOKTAB==="coll")))tab="todo";const r=_bk.apply(this,arguments);
   try{const b=$("bookbtn");if(b)b.classList.remove("g4dighl");if(typeof G4SPOT!=="undefined"&&G4SPOT&&G4SPOT.key==="book")g4SpotClose()}catch(e){}
   try{if(G4&&S&&S.g4&&BOOKTAB==="todo"){const td=$("modal").querySelector(".bbody .todo");if(td){const box=document.createElement("div");box.innerHTML=g4BkHTML();td.replaceWith(...box.childNodes);
@@ -7045,6 +7045,27 @@ let G4BLKF=null;
     WIDEASKT=Date.now();const can=t=>{try{return !isLocked(t)}catch(e){return false}};
     const btns=[];if(can("bus6"))btns.push({t:"🚌 버스 정류장 짓기",f:()=>{try{TRAYCAT=tcatOf("bus6");update();setTool("bus6");pulse("bus6")}catch(e){}}});if(can("sig6"))btns.push({t:"🚦 신호등 세우기",ghost:true,f:()=>{try{TRAYCAT=tcatOf("sig6");update();setTool("sig6");pulse("sig6")}catch(e){}}});btns.push({t:"닫기",ghost:!btns.length?false:true});
     modal("🚗 4차선인데도 막혀요",'<p>이 길은 <b>이미 4차선</b>이에요. 그런데도 둘레에 집과 가게가 너무 많아서 차가 꽉 막혀요.</p><p>길을 더 넓힐 수는 없으니 <b>다른 방법</b>을 써 봐요.</p><ul style="line-height:1.7"><li>🚌 <b>버스 정류장</b>: 길 바로 옆에 지으면 둘레 5칸의 차가 크게 줄어요 (사람들이 버스를 타요).</li><li>🚦 <b>신호등</b>: 둘레 2칸의 차가 조금 덜 막혀요. 값이 싸요.</li><li>🛣️ 막힌 곳을 피해 가는 <b>새 길</b>을 하나 더 내도 좋아요.</li></ul>',btns);return}}catch(e){console.warn(e)}return _wa.apply(this,arguments)}}
+
+/* ===== 12/8: 도시 수첩 맨 아래 「📊 우리 도시 살펴보기」 — 단계가 지나 위쪽 막대가 사라져도 여기서 볼 수 있어요 ===== */
+function g4BkBar(v,col){v=Math.max(0,Math.min(1,v));return '<div style="background:#e9e4d8;border-radius:8px;height:12px;overflow:hidden;margin:4px 0"><div style="width:'+Math.round(v*100)+'%;height:100%;background:'+col+'"></div></div>'}
+function g4BkStat(){const R=[];try{
+  if(typeof g4BalLive==="function"&&g4BalLive()){const B=g4Bal();const r=B.on?B.r:0;
+    R.push('<div style="margin:8px 0"><b>⚖️ 개발·자연</b> <span style="float:right;font-weight:800;color:'+(!B.on?"#8a8272":B.st==="ok"?"#2f7a55":"#c0452b")+'">'+(!B.on?"새 땅을 가꿔요":B.st==="ok"?"알맞아요 (행복 +5)":B.st==="dev"?"개발이 많아요 (행복 −)":"자연만 있어요 (행복 −3)")+'</span>'+
+      '<div style="position:relative">'+g4BkBar(r,B.st==="ok"?"#5aa96f":"#e07b5a")+'<div style="position:absolute;left:35%;width:30%;top:0;height:12px;border-left:2px dashed #2f7a55;border-right:2px dashed #2f7a55"></div></div>'+
+      '<div class="fine">왼쪽은 자연, 오른쪽은 개발이에요. 점선 사이면 알맞아요. '+(!B.on?"":B.st==="dev"?"→ 자연휴양림·갯벌 체험장처럼 자연을 지키는 곳을 지어요.":B.st==="nat"||B.st!=="ok"?"→ 들·산·바닷가를 조금 더 개발해 봐요.":"지금처럼 지켜 가요!")+'</div></div>')}
+  const J=typeof g4Jobs==="function"?g4Jobs():null;if(J){const mx=Math.max(J.workers,J.jobs,1);
+    R.push('<div style="margin:8px 0"><b>💼 일자리</b> <span style="float:right;font-weight:800;color:'+(J.st==="ok"?"#2f7a55":"#c0452b")+'">'+(J.st==="ok"?"알맞아요":J.st==="lack"?"일할 곳 부족 (행복 −4)":"일손 부족 (행복 −2)")+'</span>'+
+      '<div class="fine" style="margin-top:4px">👥 일할 사람 '+J.workers+'명</div>'+g4BkBar(J.workers/mx,"#5b8fd6")+'<div class="fine">🏪 일자리 '+J.jobs+'개</div>'+g4BkBar(J.jobs/mx,"#e0a43a")+
+      '<div class="fine">'+(J.st==="lack"?"→ 가게(빵집·마트·시장)를 더 지어 일자리를 늘려요.":J.st==="over"?"→ 집을 더 지어 일할 주민을 늘려요.":"일할 사람과 일자리가 알맞아요!")+'</div></div>')}
+  const s6=S.g4&&S.g4.s6;if(s6&&s6.thr){const n=g4Red().length;
+    R.push('<div style="margin:8px 0"><b>🚗 교통</b> <span style="float:right;font-weight:800;color:'+(n?"#c0452b":"#2f7a55")+'">'+(n?"막힌 길 "+n+"칸":"막힌 길이 없어요")+'</span><div class="fine">'+(n?"→ 빨간 길의 「🚗 막혀요」를 눌러 길을 넓히거나, 버스 정류장·신호등을 지어요.":"차가 잘 다녀요!")+'</div></div>')}
+ }catch(e){}
+ return R.length?'<div class="pact"><h4>📊 우리 도시 살펴보기</h4>'+R.join('<hr style="border:none;border-top:1px dashed #e2d9c6;margin:6px 0">')+'</div>':''}
+/* 행복 칸 설명에도 개발·자연 한 줄 (위쪽 막대가 숨겨진 뒤에도 이유를 알 수 있게) */
+{const _hwB=g4HappyWhy;g4HappyWhy=function(){_hwB();try{if(!g4BalLive())return;const B=g4Bal();if(!B.on)return;const md=$("modal");let ul=md.querySelector("ul");
+  if(!ul){const p=md.querySelector("p");ul=document.createElement("ul");ul.style.lineHeight="1.7";if(p)p.replaceWith(ul);else md.insertBefore(ul,md.querySelector(".row"))}
+  const v=B.st==="ok"?"+5":B.st==="dev"?"−"+Math.min(6,Math.round(3+(B.r-.65)*10)):"−3";
+  const li=document.createElement("li");li.innerHTML='⚖️ '+(B.st==="ok"?"개발과 자연이 알맞아요":B.st==="dev"?"개발이 너무 많아요":"자연만 있고 개발이 너무 적어요")+' <b>('+v+')</b>'+(B.st==="ok"?"":' · 📖 도시 수첩에서 확인해요');ul.appendChild(li)}catch(e){}}}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
