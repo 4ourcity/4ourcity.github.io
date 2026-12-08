@@ -7107,6 +7107,34 @@ function g4BusHere(r,c){const [a,b]=g4BlkMid(r,c),m=(DEFS.bus6&&DEFS.bus6.m)||40
   const bs=$("g4xSig");if(bs)bs.onclick=()=>{const B=WIDEPRE;close();WIDEPRE=B;try{g4SigHere(r,c)}finally{WIDEPRE=null}};
   const bb=$("g4xBus");if(bb)bb.onclick=()=>{const B=WIDEPRE;close();WIDEPRE=B;try{g4BusHere(r,c)}finally{WIDEPRE=null}}}catch(e){console.warn(e)}return r0}}
 let WIDEPRE_X=null;
+/* ===== 12/8: 건의하기 — 무엇을 쓰는 곳인지 먼저 알려 주기 (찡찡 글 줄이기) ===== */
+const FBWHINE=/돈|빨리|다음 ?달|무한|시간|쿨|공짜|주세요/;
+{const _fb=fbOpen;fbOpen=function(){_fb.apply(this,arguments);try{if(!G4)return;const md=$("modal");const p=md.querySelector("p.fine");
+  if(p)p.innerHTML='게임이 고장 났거나, 이런 게 있으면 좋겠다는 생각을 선생님께 보내는 곳이에요. 선생님만 볼 수 있어요.';
+  const ex=document.createElement("div");ex.style.cssText="background:#f6f3ec;border-radius:10px;padding:7px 10px;margin:6px 0;font-size:14px;line-height:1.6";
+  ex.innerHTML='✅ <b>이런 걸 써 주세요</b>: 화면이 멈춰요, 버튼이 안 눌려요, 이런 건물이 있으면 좋겠어요<br>❌ <b>이런 건 안 돼요</b>: 돈 주세요, 다음 달 빨리 가게 해 주세요<br><span class="fine">돈이 없거나 할 일이 없으면 📖 도시 수첩의 「기다리는 동안 해 볼 일」을 봐요!</span>';
+  if(p)p.after(ex);
+  const L=["🐞 고장났어요","💡 이런 게 있으면 좋겠어요","❓ 방법을 모르겠어요"],bs=[...md.querySelectorAll(".fbc button")];
+  bs.forEach((b,i)=>{if(L[i]){b.dataset.c=L[i];b.textContent=L[i]}});if(bs[0])bs[0].click();
+  const tip=document.createElement("div");tip.hidden=true;tip.style.cssText="background:#eef6ef;border-radius:10px;padding:7px 10px;margin:6px 0";
+  tip.innerHTML='<b>시우:</b> 방법을 모를 땐 📖 도시 수첩에 이번에 할 일이 자세히 있어요! <button id="fbbk" style="margin-left:4px;padding:4px 8px;border-radius:8px">📖 도시 수첩 먼저 보기</button>';
+  const fc=md.querySelector(".fbc");if(fc)fc.after(tip);
+  bs.forEach(b=>b.addEventListener("click",()=>{tip.hidden=!/방법을 모르겠어요/.test(b.dataset.c)}));
+  const bk=$("fbbk");if(bk)bk.onclick=()=>book("todo");
+  let warned=false;const go=$("fbgo");if(go)go.addEventListener("click",e=>{const t=($("fbt").value||"").trim();if(!warned&&FBWHINE.test(t)){warned=true;e.stopImmediatePropagation();e.preventDefault();
+    $("fbm").innerHTML='<b style="color:#c0452b">시우:</b> 돈이나 시간은 시장님이 도시를 가꾸며 해결하는 거예요. 집을 더 짓거나 자재를 거둬 보세요! 그래도 보낼까요?';go.textContent="그래도 보내기"}},true)}catch(e){console.warn(e)}}}
+/* ===== 12/8: 초반에 집 짓느라 돈을 다 써 버리는 문제 — 할 일에 쓸 돈을 남기게 알려 줘요 ===== */
+function g4NeedM(){try{const r=g4Todo();const t=r&&r.p;if(!t||t==="road"||t==="next"||!DEFS[t]||isHouse({type:t}))return null;const c=costOf(t);const m=c&&c.m||0;if(!m)return null;return{t,nm:DEFS[t].nm,m}}catch(e){return null}}
+/* 지금 할 일 설명에 필요한 돈 */
+{const _tdM2=g4Todo;g4Todo=function(){const r=_tdM2.apply(this,arguments);try{if(!G4||!r||!r.p||!r.say||/💰\d+ 필요/.test(r.say))return r;const t=r.p;if(t==="road"||t==="next"||!DEFS[t]||isHouse({type:t}))return r;const c=costOf(t),m=c&&c.m||0;if(!m)return r;
+  r.say+=" ("+DEFS[t].nm+" 💰"+m+" 필요 · 지금 💰"+S.money+(S.money<m?" — 돈이 모자라요. 다음 달 세금을 기다려요":"")+")"}catch(e){}return r}}
+/* 집을 지으면 할 일 돈이 모자라게 될 때 한 번 물어보기 (1~3단계) */
+let G4HOK=0;
+{const _plH=place;place=function(r,c){try{if(G4&&S&&S.g4&&tool&&isHouse({type:tool})&&g4ChapI()<=3&&Date.now()>G4HOK&&S.g4.hcOkM!==S.seasonsTotal){const N=g4NeedM(),hc=(costOf(tool)||{}).m||0;
+    if(N&&hc&&S.money>=N.m&&S.money-hc<N.m){const first=!S.g4.hcTip;S.g4.hcTip=1;save();const t=tool;
+      modal("🏠 잠깐요, 시장님!",(first?'<p style="background:#eef6ef;border-radius:10px;padding:8px 10px"><b>시우:</b> 도시 살림 돈은 꼭 필요한 곳에 먼저 써요. 집은 할 일을 끝내고 남는 돈으로 지어도 늦지 않아요! 돈을 어디에 먼저 쓸지 정하는 것을 「예산」이라고 해요.</p>':'')+
+        '<p>이 집을 지으면 💰가 <b>'+(S.money-hc)+'</b>만 남아서, 지금 할 일(<b>'+N.nm+' 💰'+N.m+'</b>)을 못 해요.</p>',
+        [{t:"할 일 먼저 하기",f:()=>{try{setTool(N.t);update()}catch(e){}}},{t:"그래도 짓기",ghost:true,f:()=>{S.g4.hcOkM=S.seasonsTotal;save();G4HOK=Date.now()+1000;try{setTool(t)}catch(e){}_plH(r,c)}}]);return}}}catch(e){console.warn(e)}return _plH.apply(this,arguments)}}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
