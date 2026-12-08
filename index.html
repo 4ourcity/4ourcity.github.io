@@ -7033,6 +7033,18 @@ function g4RegTray(k,noSpot){const L=Object.keys(B4).filter(t=>B4[t].reg===k&&!i
 /* 「새 건물이 생겼어요」 안내는 방금 열린 땅의 건물부터 */
 {const _nbl=newbList;newbList=function(){const L=_nbl.apply(this,arguments);try{if(!G4||!S||!S.g4||!S.g4.o4m)return L;const m=S.g4.o4m,ks=Object.keys(m).filter(k=>S.g4.o4[k]);if(!ks.length)return L;
   const nk=ks.sort((a,b)=>m[b]-m[a])[0];const pr=t=>B4[t]&&B4[t].reg===nk?0:1;return L.slice().sort((a,b)=>pr(a)-pr(b))}catch(e){}return L}}
+/* ===== 12/8: 「🚗 막혀요」를 눌렀는데 「이미 4차선이에요」만 뜨던 문제
+   ① 교차로 칸이면 다른 방향 블록에 안 넓힌 빨간 길이 있는지 먼저 봐요
+   ② 정말 다 넓힌 길인데도 막히면: 다른 방법(버스 정류장·신호등)을 알려 줘요 ===== */
+let G4BLKF=null;
+{const _gb=g4Block;g4Block=function(r,c,dir){if(!dir&&G4BLKF&&G4BLKF.r===r&&G4BLKF.c===c)return G4BLKF.B.slice();return _gb.apply(this,arguments)}}
+{const _wa=g4WideAsk;g4WideAsk=function(r,c){try{if(!G4||Date.now()-WIDEASKT<700||!$("veil").hidden)return _wa.apply(this,arguments);const W=g4Wide(),B=g4Block(r,c);
+  if(B.length&&B.every(k=>W[k])){const RD=new Set(g4Red());
+    const alt=[g4Block(r,c,"h"),g4Block(r,c,"v")].filter(b=>b.some(k=>!W[k]&&RD.has(k))).sort((a,b)=>b.filter(k=>RD.has(k)).length-a.filter(k=>RD.has(k)).length)[0];
+    if(alt){G4BLKF={r,c,B:alt};try{return _wa.call(this,r,c)}finally{G4BLKF=null}}
+    WIDEASKT=Date.now();const can=t=>{try{return !isLocked(t)}catch(e){return false}};
+    const btns=[];if(can("bus6"))btns.push({t:"🚌 버스 정류장 짓기",f:()=>{try{TRAYCAT=tcatOf("bus6");update();setTool("bus6");pulse("bus6")}catch(e){}}});if(can("sig6"))btns.push({t:"🚦 신호등 세우기",ghost:true,f:()=>{try{TRAYCAT=tcatOf("sig6");update();setTool("sig6");pulse("sig6")}catch(e){}}});btns.push({t:"닫기",ghost:!btns.length?false:true});
+    modal("🚗 4차선인데도 막혀요",'<p>이 길은 <b>이미 4차선</b>이에요. 그런데도 둘레에 집과 가게가 너무 많아서 차가 꽉 막혀요.</p><p>길을 더 넓힐 수는 없으니 <b>다른 방법</b>을 써 봐요.</p><ul style="line-height:1.7"><li>🚌 <b>버스 정류장</b>: 길 바로 옆에 지으면 둘레 5칸의 차가 크게 줄어요 (사람들이 버스를 타요).</li><li>🚦 <b>신호등</b>: 둘레 2칸의 차가 조금 덜 막혀요. 값이 싸요.</li><li>🛣️ 막힌 곳을 피해 가는 <b>새 길</b>을 하나 더 내도 좋아요.</li></ul>',btns);return}}catch(e){console.warn(e)}return _wa.apply(this,arguments)}}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
