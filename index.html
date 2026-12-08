@@ -422,7 +422,7 @@ function makeDim(n){const im=IMG[n];if(!im)return;const c=document.createElement
   x.drawImage(im,0,0);x.globalCompositeOperation="source-atop";x.fillStyle="rgba(28,38,48,.42)";x.fillRect(0,0,c.width,c.height);DIM[n]=c}
 
 /* ---------- rules ---------- */
-const TW=128,TH=64,N=64,SEASON_MS=180000,MONTH_MS=210000,ROAD_COST=2;let DEV=false,DEVREAL=false,moveK=null;try{DEVREAL=sessionStorage.getItem("sijang-devreal")==="1"}catch(e){}Object.defineProperty(window,"DEVM",{get(){return DEV&&!DEVREAL}});try{DEV=sessionStorage.getItem("sijang-dev")==="1"}catch(e){}
+const TW=128,TH=64,N=64,SEASON_MS=180000,MONTH_MS=150000,ROAD_COST=2;let DEV=false,DEVREAL=false,moveK=null;try{DEVREAL=sessionStorage.getItem("sijang-devreal")==="1"}catch(e){}Object.defineProperty(window,"DEVM",{get(){return DEV&&!DEVREAL}});try{DEV=sessionStorage.getItem("sijang-dev")==="1"}catch(e){}
 const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const SEASONS=[{n:"봄",c:"#e98fae"},{n:"여름",c:"#4aa15a"},{n:"가을",c:"#d7802f"},{n:"겨울",c:"#6f9ccf"}];
 const SEASON_OF=m=>m>=3&&m<=5?0:m>=6&&m<=8?1:m>=9&&m<=11?2:3;
@@ -980,7 +980,7 @@ function nextSeason(){
   S.nextAt=S.seasonsTotal>=4?Date.now()+MONTH_MS:0;setTimeout(()=>{if(ACCT.ref)cloudSave(true)},1500);
   checkUnlock();checkWishes();S.happy=calcHappy();if(typeof myeongMonth==="function"){myeongMonth();setTimeout(noriHint,2500);if(typeof bongMonth==="function")bongMonth();setTimeout(()=>{if($("elder").hidden)bongHint()},6000)}
   const lines=(mu?["박물관 관람 수입 +"+mu]:[]).concat(fo?["민속도시 관광 수입 +"+fo]:[]).concat(dz?["공룡 놀이공원 관람 수입 +"+dz]:[]).concat(["도시 살림 돈 +"+(tax+mk)+" (주민 "+p+"명 · 행복 "+Math.round(S.happy)+(mk?" · 시장 수입 "+mk+" 포함":"")+")"],uk?["공공시설 유지비 −"+uk+" (시설 "+(uk/2)+"곳 × 2, 세금으로 운영해요)"]:[],S.mev?[MEV[S.mev.id].ico+" "+MEV[S.mev.id].msg+" 도시에서 "+MEV[S.mev.id].ico+" 표시를 찾아 해결해요"]:[],["새 주민 +"+Math.max(0,p-before+left)]);
-  if(S.nextAt)lines.push("다음 달은 3분 30초 뒤에 올 수 있어요. 그동안 나무를 거두고 집을 가꿔 보세요.");
+  if(S.nextAt)lines.push("다음 달은 2분 30초 뒤에 올 수 있어요. 그동안 자재를 거두고 집을 더 지어 보세요.");
   if(left)lines.push("행복하지 않은 주민 "+left+"명이 이사를 떠났어요. 집은 그대로 남아요.");
   else if(S.happy<40)lines.push("주민들 표정이 어두워요. 소원을 들어주지 않으면 이사를 갈지도 몰라요.");
   modal(S.month+"월이 되었어요 · "+SEASONS[S.season].n+" · "+S.year+"년차",G4?g4MonthHTML({inc:tax+mk,mu,fo,dz,uk,p,newp:Math.max(0,p-before+left),left,happy:Math.round(S.happy)}):("<p>"+MONTH_NEWS[S.month-1]+"</p><ul>"+lines.map(l=>"<li>"+l+"</li>").join("")+"</ul>"),[{t:"확인",f:()=>{if(S.leftMsg){const n=S.leftMsg;S.leftMsg=0;say("주민 "+n+"명이 이사를 떠났네요… 빈집이 생겼어요. 주민들 소원을 들어주고 살기 좋은 도시의 조건을 채우면 다시 돌아올 게야.",()=>evNotice(),"elder","w")}else evNotice()}}]);
@@ -2444,7 +2444,7 @@ function book(tab){if(typeof tab==='string')BOOKTAB=tab;const C=chapter();
   const NT=G4?NOTES.filter(n=>/^g_/.test(n.id)):NOTES,known=NT.filter(n=>S.notes.includes(n.id));
   const words='<p class="fine">알아낸 낱말 '+known.length+' / '+NT.length+' · 도시를 가꾸다 보면 더 알게 돼요.</p>'+known.map(n=>'<details class="wd"><summary>'+n.t+'</summary><p>'+n.d+'</p></details>').join("");
   const body={todo,coll:coll||'<p class="fine">아직 모은 것이 없어요.</p>',tl:(G4?g4StoryHTML():tlHTML())||'<p class="fine">아직 연표가 없어요.</p>',words}[BOOKTAB];
-  $("modal").innerHTML='<button class="mclose" id="bkx" aria-label="닫기">✕ 닫기</button><h2>도시 수첩</h2><div class="btabs">'+(G4?[["todo","할 일"],["coll","유물 도감"],["tl","우리 도시 이야기"],["words","낱말"]]:[["todo","할 일"],["coll","모음"],["tl","연표"],["words","낱말"]]).map(([k,n])=>'<button data-t="'+k+'"'+(BOOKTAB===k?' class="on"':'')+'>'+n+'</button>').join("")+'</div><div class="bbody">'+body+'</div>'+
+  $("modal").innerHTML='<button class="mclose" id="bkx" aria-label="닫기">✕ 닫기</button><h2>도시 수첩</h2><div class="btabs">'+(G4?[["todo","할 일"],["tl","우리 도시 이야기"],["words","낱말"]]:[["todo","할 일"],["coll","모음"],["tl","연표"],["words","낱말"]]).map(([k,n])=>'<button data-t="'+k+'"'+(BOOKTAB===k?' class="on"':'')+'>'+n+'</button>').join("")+'</div><div class="bbody">'+body+'</div>'+
     '<div class="bfoot"><button class="linkb" id="bkfb">선생님께 말하기</button><button class="linkb" id="bkrs">처음부터 다시</button></div>';
   $("veil").hidden=false;$("modal").scrollTop=0;
   $("bkx").onclick=()=>{$("veil").hidden=true};$("modal").querySelectorAll(".btabs button").forEach(b=>b.onclick=()=>book(b.dataset.t));
@@ -6952,6 +6952,46 @@ function g4FbChip(){const st=$("stats");if(!st||typeof fbOpen!=="function")retur
   if(!ch){ch=document.createElement("span");ch.className="chip";ch.id="g4fb";ch.style.cursor="pointer";ch.title="어렵거나 이상한 점, 바라는 점을 선생님께 보내요";ch.innerHTML="💬 건의";ch.onclick=()=>fbOpen()}
   if(st.lastElementChild!==ch)st.appendChild(ch)}
 {const _u7=update;update=function(){_u7();if(G4&&S)try{g4FbChip()}catch(e){}}}
+/* ===== 12/8: 도시 수첩 「할 일」 = 이번 단계 자세한 안내 + 기다리는 동안 해 볼 일 ===== */
+const BK4=[
+ [{re:/길 놓기/,t:"🛣️ 길 놓기",d:"길이 있어야 집과 가게가 이어지고 주민이 오가요."},{re:/집 짓기/,t:"🏠 집 짓기",d:"길 옆에 집을 지으면 주민이 이사 와요."},{re:/공원 짓기/,t:"🌳 공원 짓기",d:"쉴 곳이 가까우면 주민이 행복해져요."},{re:/시장 짓기/,t:"🛒 시장 짓기",d:"주민이 필요한 물건을 사는 곳이에요."},{re:/주민 .*모으기|다음 달/,t:"👥 주민 20명 모으기",d:"주민이 20명이 되면 도시 밖 땅을 알아보러 가요."}],
+ [{re:/측량소/,t:"📐 측량소 짓기",d:"측량은 땅의 위치·넓이·높이를 재는 일이에요. 방위표를 보고 알맞은 쪽에 지어요."},{re:/측량 민원|측량 민원이/,t:"📮 측량 민원 풀기 (동서남북)",d:"민원함의 측량 문제를 풀며 지도에서 방위·축척·기호를 읽어요."},{re:/주민 .*모으기/,t:"👥 주민 늘리기",d:"주민이 늘어야 다음 측량 민원이 와요."},{re:/전망대/,t:"🔭 높은 곳에 전망대 세우기",d:"높은 곳에서 보면 땅의 높낮이를 알 수 있어요."},{re:/지도 안내판/,t:"🗺️ 지도 안내판 세우기",d:"완성한 지도를 주민들도 볼 수 있게 세워요."},{re:/2층집/,t:"🏠 집 키우기",d:"놀이터 가까운 집은 2층집으로 키울 수 있어요."}],
+ [{re:/공공기관 고르기/,t:"🏛️ 공공기관 고르기",d:"시 예산으로 무엇을 먼저 지을지 정해요. 돈은 한정되어 있어서 고르는 게 중요해요."},{re:/^🏛️ .+ 짓기/,t:"🏛️ 공공기관 짓기",d:"학교·병원·소방서·경찰서는 주민 모두를 위해 일하는 곳이에요. 집 가까이 지어요."},{re:/빵집|마트/,t:"🥖 가게 짓기 (빵집·동네 마트)",d:"가게는 주민의 일자리가 되고, 필요한 물건을 팔아요."},{re:/민원 풀기/,t:"📮 민원 풀기",d:"주민의 부탁을 들어주면 도시가 더 좋아져요."}],
+ [{re:/공장 짓기|짓기 \(\d\/3\)|새 공장/,t:"🏭 공장 3곳 짓기",d:"목재 공장은 숲 옆, 금속 공장은 높은 땅, 화학 공장은 물가에 지어요. 자연환경에 맞는 곳이 있어요."},{re:/논 짓기/,t:"🌾 논 짓기",d:"논은 강이나 바다 가까이에 지어요. 봄·여름 2개, 가을 4개, 겨울엔 못 거둬요."},{re:/자재 (모으기|거두기)|공장 위 자재/,t:"📦 자재 거두기",d:"공장 위에 쌓인 자재를 눌러 거둬요. 만들어 내는 일을 「생산」이라고 해요."},{re:/공장 하나 키우기/,t:"⬆ 공장 키우기",d:"공장을 키우면 한 달에 더 많이 만들어요."},{re:/항구 짓기/,t:"⚓ 항구 짓기",d:"강가에 항구를 지으면 화물선이 이웃 도시 햇살시까지 가요."},{re:/물건 교류|햇살시와 교류|화물선/,t:"🚢 물건 교류 2번",d:"남는 자재는 팔고 모자란 자재는 사 와요. 한 달에 한 번씩!"},{re:/우체국|편지/,t:"📮 우체국 짓고 편지 읽기",d:"햇살시 기술자가 와서 공장이 더 많이 만들어요. 이것이 「기술 교류」예요."},{re:/유리 온실/,t:"🌱 유리 온실 짓기",d:"계절과 상관없이 한 달에 농산물 2개를 늘 거둬요."},{re:/문화 센터|문화 교류/,t:"🎭 문화 센터 짓기",d:"서로의 공연과 음식을 나누는 「문화 교류」를 해요."},{re:/친구 도시/,t:"🏙️ 친구 도시 둘러보기",d:"다른 학교 친구 도시와 내가 정한 값으로 사고팔아요."},{re:/퀴즈|\(정리\)/,t:"📝 정리 퀴즈",d:"이번 단계에서 배운 것을 퀴즈로 정리해요."}],
+ [{re:/새 땅 준비/,t:"🎯 새 땅 준비",d:"주민과 돈을 모으면 새 땅이 열려요."},{re:/조사하기/,t:"🔎 새 땅 조사하기",d:"산·들·바다처럼 땅의 모습(자연환경)을 지도에서 살펴봐요."},{re:/다리 놓기/,t:"🌉 다리 놓기",d:"강 건너 땅으로 가려면 다리가 필요해요."},{re:/땅마다 건물/,t:"🏞️ 땅마다 알맞은 건물 짓기",d:"자연환경에 맞게 땅을 써요. 들에는 농장, 바닷가에는 어시장처럼요."},{re:/갯벌|바닷가 이야기|간척/,t:"🌊 갯벌을 어떻게 할지 정하기",d:"갯벌을 막아 땅으로 만들지(간척), 그대로 지킬지 생각해요."},{re:/퀴즈|\(정리/,t:"📝 정리 퀴즈",d:"새 땅을 개발하며 배운 것을 정리해요."}],
+ [{re:/옛터/,t:"🏺 옛터를 어떻게 할지 정하기",d:"공사를 계속할지, 발굴하고 보존할지 정해요."},{re:/유물 (발굴|발견|모으기)|새 유물/,t:"🔍 유물 발굴하기",d:"땅을 깊이 팔수록 더 오래된 유물이 나와요. 보고서도 써요."},{re:/박물관/,t:"🏛️ 박물관 짓기",d:"찾은 유물을 전시해 여러 사람이 보고 배워요."},{re:/유적 안내판/,t:"📋 유적 안내판 세우기",d:"옛터에 무엇이 있었는지 알려 줘요."},{re:/국가유산/,t:"🗂️ 국가유산 나누기",d:"유형·무형 유산처럼 문화유산을 나눠 봐요."},{re:/퀴즈|\(정리/,t:"📝 정리 퀴즈",d:"문화유산을 지키는 방법을 정리해요."}],
+ [{re:/주민 .*모으기/,t:"👥 주민 늘리기",d:"도시가 커지면 새로운 문제가 생겨요."},{re:/원인 찾기/,t:"🔎 강물이 더러워진 원인 찾기",d:"강을 따라 올라가며 원인을 찾아요."},{re:/더러운 강물|정화 장치/,t:"💧 더러운 강물 해결하기",d:"공장에 정화 장치를 달아 환경 오염을 줄여요."},{re:/결과 보기/,t:"📅 결과 보기",d:"해결 방법이 효과가 있었는지 다음 달에 확인해요."},{re:/희망이/,t:"🧒 희망이의 부탁 해결하기",d:"교통 혼잡 같은 도시 문제를 주민과 함께 풀어요."},{re:/퀴즈/,t:"📝 정리 퀴즈",d:"도시 문제와 해결 방법을 정리해요."}],
+ [{re:/참여 예산/,t:"💰 주민 참여 예산 정하기",d:"주민들이 예산을 어디에 쓸지 함께 정해요."},{re:/소수 의견/,t:"🤝 소수 의견 존중하기",d:"적은 사람의 의견도 귀 기울여 들어요."},{re:/주민이 정한 시설/,t:"🏗️ 주민이 정한 시설 짓기",d:"함께 정한 곳에 시설을 지어요."},{re:/희망이/,t:"🧒 희망이의 부탁 해결하기",d:"주민의 목소리를 도시에 담아요."},{re:/퀴즈/,t:"📝 정리 퀴즈",d:"주민 참여를 정리해요."}],
+ [{re:/게이트|길 잇기/,t:"🎪 축제 입구 게이트 짓기",d:"축제 마당으로 가는 길과 입구를 만들어요."},{re:/무대/,t:"🎤 축제 무대 짓기",d:"우리 도시를 알리는 공연을 해요."},{re:/부스 3개/,t:"🎪 축제 부스 3개 정하기",d:"우리 도시의 자랑거리로 부스를 꾸며요."},{re:/축제.*기다리기/,t:"🎉 축제 열기",d:"축제로 우리 도시를 알려요."},{re:/수입 거두기/,t:"💰 부스 수입 거두기",d:"축제로 번 돈을 거둬요."},{re:/남긴 문제/,t:"🤔 축제가 남긴 문제 해결하기",d:"쓰레기·소음처럼 축제 뒤의 문제도 해결해요."},{re:/햇살시 편지/,t:"✉️ 햇살시 편지",d:"이웃 도시의 소식을 들어요."},{re:/랜드마크/,t:"🗼 랜드마크 세우기",d:"도시를 대표하는 건물을 세워요. 클수록 주민이 더 많이 와요."},{re:/마지막/,t:"🎓 마지막 정리 퀴즈",d:"4학년 사회를 모두 정리해요."}]];
+function g4BkWait(t){return /다음 달|기다리기/.test(t||"")}
+function g4BkTips(){const L=[],G=S.g4||{};try{
+  const col=bList().filter(x=>FAC4[x.type]&&!x.building&&Math.floor((S.b[x.k]||{}).stock||0)>=1).length;if(col)L.push("🧺 공장·농장 위에 쌓인 자재를 거둬요 ("+col+"곳)");
+  if(G.mw&&G.mw.length)L.push("📮 민원함에 주민 부탁이 "+G.mw.length+"개 있어요");
+  const nc=bList().filter(x=>DEFS[x.type]&&!DEFS[x.type].deco&&!x.building&&!isConn(x)).length;if(nc)L.push("🛣️ 길에 안 이어진 건물이 "+nc+"곳 있어요. 길을 이어 줘요");
+  L.push("🏠 「집·길」 칸에서 집을 더 짓거나, 놀이터·시장 가까운 집을 키워 주민을 늘려요 (지금 "+(pop()||0)+"명)");
+  if((S.happy||0)<60)L.push("😊 행복이 "+(S.happy||0)+"이에요. 공원·놀이터·가로수로 행복을 올려요");
+  if(g4Port()&&typeof g4ShipD==="function"&&g4ShipD().st==="dock"&&S.g4.tr&&S.g4.tr.done>=2)L.push("⚓ 항구에서 이번 달 교류를 해 볼 수 있어요");
+  if(S.money>=800)L.push("💰 돈이 넉넉해요. 시청을 눌러 시청 키우기나 도시 상점을 둘러봐요")}catch(e){}return L.slice(0,5)}
+function g4BkHTML(){const G=S.g4||{},ci=Math.min(g4ChapI(),8),Ls=BK4[ci]||[];let r={t:"🏙️ 도시 가꾸기",say:""};try{r=g4Todo()}catch(e){}
+  G.bkS=G.bkS||{};const seen=G.bkS[ci]=G.bkS[ci]||[];const cur=Ls.findIndex(x=>x.re.test(r.t));if(cur>=0&&!seen.includes(cur)){seen.push(cur);save()}
+  const maxSeen=Math.max(-1,...seen);
+  const rows=Ls.map((x,i)=>{const st=i===cur?"now":(seen.includes(i)||i<maxSeen)?"ok":"no";
+    return '<div style="display:flex;gap:8px;padding:7px 9px;margin:4px 0;border-radius:10px;background:'+(st==="now"?"#fff4d6;border:1.5px solid #e8a33a":st==="ok"?"#eef7f0":"#f6f3ec")+'"><b style="width:22px;flex:none">'+(st==="now"?"👉":st==="ok"?"✓":"○")+'</b><div style="'+(st==="no"?"color:#8a8272":"")+'"><b>'+x.t+'</b><div class="fine" style="margin:2px 0 0">'+x.d+'</div></div></div>'}).join("");
+  const W=g4BkWait(r.t),tips=W?g4BkTips():[];
+  return '<div class="todo"><small>'+CHAP4[ci][0]+' '+CHAP4[ci][1]+' · 지금 할 일</small><b>'+r.t+'</b>'+(r.say?'<p style="margin:6px 0 4px">'+r.say+'</p>':'')+(r.go?'<button id="tdgo">찾아보기 →</button>':'')+'</div>'+
+    (tips.length?'<div class="pact"><h4>⏳ 다음 달을 기다리는 동안 해 볼 일</h4>'+tips.map(t=>'<p>· '+t+'</p>').join("")+'</div>':'')+
+    (Ls.length?'<div class="pact"><h4>'+CHAP4[ci][0]+' 「'+CHAP4[ci][1]+'」 단계에서 할 일</h4>'+rows+'</div>':'')}
+{const _bk=book;book=function(tab){if(G4&&(tab==="coll"||(!tab&&BOOKTAB==="coll")))tab="todo";const r=_bk.apply(this,arguments);
+  try{const b=$("bookbtn");if(b)b.classList.remove("g4dighl");if(typeof G4SPOT!=="undefined"&&G4SPOT&&G4SPOT.key==="book")g4SpotClose()}catch(e){}
+  try{if(G4&&S&&S.g4&&BOOKTAB==="todo"){const td=$("modal").querySelector(".bbody .todo");if(td){const box=document.createElement("div");box.innerHTML=g4BkHTML();td.replaceWith(...box.childNodes);
+    const g=$("tdgo");if(g){let r={};try{r=g4Todo()}catch(e){}g.onclick=()=>{$("veil").hidden=true;if(r.go)r.go()}}}}}catch(e){console.warn(e)}return r}}
+$("bookbtn").onclick=()=>book("todo");
+/* 기다릴 때 시우 안내에 한 줄 더 */
+{const _tdBK=g4Todo;g4Todo=function(){const r=_tdBK.apply(this,arguments);try{if(G4&&r&&g4BkWait(r.t)&&r.say&&!/도시 수첩/.test(r.say))r.say+=" 기다리는 동안 「📖 도시 수첩」에서 해 볼 일을 확인해 보세요."}catch(e){}return r}}
+/* 처음 기다릴 때 한 번: 도시 수첩 눌러 보기 안내 + 손가락 */
+setInterval(()=>{try{const G=G4&&S&&S.g4;if(!G||G.bkTip||(S.tut||0)<2||(G.t||0)<=5)return;if(!$("veil").hidden||!$("elder").hidden||(typeof G4SPOT!=="undefined"&&G4SPOT))return;
+  if(!g4BkWait(g4TodoTxt())||!g4Story())return;G.bkTip=1;g4StoryUse();save();
+  g4Say(["막히거나 뭘 해야 할지 모를 땐 오른쪽 아래 📖 「도시 수첩」을 눌러 보세요.","이번 단계에서 할 일과, 다음 달을 기다리는 동안 해 볼 일이 자세히 적혀 있어요!"],()=>{const b=$("bookbtn");if(b){b.classList.add("g4dighl");try{g4SpotShow("book",b)}catch(e){}}})}catch(e){}},2000);
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
