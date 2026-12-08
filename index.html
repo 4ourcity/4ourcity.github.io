@@ -1249,7 +1249,7 @@ function spawnWalker(){const homes=bList().filter(x=>isHouse(x)&&!x.building&&(x
   if(!dest){const c=bList().filter(x=>(x.type==="hall"||DEFS[x.type]&&!isHouse(x)&&!isDeco(x)&&x.type!=="lumber")&&!x.building&&isConn(x));if(c.length)dest=c[Math.floor(Math.random()*c.length)]}
   if(!dest)return false;const path=roadPath(adjRoads(home),adjRoads(dest));if(!path||path.length<2)return false;
   WALK.push({p,home:home.k,dest:dest.k,path,i:0,back:false,hid:0,r:path[0][0],c:path[0][1],tr:path[1][0],tc:path[1][1],k:0,sp:.3+Math.random()*.14,d:0,side:(Math.random()-.5)*.5,ph:Math.random()*6});return true}
-function stepWalkers(dt){const want=Math.min(28,pop()>0?2+Math.floor(pop()/2):0);if(Math.random()<dt/1200&&typeof busCheck==="function")busCheck();if(typeof busStep==="function")busStep(dt);
+function stepWalkers(dt){const want=G4?Math.min(40,pop()>0?2+Math.floor(pop()/10):0):Math.min(28,pop()>0?2+Math.floor(pop()/2):0);if(Math.random()<dt/1200&&typeof busCheck==="function")busCheck();if(typeof busStep==="function")busStep(dt);
   if(WALK.length<want&&Math.random()<dt/600)spawnWalker();
   while(WALK.length>want)WALK.pop();
   for(let n=WALK.length-1;n>=0;n--){const w=WALK[n];
