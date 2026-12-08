@@ -7161,6 +7161,18 @@ function g4Xray(L){try{if(!G4||CAPTURE)return L;let F=null;
     let cur=G4XA.has(key)?G4XA.get(key):1;cur+=(tgt-cur)*.35;if(Math.abs(cur-tgt)<.02)cur=tgt;if(cur>=.999){G4XA.delete(key);return o}G4XA.set(key,cur);
     return Object.assign({},o,{f:()=>{const ga=ctx.globalAlpha;ctx.globalAlpha=ga*cur;try{o.f()}finally{ctx.globalAlpha=ga}}})});
   for(const k of [...G4XA.keys()])if(!seen.has(k))G4XA.delete(k);return out}catch(e){return L}}
+/* ===== 12/8: 안전장치 — 같은 시우 대사가 2분 안에 3번 넘게 뜨려 하면 더 띄우지 않고 자동 오류 보고
+   (빼는 것: 아이가 직접 누른 직후의 말, 지금 할 일 안내, 미션을 하라고 다시 알려 주는 말) ===== */
+let G4USRT=0,G4NUDGE=false;const G4SAYH=new Map(),G4SAYREP=new Set();
+document.addEventListener("pointerdown",()=>{G4USRT=Date.now()},true);
+{const _ei=g4EndPend;g4EndPend=function(){const f=_ei.apply(this,arguments);return f?function(){G4NUDGE=true;try{return f.apply(this,arguments)}finally{setTimeout(()=>{G4NUDGE=false},50)}}:f}}
+function g4SayRep(m){if(G4SAYREP.has(m))return;G4SAYREP.add(m);try{let td="";try{td=g4Todo().t}catch(e){}
+  const row={who:ACCT&&ACCT.id?ACCT.nick+"#"+ACCT.num:"이 기기",cat:"🤖 자동 오류 보고",text:"시우 대사 반복: "+String(m).slice(0,80)+" · 단계 "+(g4ChapI()+1)+" · 할 일 "+td,at:Date.now(),lv:S.level,pop:pop(),month:S.year+"년차 "+S.month+"월",auto:1};
+  if(ACCT&&ACCT.db)ACCT.db.collection("feedback").add(row).catch(()=>{});else{const a=JSON.parse(localStorage.getItem("sijang-fb")||"[]");a.push(row);localStorage.setItem("sijang-fb",JSON.stringify(a))}}catch(e){}}
+{const _sayG=say;say=function(m,cb,who,mood,force){try{if(G4&&typeof m==="string"&&!G4NUDGE&&Date.now()-G4USRT>1500){let td="";try{td=g4Todo().say||""}catch(e){}
+    if(!(td&&(m===td||td.startsWith(m)||m.startsWith(td.slice(0,30))))){const now=Date.now(),h=(G4SAYH.get(m)||[]).filter(t=>now-t<120000);
+      if(h.length>=3){g4SayRep(m);if(cb){SAYCHAIN=true;try{cb()}finally{SAYCHAIN=false}}return}h.push(now);G4SAYH.set(m,h)}}}catch(e){}
+  return _sayG.apply(this,arguments)}}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
