@@ -808,7 +808,7 @@ function draw(){const RS=(typeof rangeShow==="function")?rangeShow():null;TAGHIT
         else if(isHouse(x)&&!x.building&&isConn(x)&&(x.occ||0)>0&&houseHappy(x)<70&&houseMiss(x).length)tag(top.x,top.y+8,"😟 "+houseMiss(x).slice(0,3).map(t=>RICO[t]).join("")+" 멀어요",true);
         else if(isHouse(x)&&!x.building&&S.happy<40)tag(top.x,top.y+8,"주민 표정이 어두워요",true);
       }}})});
-  walkerObjs(objs);busObjs(objs);if(G4){g4MtLift(objs);g4ShipObjs(objs);g4PileObjs(objs);g4PeakObjs(objs);g4LogiObjs(objs)}isoSort(objs).forEach(o=>o.f());
+  walkerObjs(objs);busObjs(objs);if(G4){g4MtLift(objs);g4ShipObjs(objs);g4PileObjs(objs);g4PeakObjs(objs);g4LogiObjs(objs)}(typeof g4Xray==="function"?g4Xray(isoSort(objs)):isoSort(objs)).forEach(o=>o.f());
   if(DBGXY&&mouseIn){ctx.strokeStyle="#e0245e";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(mouse.x-12,mouse.y);ctx.lineTo(mouse.x+12,mouse.y);ctx.moveTo(mouse.x,mouse.y-12);ctx.lineTo(mouse.x,mouse.y+12);ctx.stroke()}
   drawBong();fxDraw();drawHovB();TAGDEFER=false;TAGQ.forEach(a=>tag(...a));TAGQ=[];drawTaps();
   if(ghost){const ok=ghostOk();for(let i=0;i<ghost.n;i++)for(let j=0;j<ghost.n;j++){const p=wpos(ghost.r+i,ghost.c+j),sx=p.x*z+view.x,sy=p.y*z+view.y;diamondPath(sx,sy+b,a,b);ctx.fillStyle=ok?"rgba(47,122,85,.5)":"rgba(200,80,59,.5)";ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.stroke()}
@@ -7146,6 +7146,21 @@ let G4HOK=0;
 /* 12/8~12/14 운영자 알림(하루 한 번): 돈 버는 비법 */
 try{NOTICES.unshift({id:"money4_1208",daily:true,until:"20261214",when:()=>!!G4,t:"📢 운영자 알림 · 돈 버는 비법 💰",
   b:'<p>「돈이 없어요!」 건의가 많이 왔어요.</p><ul style="line-height:1.8"><li><b>1. 처음엔 아껴요.</b> 할 일에 쓸 돈을 먼저 남겨 두세요.</li><li><b>2. 집을 지어요.</b> 주민이 많고 행복할수록 다음 달 세금이 많이 들어와요.</li><li><b>3. 문제를 해결해요.</b> 📮 민원을 해결하고 📝 퀴즈를 풀면 돈을 받아요.</li></ul>'})}catch(e){}
+/* ===== 12/8: 지을 것을 손에 들었을 때, 놓을 자리를 가리는 앞쪽 건물·나무를 반투명하게 (서서히) ===== */
+const G4XA=new Map();
+function g4Xray(L){try{if(!G4||CAPTURE)return L;let F=null;
+  if(ghost)F={r:ghost.r,c:ghost.c,n:ghost.n||1,hgt:3};else if(tool&&hover)F={r:hover.r,c:hover.c,n:1,hgt:1.5};
+  const z=view.z,a=TW/2*z,b=TH/2*z;let fx0=0,fx1=0,fy0=0,fy1=0,fd=0;
+  if(F){const P=(r,c)=>{const p=wpos(r,c);return[p.x*z+view.x,p.y*z+view.y]};const t=P(F.r,F.c),R=P(F.r,F.c+F.n),Bm=P(F.r+F.n,F.c+F.n),Lf=P(F.r+F.n,F.c);
+    fx0=Lf[0]-a*.2;fx1=R[0]+a*.2;fy1=Bm[1]+b*.3;fy0=t[1]-F.hgt*F.n*TH*z*2;fd=F.r+F.c+F.n}
+  const seen=new Set();
+  const out=L.map(o=>{const bx=o.box;if(!bx)return o;const key=bx.join(",");seen.add(key);let tgt=1;
+    if(F&&o.depth>fd+.01){const r0=bx[0],r1=bx[1],c0=bx[2],c1=bx[3];if(!(r1<=F.r||c1<=F.c)){
+      const P=(r,c)=>{const p=wpos(r,c);return[p.x*z+view.x,p.y*z+view.y]};const xl=P(r1,c0)[0],xr=P(r0,c1)[0],yb=P(r1,c1)[1],yt=yb-Math.max(4,(r1-r0+c1-c0))*TH*z*2.2;
+      if(xr>fx0&&xl<fx1&&yb>fy0&&yt<fy1)tgt=.35}}
+    let cur=G4XA.has(key)?G4XA.get(key):1;cur+=(tgt-cur)*.35;if(Math.abs(cur-tgt)<.02)cur=tgt;if(cur>=.999){G4XA.delete(key);return o}G4XA.set(key,cur);
+    return Object.assign({},o,{f:()=>{const ga=ctx.globalAlpha;ctx.globalAlpha=ga*cur;try{o.f()}finally{ctx.globalAlpha=ga}}})});
+  for(const k of [...G4XA.keys()])if(!seen.has(k))G4XA.delete(k);return out}catch(e){return L}}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
