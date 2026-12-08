@@ -770,7 +770,7 @@ function draw(){const RS=(typeof rangeShow==="function")?rangeShow():null;TAGHIT
         if(x.type==="hall"){hallDeco(R);const q=toScreen(R.x+R.w/2,R.y+TH*.2);{const nx=HALLS[hallLv()],up=!!(nx&&afford(nx));tag(q.x,q.y,hallTag(),false,up?x.k:undefined)}}
         else if(x.type==="fest"&&isConn(x)){const q=toScreen(R.x+R.w/2,R.y+TH*.2);tag(q.x,q.y,"🎉 세계 문화 축제 열기",false,x.k)}
         else if(x.type==="nori"&&isConn(x)){const q=toScreen(R.x+R.w/2,R.y+TH*.2);tag(q.x,q.y,noriLabel(),false,x.k)}
-        else if(!isConn(x)){const q=toScreen(R.x+R.w/2,R.y+TH*.6);tag(q.x,q.y,"길이 없어요",true)}
+        else if(!isConn(x)){const q=toScreen(R.x+R.w/2,R.y+TH*.6);tag(q.x,q.y,(G4&&typeof g4NoRoadTxt==="function")?g4NoRoadTxt(x):"길이 없어요",true)}
         return}
       let name,fill;
       if(x.building){name="construction";fill=.95}
@@ -795,7 +795,7 @@ function draw(){const RS=(typeof rangeShow==="function")?rangeShow():null;TAGHIT
         if(x.type==="tagot"&&!x.building)tag(top.x,top.y+14,transLabel(),false,x.k);
         if(x.type==="museum"&&!x.building)tag(top.x,top.y+14,museumLabel(),false,x.k);
         if(S.h2&&S.h2.quest&&S.h2.quest.k===x.k&&!x.building)tag(top.x,top.y-10,"이야기 들어 보기 ❓",false,x.k);
-        if(!isConn(x)&&!x.building&&!isDeco(x)&&!(G4&&(x.type==="tower"||x.type==="mapboard")))tag(top.x,top.y+8,"길이 없어요",true);
+        if(!isConn(x)&&!x.building&&!isDeco(x)&&!(G4&&(x.type==="tower"||x.type==="mapboard")))tag(top.x,top.y+8,(G4&&typeof g4NoRoadTxt==="function")?g4NoRoadTxt(x):"길이 없어요",true);
         else if(isHouse(x)&&!x.building&&!x.occ)tag(top.x,top.y+8,"빈집")
         else if(isHouse(x)&&!x.building&&isConn(x)&&(x.occ||0)>0&&houseHappy(x)<70&&houseMiss(x).length)tag(top.x,top.y+8,"😟 "+houseMiss(x).slice(0,3).map(t=>RICO[t]).join("")+" 멀어요",true);
         else if(isHouse(x)&&!x.building&&S.happy<40)tag(top.x,top.y+8,"주민 표정이 어두워요",true);
@@ -6992,6 +6992,19 @@ $("bookbtn").onclick=()=>book("todo");
 setInterval(()=>{try{const G=G4&&S&&S.g4;if(!G||G.bkTip||(S.tut||0)<2||(G.t||0)<=5)return;if(!$("veil").hidden||!$("elder").hidden||(typeof G4SPOT!=="undefined"&&G4SPOT))return;
   if(!g4BkWait(g4TodoTxt())||!g4Story())return;G.bkTip=1;g4StoryUse();save();
   g4Say(["막히거나 뭘 해야 할지 모를 땐 오른쪽 아래 📖 「도시 수첩」을 눌러 보세요.","이번 단계에서 할 일과, 다음 달을 기다리는 동안 해 볼 일이 자세히 적혀 있어요!"],()=>{const b=$("bookbtn");if(b){b.classList.add("g4dighl");try{g4SpotShow("book",b)}catch(e){}}})}catch(e){}},2000);
+/* ===== 12/8: 길이 건물 모서리에만 닿으면 「길이 모서리에만 닿았어요」 + 누르면 길 놓을 칸을 반짝여요 ===== */
+function g4RdCorner(x){if(!x||isConn(x))return false;const n=x.n||1,r=x.r,c=x.c;return [[r-1,c-1],[r-1,c+n],[r+n,c-1],[r+n,c+n]].some(([a,b])=>CONN.has(a+","+b))}
+function g4RdFix(x){if(!g4RdCorner(x))return null;const n=x.n||1,r=x.r,c=x.c,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),out=[];
+  for(const [cr,cc] of [[r-1,c-1],[r-1,c+n],[r+n,c-1],[r+n,c+n]]){if(!CONN.has(cr+","+cc))continue;
+    for(const [a,b] of [[cr,cl(cc,c,c+n-1)],[cl(cr,r,r+n-1),cc]]){if(a<0||b<0||a>=N||b>=N||out.some(p=>p[0]===a&&p[1]===b))continue;let ok=false;try{const o=canRoad(a,b);ok=o&&o.ok}catch(e){ok=terr(a,b)==="g"&&!occupant(a,b)}if(ok)out.push([a,b])}}
+  return out}
+function g4NoRoadTxt(x){try{return g4RdCorner(x)?"길이 모서리에만 닿았어요":"길이 없어요"}catch(e){return "길이 없어요"}}
+let G4RDHL=null;
+{const _siR=showInfo;showInfo=function(x){_siR.apply(this,arguments);try{if(!G4||!x||x.building)return;const L=g4RdFix(x);if(!L)return;if(!L.length){toast("🛣️ 길이 건물 모서리에만 닿았어요. 길은 건물 옆면에 붙어야 해요. 옆이 다른 건물로 막혀 있으니, 다른 쪽에서 길을 이어 주세요.");return}G4RDHL={k:x.k,L,until:Date.now()+9000};
+  toast("🛣️ 길이 건물 모서리에만 닿았어요. 길은 건물 옆면에 붙어야 해요. 반짝이는 칸에 길을 한 칸 놓으면 이어져요!")}catch(e){}}}
+{const _dRH=draw;draw=function(){_dRH();try{if(!G4||!G4RDHL)return;const x=S.b[G4RDHL.k]?bList().find(b=>b.k===G4RDHL.k):null;if(!x||Date.now()>G4RDHL.until||isConn(x)){G4RDHL=null;return}
+  const z=view.z,a=TW/2*z,b=TH/2*z,k=(.45+.25*Math.sin(performance.now()/220)).toFixed(3);ctx.save();ctx.fillStyle="rgba(255,215,60,"+k+")";ctx.strokeStyle="#fff";ctx.lineWidth=2;
+  for(const [r,c] of G4RDHL.L){const p=wpos(r,c),s=toScreen(p.x,p.y);ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x+a,s.y+b);ctx.lineTo(s.x,s.y+2*b);ctx.lineTo(s.x-a,s.y+b);ctx.closePath();ctx.fill();ctx.stroke()}ctx.restore()}catch(e){}}}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
