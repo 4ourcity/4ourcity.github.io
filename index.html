@@ -3667,7 +3667,7 @@ function g4WithMat(o,need){if(!o||!need)return o;return Object.assign({},o,{m:Ma
 {const _af=afford;afford=function(o){if(!_af(o))return false;if(G4&&o&&!DEVM&&(o.mw||o.mm||o.mp||o.mf)){const M=g4M3();return M.w>=(o.mw||0)&&M.m>=(o.mm||0)&&M.p>=(o.mp||0)&&M.f>=(o.mf||0)}return true}}
 {const _sp=spend;spend=function(o){_sp(o);if(G4&&o&&!DEVM&&(o.mw||o.mm||o.mp||o.mf)){const M=g4M3();M.w-=o.mw||0;M.m-=o.mm||0;M.p-=o.mp||0;M.f-=o.mf||0}}}
 {const _lk=lackMsg;lackMsg=function(o){if(G4&&o&&S.money>=o.m&&(o.mw||o.mm||o.mp||o.mf)){const M=g4M3(),L=[];if(M.f<(o.mf||0))L.push("🌾 농산물 "+((o.mf||0)-M.f)+"개");if(M.w<(o.mw||0))L.push("🌲 목재 "+((o.mw||0)-M.w)+"개");if(M.m<(o.mm||0))L.push("🔩 금속 "+((o.mm||0)-M.m)+"개");if(M.p<(o.mp||0))L.push("🧴 플라스틱 "+((o.mp||0)-M.p)+"개");
-  return L.join(", ")+"가 더 필요해요. 공장에서 거두거나, 위쪽 자재 칸을 눌러 햇살시 상점에서 살 수 있어요."}return _lk(o)}}
+  return L.join(", ")+"가 더 필요해요. 공장에서 거두거나, "+g4BuyTxt()}return _lk(o)}}
 function g4MatTxt(o){if(!o)return "";let t="";if(o.mw)t+=' 🌲'+o.mw;if(o.mm)t+=' 🔩'+o.mm;if(o.mp)t+=' 🧴'+o.mp;if(o.mf)t+=' 🌾'+o.mf;return t}
 /* 공장 생산: 매달 3개씩 공장 위에 쌓여요 (최대 9). 눌러서 거둬요 */
 const FACCAP=9;
@@ -3683,7 +3683,7 @@ function g4FacCollect(x){const B=S.b[x.k],F=FAC4[x.type],n0=Math.floor(B.stock||
 setInterval(()=>{if(!G4||!S||!S.g4)return;const G=S.g4;if(G.s3!==2||G.s3say||!$("veil").hidden||!$("elder").hidden||!g4Story())return;G.s3say=1;g4StoryUse("s3");if(!G.fq){G.fq={open:["fac_wood"]};if(!DEVM)S.money+=80;update()}save();
   g4Say(["시장님, 그동안 햇살시에서 받던 📦 자재, 기억나요?","자재는 사실 나무로 만든 목재, 쇠로 만든 금속, 석유로 만든 플라스틱이에요. 이제 우리 도시에서도 공장을 지어 직접 만들 수 있어요!",
     "먼저 「공장·농장」 칸에서 🌲 목재 공장을 숲 옆에 지어 보세요. 햇살시가 공장을 세우라고 💰80을 보태 줬어요! 시작 선물로 🌲 목재 5개, 🔩 금속 2개도 드릴게요."],()=>{TRAYCAT="work";update();pulse("fac_wood")});if(0)g4Say(["강가에는 🌾 논도 지을 수 있어요. 빵집과 마트는 논에서 거둔 농산물로 빵을 굽고 먹을거리를 팔아요.",
-    "이제부터 집이나 공공기관을 지을 때 돈은 조금 덜 들지만 자재가 필요해요. 시작 선물로 🌲 목재 5개, 🔩 금속 2개, 🌾 농산물 5개를 드릴게요!","자재가 모자라면 위쪽 자재 칸을 눌러 햇살시 상점에서 살 수 있어요. 그리고 도시가 커져서 이제 시청도 키울 수 있어요."],()=>{TRAYCAT="work";update()})},1000);
+    "이제부터 집이나 공공기관을 지을 때 돈은 조금 덜 들지만 자재가 필요해요. 시작 선물로 🌲 목재 5개, 🔩 금속 2개, 🌾 농산물 5개를 드릴게요!","자재가 모자라면 "+g4BuyTxt()+" 그리고 도시가 커져서 이제 시청도 키울 수 있어요."],()=>{TRAYCAT="work";update()})},1000);
 /* 위쪽 자재 칸 3개 + 햇살시 상점 */
 const SHOP3={w:15,m:25,p:25,f:10};
 function g4M3Chips(){const st=$("stats");if(!st)return;if(!$("g4m3")){const ch=document.createElement("span");ch.className="chip";ch.id="g4m3";ch.style.cursor="pointer";ch.title="자재 · 눌러서 햇살시 상점 열기";
@@ -3967,14 +3967,14 @@ function g4DecoItems(){const old=$("g4items");if(old)old.remove();const ich=$("i
 /* ================= 공장 키우기 (1→2→3단계) =================
    생산 3/5/7개 · 쌓을 수 있는 양 9/15/21 · 일자리 8/12/16 · 소리 범위 2/3/3칸.
    키우는 값은 다른 공장의 자재 → 서로 기대어 사는 것. 처음 키울 때 시우가 '기술 발전'을 설명해요. */
-function g4FacRate(x){const F=FAC4[x.type];if(F&&F.farm)return F.rate;return[3,5,7][(x.lv||1)-1]+(g4TechOn()?2:0)}
+function g4FacRate(x){const F=FAC4[x.type];if(F&&F.farm)return x.type==="farm4"?g4RiceRate():2;/* 12/8: 논은 계절 따라, 유리 온실은 늘 2개 */return[3,5,7][(x.lv||1)-1]+(g4TechOn()?2:0)}
 function g4FacCap(x){const F=FAC4[x.type];if(F&&F.farm)return F.cap;return[9,15,21][(x.lv||1)-1]}
 const FACUP={fac_wood:[null,{m:150,mm:4},{m:300,mm:6,mp:4}],fac_metal:[null,{m:150,mw:4},{m:300,mw:6,mp:4}],fac_chem:[null,{m:150,mw:3,mm:3},{m:300,mw:5,mm:5}]};
 function g4FacUp(k){const B=S.b[k];if(!B||!FAC4[B.type]||FAC4[B.type].farm)return;const lv=B.lv||1;if(lv>=3)return;const c=Object.assign({nm:""},FACUP[B.type][lv]);
   if(!afford(c)){toast(lackMsg(c));return}spend(c);B.lv=lv+1;try{sfx("level")}catch(e){}floats.push({r:+k.split(",")[0],c:+k.split(",")[1],txt:"⬆ "+FAC4[B.type].nm+" "+B.lv+"단계",t0:tAnim});save();update();
   const G=S.g4;if(!G.facUpTip){G.facUpTip=1;setTimeout(()=>g4Say(["공장에 새 기계를 들여왔어요! 이제 같은 시간에 더 많이 만들 수 있어요.","이렇게 더 좋은 방법을 찾아 더 많이, 더 쉽게 만들게 되는 것을 '기술이 발전한다'고 해요. 그런데 공장이 커지면 소리도 더 멀리 퍼지니 근처에 공원을 지어 주세요."]),300)}
   const sel0=bList().find(x=>x.k===k);if(sel0)showInfo(sel0)}
-{const _si=showInfo;showInfo=function(x){_si.apply(this,arguments);if(!G4||!x||!FAC4[x.type])return;const B=S.b[x.k];if(!B||B.building)return;const el=$("info");if(!el||el.hidden)return;if(FAC4[x.type].farm){el.insertAdjacentHTML("beforeend",'<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#f1f7e8;font-size:14px;line-height:1.6">한 달에 🌾 농산물 '+g4FacRate(B)+'개 · 최대 '+g4FacCap(B)+'개 쌓임'+(g4JobsOn()?' · 일자리 '+FAC4[x.type].jobs:'')+'<br><span class="fine">빵집은 한 달에 🌾 3개, 마트는 🌾 2개를 써요.</span></div>');return}
+{const _si=showInfo;showInfo=function(x){_si.apply(this,arguments);if(!G4||!x||!FAC4[x.type])return;const B=S.b[x.k];if(!B||B.building)return;const el=$("info");if(!el||el.hidden)return;if(FAC4[x.type].farm){el.insertAdjacentHTML("beforeend",'<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#f1f7e8;font-size:14px;line-height:1.6">'+(x.type==="farm4"?'이번 달('+SEASONS[S.season].n+') 🌾 농산물 '+g4FacRate(B)+'개<br><span class="fine">논은 계절 따라 달라요: 봄·여름 2개 · 가을 4개 · 겨울 0개</span><br>':'한 달에 🌾 농산물 '+g4FacRate(B)+'개 <span class="fine">(계절과 상관없이 늘 2개)</span><br>')+'최대 '+g4FacCap(B)+'개 쌓임'+(g4JobsOn()?' · 일자리 '+FAC4[x.type].jobs:'')+'<br><span class="fine">빵집은 한 달에 🌾 3개, 마트는 🌾 2개를 써요.</span></div>');return}
   const lv=B.lv||1,F=FAC4[x.type];let h='<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#faf6ec;font-size:14px;line-height:1.6">'+"★".repeat(lv)+"☆".repeat(3-lv)+' <b>'+lv+'단계</b> · 한 달에 '+F.ico+' '+g4FacRate(B)+'개'+(g4TechOn()?' <span style="color:#2f7d4f">(🤝 기술 교류 +2 · '+g4TechLeft()+'달 남음)</span>':'')+' · 최대 '+g4FacCap(B)+'개 쌓임'+(g4JobsOn()?' · 일자리 '+[8,12,16][lv-1]:'')+'</div>';
   if(lv<3){const c=FACUP[x.type][lv],ok=afford(c);h+='<button class="up" id="g4facup" style="margin-top:6px"><img src="assets/'+x.type+(lv+1)+'.webp" alt=""><span class="t"><b>'+(lv+1)+'단계로 키우기 ★</b><span>한 달에 '+[3,5,7][lv]+'개 만들어요 · 소리가 3칸까지 들려요</span><span class="need '+(ok?"ok":"no")+'">돈 '+c.m+g4MatTxt(c)+'</span></span></button>'}
   el.insertAdjacentHTML("beforeend",h);const b=$("g4facup");if(b)b.onclick=()=>g4FacUp(x.k)}}
@@ -4034,13 +4034,13 @@ setInterval(()=>{if(!G4||!S||!S.g4||!g4S3())return;if(!$("veil").hidden||!$("eld
    빵집·마트는 한 달에 🌾1씩 씀. 모자라면 「🌾 재료가 모자라요」, 그 가게 일자리 절반. */
 FAC4.farm4={nm:"논",mat:"f",mn:"농산물",ico:"🌾",near:"강이나 바다",need2:{},farm:1,rate:3,cap:9,jobs:3};
 FAC4.green4={nm:"유리 온실",mat:"f",mn:"농산물",ico:"🌾",near:"",need2:{},farm:1,rate:5,cap:15,jobs:4};
-DEFS.farm4={nm:"논",img:"p_rice2",n:2,fill:.96,m:60,w:0,xp:10,tip:"강이나 바다 가까이(2칸 안)에 지어요. 매달 🌾 농산물을 거둬요. 계절마다 모습이 바뀌어요."};
-DEFS.green4={nm:"유리 온실",img:"b_aigreen",n:2,fill:.8,m:150,w:0,xp:12,tip:"햇살시에서 배운 기술로 지어요. 날씨와 상관없이 1년 내내 채소를 길러요. 어디든 지을 수 있어요."};
+DEFS.farm4={nm:"논",img:"p_rice2",n:2,fill:.96,m:60,w:0,xp:10,tip:"강이나 바다 가까이(2칸 안)에 지어요. 🌾 농산물을 봄·여름 2개, 가을 4개 거두고 겨울에는 쉬어요. 계절마다 모습이 바뀌어요."};
+DEFS.green4={nm:"유리 온실",img:"b_aigreen",n:2,fill:.8,m:150,w:0,xp:12,tip:"햇살시에서 배운 기술로 지어요. 날씨와 상관없이 1년 내내 한 달에 🌾 2개씩 거둬요. 어디든 지을 수 있어요."};
 M3COST.green4={mm:2,mp:2};
 {const _co10=costOf;costOf=function(t){const o=_co10(t);if(G4&&t==="green4"&&o&&g4S3())return Object.assign({},o,M3COST.green4);return o}}
 FACOK.farm4=(i,j)=>T[i][j]==="w";FACOK.green4=()=>true;
-FACSAY.farm4=["논은 강이나 바다에서 2칸 안에 지어요. 벼를 기르려면 물이 많이 필요하거든요.","논에서 거둔 🌾 농산물은 빵집과 마트에서 써요. 빵을 만들고 먹을거리를 팔려면 농산물이 있어야 해요."];
-FACSAY.green4=["유리 온실은 어디에나 지을 수 있어요. 햇살시에서 배운 기술로 날씨와 상관없이 1년 내내 채소를 길러요."];
+FACSAY.farm4=["논은 강이나 바다에서 2칸 안에 지어요. 벼를 기르려면 물이 많이 필요하거든요.","논에서 거두는 농산물은 계절마다 달라요. 봄·여름에는 한 달에 2개, 벼가 익는 가을에는 4개! 하지만 추운 겨울에는 하나도 거두지 못해요.","논에서 거둔 🌾 농산물은 빵집과 마트에서 써요. 빵을 만들고 먹을거리를 팔려면 농산물이 있어야 해요."];
+FACSAY.green4=["유리 온실은 어디에나 지을 수 있어요. 햇살시에서 배운 기술로 날씨와 상관없이 1년 내내 채소를 길러요.","논처럼 가을에 많이 거두지는 못하지만, 겨울에도 쉬지 않고 한 달에 2개씩 꾸준히 거둬요."];
 function g4RiceImg(){try{return riceImg()}catch(e){return "p_rice2"}}
 /* 빵집·마트가 농산물을 써요 */
 const SHOPF={bakery:3,mart:2};/* 빵집은 밀가루를 많이 써서 한 달 🌾3, 마트는 🌾2 */
@@ -4055,7 +4055,7 @@ function g4ShopNeedOn(){const G=S.g4;return g4S3()&&!!G.farmOpen&&((G.farmBM!=nu
 function g4ShopTag(x){const B=S.b[x.k];return G4&&B&&B.short&&g4ShopNeedOn()?"🌾 재료가 모자라요":""}
 /* 유리 온실: 논을 2달 넘게 운영 + 교류가 열린 뒤, 햇살시 농부들이 찾아와요 (기술 교류) */
 function g4GreenIntro(){const G=S.g4;G.green=1;G.tech=G.tech||{};G.tech.expl=1;save();update();
-  g4Say(["이번에는 햇살시 농부들이 찾아왔어요! 날씨와 상관없이 1년 내내 채소를 기르는 유리 온실 기술을 알려 주겠대요. 농사 기술도 기술 교류예요.","이제 「공장·농장」 칸에서 🌾 유리 온실을 지을 수 있어요. 논보다 농산물을 더 많이 거둬요!"],()=>{TRAYCAT="work";update()})}
+  g4Say(["이번에는 햇살시 농부들이 찾아왔어요! 날씨와 상관없이 1년 내내 채소를 기르는 유리 온실 기술을 알려 주겠대요. 농사 기술도 기술 교류예요.","논은 겨울에는 벼가 자라지 않아 농산물을 거두지 못해요. 하지만 유리 온실은 안이 따뜻해서 봄·여름·가을·겨울 언제나 한 달에 2개씩 거둬요.","이제 「공장·농장」 칸에서 🌾 유리 온실을 지을 수 있어요. 겨울에도 빵집과 마트에 농산물을 댈 수 있겠지요?"],()=>{TRAYCAT="work";update()})}
 setInterval(()=>{if(!G4||!S||!S.g4||!g4S3())return;const G=S.g4;if(G.green||!$("veil").hidden||!$("elder").hidden)return;const T=G.tech||{};if(false){g4GreenIntro()}},1700);/* 12/8: 교류 흐름 진행기가 맡아요 */
 
 {const _si11=showInfo;showInfo=function(x){_si11.apply(this,arguments);if(!G4||!x||!SHOPF[x.type]||!g4S3())return;const el=$("info");if(!el||el.hidden)return;const B=S.b[x.k]||{};
@@ -4068,7 +4068,7 @@ const STASK={work:()=>g4WorkF()>=1,s3:()=>g4FacDone()>=1||bList().some(x=>x.type
 function g4Story(){const G=S.g4;if(G.stM!==S.seasonsTotal){G.stM=S.seasonsTotal;G.stN=0}const T=G.stTask;if(T&&T.m===S.seasonsTotal&&STASK[T.k]&&!STASK[T.k]())return false;return (G.stN||0)<1}/* 대원칙: 한 달에 큰 이야기 하나 (모든 스테이지) */
 function g4StoryUse(k){g4Story();S.g4.stN=(S.g4.stN||0)+1;S.g4.stTask=k?{k,m:S.seasonsTotal}:null;save()}
 setInterval(()=>{if(!G4||!S||!S.g4||!g4S3())return;const G=S.g4;if(!$("veil").hidden||!$("elder").hidden||!g4Story())return;
-  if(G.shortPend){G.shortPend=0;if(G.shortSaid){save();toast("🌾 농산물이 모자라서 가게가 쉬었어요. 논에서 거두거나 햇살시에서 사 와요.");return}G.shortSaid=1;g4StoryUse("farm");g4Say(["농산물이 모자라서 빵집과 마트가 쉬었어요. 논에서 거두거나 햇살시에서 사 오면 가게가 다시 일해요."]);return}
+  if(G.shortPend){G.shortPend=0;if(G.shortSaid){save();toast("🌾 농산물이 모자라서 가게가 쉬었어요. 논·온실에서 거두거나 "+(g4Port()?"⚓ 항구에서 ":"")+"햇살시에서 사 와요.");return}G.shortSaid=1;g4StoryUse("farm");g4Say(["농산물이 모자라서 빵집과 마트가 쉬었어요. 논에서 거두거나 "+(g4Port()?"⚓ 항구를 눌러 ":"")+"햇살시에서 사 오면 가게가 다시 일해요."]);return}
   if(G.facUpPend){const f=bList().find(x=>x.k===G.facUpPend);G.facUpPend=0;save();if(f&&!G.facUpSaid&&!G.facUpTip){g4StoryUse("up");g4FacUpSay(f)}}},1300);
 
 /* ================= 창고: 자재는 종류마다 30개까지, 창고 하나에 +10 ================= */
@@ -4166,7 +4166,7 @@ function g4FloatWhenFree(r,c,txt,tries){tries=tries||0;if((!$("veil").hidden||!$
 
 /* 일자리 균형: 일할 사람이 너무 모자라면(일자리가 일할 사람의 1.6배 넘음) 공장·논밭이 덜 만들어요 (최소 40%) */
 function g4WorkF(){try{const J=g4Jobs();if(!J||J.workers<4)return 1;const r=J.jobs/Math.max(1,J.workers);return r>1.6?Math.max(.4,1.6/r):1}catch(e){return 1}}
-function g4FacEff(B){return Math.max(1,Math.round(g4FacRate(B)*g4WorkF()))}
+function g4FacEff(B){const r=g4FacRate(B);if(r<=0)return 0;/* 12/8: 겨울 논은 0 */return Math.max(1,Math.round(r*g4WorkF()))}
 {const _si15=showInfo;showInfo=function(x){_si15.apply(this,arguments);if(!G4||!x||!FAC4[x.type])return;const B=S.b[x.k];if(!B||B.building)return;const el=$("info");if(!el||el.hidden)return;const f=g4WorkF();if(f>=1)return;
   el.insertAdjacentHTML("beforeend",'<div style="margin-top:6px;padding:7px 10px;border-radius:10px;background:#fdecea;font-size:14px;line-height:1.6">👷 일할 사람이 모자라서 지금은 한 달에 <b>'+g4FacEff(B)+'개</b>만 만들어요. 집을 더 지어 주민(일할 사람)을 늘려 보세요.</div>')}}
 {const _gm16=g4Month;g4Month=function(){const r=_gm16.apply(this,arguments);try{if(G4&&S&&S.g4&&g4S3()&&g4WorkF()<1&&!S.g4.workTip)S.g4.workPend=1}catch(e){}return r}}
@@ -6353,7 +6353,7 @@ function g4HideF(){try{if(g4FarmOn())return;$("modal").querySelectorAll('[data-k
 {const _po3=g4PortOpen;g4PortOpen=function(){const r=_po3.apply(this,arguments);g4HideF();return r}}
 /* ⑤ 자재가 드는 건물을 처음 고를 때 한 번: 자재 이야기 */
 {const _stM=setTool;setTool=function(t){_stM.apply(this,arguments);try{const G=G4&&S&&S.g4;if(!G||!g4S3()||G.matTip||!t||tool!==t)return;const c=costOf(t);if(!c||!(c.mw||c.mm||c.mp))return;G.matTip=1;save();
-  setTimeout(()=>say("이제부터 집이나 공공기관을 지을 때 돈은 조금 덜 들지만 🌲🔩🧴 자재가 필요해요. 자재가 모자라면 위쪽 자재 칸을 눌러 햇살시 상점에서 살 수 있어요.",()=>{try{setTool(t)}catch(e){}}),200)}catch(e){}}}
+  setTimeout(()=>say("이제부터 집이나 공공기관을 지을 때 돈은 조금 덜 들지만 🌲🔩🧴 자재가 필요해요. 자재가 모자라면 "+g4BuyTxt(),()=>{try{setTool(t)}catch(e){}}),200)}catch(e){}}}
 /* ⑥ 건물을 막 지은 뒤 5초 동안은 다른 안내가 화면을 옮기지 않아요 */
 let G4PLACET=0;
 {const _plC=place;place=function(r,c){const n0=Object.keys(S.b).length;const res=_plC.apply(this,arguments);try{if(G4&&Object.keys(S.b).length>n0)G4PLACET=Date.now()}catch(e){}return res}}
@@ -6643,7 +6643,7 @@ function g4TrSteps(){try{const G=S.g4;if(!G4||!G||!g4S3()||G.s3end||G.s3doneM!=n
     const farm=bList().some(x=>x.type==="farm4"&&!x.building);
     if(!G.green&&!farm)return{t:"🌾 강가에 논 짓기",say:"햇살시 농부들이 논 농사 기술을 알려 주려고 해요. 먼저 「공장·농장」 칸에서 강가에 논을 지어 주세요.",p:"farm4"};
     if(!G.green)return{t:"🌱 햇살시 농부 만나기",say:"햇살시 농부들이 곧 찾아와요. 시우의 이야기를 들어 보세요.",go:()=>{if($("veil").hidden&&$("elder").hidden)g4XGreen()}};
-    return{t:"🌱 유리 온실 짓기",say:"「공장·농장」 칸에서 유리 온실을 골라 지어 보세요. 어디에나 지을 수 있고, 논보다 농산물을 더 많이 거둬요.",p:"green4"}}
+    return{t:"🌱 유리 온실 짓기",say:"「공장·농장」 칸에서 유리 온실을 골라 지어 보세요. 어디에나 지을 수 있고, 계절과 상관없이 한 달에 농산물 2개를 늘 거둬요.",p:"green4"}}
   if(st===4){if(now<=G.greenBM)return NX("문화 교류","유리 온실을 지었어요! 다음 달에는 햇살시와 문화 교류 이야기가 시작돼요.");
     if(!(G.cult&&G.cult.open))return{t:"🎭 햇살시 문화 교류 이야기 듣기",say:"햇살시에서 문화 교류 소식이 왔어요. 시우의 이야기를 들어 보세요.",go:()=>{if($("veil").hidden&&$("elder").hidden)g4XCult()}};
     return{t:"🎭 문화 센터 짓기",say:"「쉼터·가게」 칸에서 문화 센터를 골라요. 문화 센터 근처(8칸 안)에 사는 주민들이 아주 행복해져요. 집이 많은 곳 가까이에 지어 보세요.",p:"culture4"}}
@@ -6905,6 +6905,12 @@ function g4NextHold(){try{if(!G4||!S)return false;
   if(left>0){toast("🏗️ 공사가 끝나면 다음 달로 넘어갈 수 있어요. ("+Math.ceil(left/1000)+"초)");return true}
   if(Date.now()-G4DONEAT<3000){toast("🏗️ 시우가 새 건물을 살펴보고 있어요. 잠깐만요!");return true}}catch(e){}return false}
 {const nb=$("nextbtn");if(nb){const _oc=nb.onclick;nb.onclick=function(){if(g4NextHold())return;return _oc&&_oc.apply(this,arguments)}}}
+
+/* 12/8: 논 수확 — 봄·여름 2개, 가을 4개, 겨울 0개 (유리 온실은 늘 2개) */
+function g4RiceRate(){return [2,2,4,0][(S&&S.season)||0]}
+
+/* 12/8: 자재 사 오는 곳 안내 — 항구가 생기면 「⚓ 항구」로, 그 전에는 위쪽 자재 칸(트럭)으로 */
+function g4BuyTxt(){try{if(g4Port())return "⚓ 항구를 눌러 햇살시에서 사 올 수 있어요.";}catch(e){}return "위쪽 자재 칸을 눌러 햇살시 상점에서 살 수 있어요."}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
