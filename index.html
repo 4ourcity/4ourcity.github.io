@@ -6812,8 +6812,8 @@ function g4RdDir(r,c){const run=(dr,dc)=>{let n=0;for(let i=1;i<6;i++){if(g4IsRd
    - 매물: market/{자동} {uid(로그인 uid),aid(아이디),sc(도시 이름),nm(별명),k,n,p,at,st:"on"|"sold",buyer}
    - 선생님 켜기/끄기: config/app {market:true|false, board:true|false} (관리실에서 바꿔요. 없으면 장터 켜짐, 자랑 게시판 꺼짐) */
 const MKT={on:true,board:false,ld:false};
-/* 12/8: 공개 전 시험 기간 — 개발자 모드(DEV)는 아이디가 없어도 진짜 장터에 들어가요 (공개할 때 G4DEVMKT=false로) */
-const G4DEVMKT=true;
+/* 12/8 공개: 개발자 모드 도시는 진짜 장터에서 사고팔 수 없어요(구경만). 다시 시험하려면 true로 */
+const G4DEVMKT=false;
 function g4MktAid(){return String(ACCT.id||("dev-"+ACCT.uid)).slice(0,60)}
 function g4MktLive(){return !!(typeof ACCT!=="undefined"&&ACCT.db&&ACCT.fb&&ACCT.uid&&(ACCT.id||(G4DEVMKT&&typeof DEV!=="undefined"&&DEV))&&MKT.on)}
 function g4MktCfg(){if(MKT.ld||typeof ACCT==="undefined"||!ACCT.db)return;MKT.ld=true;
