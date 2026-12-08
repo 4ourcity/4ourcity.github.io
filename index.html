@@ -3753,7 +3753,7 @@ function g4Orders(){const tr=g4Tr(),M=g4M3();g4OrderFill();
   const left=g4TripsLeft();const card=o=>{const ok=M[o.k]>=o.n&&left>0;return '<div style="display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px;background:#faf6ec;border-radius:12px"><img src="assets/'+M3I[o.k]+'.webp" style="width:48px;height:48px"><div style="flex:1"><b>'+o.who+'</b><br>'+o.why+'려고 '+M3E[o.k]+' '+M3N[o.k]+' <b>'+o.n+'개</b>가 필요해요.<br><span class="fine">보내면 💰'+o.pay+'</span></div><button class="g4ord" data-id="'+o.id+'"'+(ok?'':' disabled style="opacity:.45"')+'>'+(ok?'팔기':left<=0?'이번 달 운항 끝':'모자라요')+'</button></div>'};
   modal("📋 햇살시 주문 게시판",'<p>햇살시에서 온 부탁이에요. 남는 자재를 보내면 돈을 받아요. (물건 교류 '+Math.min(XGOODS,tr.done||0)+'/'+XGOODS+')</p>'+tr.orders.map(card).join("")+'<p class="fine">주문은 매달 새로 와요. 모자란 자재는 '+(g4Port()?'「햇살시 상점」 탭에서':'자재 칸을 눌러 햇살시 상점에서')+' 사 올 수 있어요.</p>',
     g4Port()?[{t:"닫기"}]:[{t:"☀️ 햇살시 상점",f:()=>setTimeout(g4Shop3,50)},{t:"닫기"}]);
-  $("modal").querySelectorAll(".g4ord").forEach(b=>b.onclick=()=>{const o=tr.orders.find(x=>String(x.id)===b.dataset.id);if(!o||M[o.k]<o.n||g4TripsLeft()<=0)return;g4TripUse();M[o.k]-=o.n;S.money+=o.pay;tr.orders=tr.orders.filter(x=>x!==o);tr.done=(tr.done||0)+1;
+  $("modal").querySelectorAll(".g4ord").forEach(b=>b.onclick=()=>{const o=tr.orders.find(x=>String(x.id)===b.dataset.id);if(!o||M[o.k]<o.n||g4TripsLeft()<=0)return;g4TripUse();M[o.k]-=o.n;S.money+=o.pay;tr.orders=tr.orders.filter(x=>x!==o);tr.done=(tr.done||0)+1;g4XRec("sun",{sold:[[o.k,o.n]],pay:o.pay});
     try{sfx("coin")}catch(e){}save();update();g4ShipTrip("send","🚢 화물선이 햇살시에 "+M3N[o.k]+" "+o.n+"개를 내려놓았어요! 💰"+o.pay,null);if(!g4Port())toast("🚚 햇살시로 "+M3N[o.k]+" "+o.n+"개를 보냈어요! 💰"+o.pay);
     if(tr.done===1)setTimeout(()=>{$("veil").hidden=true;$("modal").innerHTML="";g4Say(["첫 교류를 했어요! 우리 도시에서 남는 "+jo(M3N[o.k],"이","가")+" 햇살시에서 쓰이고, 우리는 돈을 벌었어요.","두 도시가 서로 기대어 살아가는 거예요. 물건 교류는 모두 2번 해요. 한 달에 한 번씩!"])},200);else g4PortOpen("ord")})}
 /* 위쪽 「📋 햇살시 주문」 칸 */
@@ -3842,7 +3842,7 @@ function g4LoadDraw(){const tr=g4Tr(),Q=g4LoadSum(),M=Q.M;
   md.querySelectorAll(".g4bq").forEach(b=>b.onclick=()=>{const k=b.dataset.k,d=+b.dataset.d,Q2=g4LoadSum();if(d>0&&Q2.inn>=SHIPCAP)return;if(d>0&&(LOAD.buy[k]||0)+1>g4Room(k)){toast("📦 "+M3N[k]+" 창고가 가득 차요. 창고를 지으면 더 보관할 수 있어요.");return}LOAD.buy[k]=Math.max(0,LOAD.buy[k]+d);g4LoadDraw()})}
 function g4ShipGo(){const tr=g4Tr(),SD=g4ShipD(),Q=g4LoadSum(),M=g4M3();if(SD.st!=="dock")return;
   const sent=tr.orders.filter(o=>LOAD.sel[String(o.id)]);sent.forEach(o=>{M[o.k]-=o.n});tr.orders=tr.orders.filter(o=>!LOAD.sel[String(o.id)]);
-  if(!DEVM)S.money-=Q.cost;S.money+=Q.pay;SD.st="away";SD.at=S.seasonsTotal;SD.buy={...LOAD.buy};tr.done=(tr.done||0)+1;
+  g4XRec("sun",{sold:sent.map(o=>[o.k,o.n]),pay:Q.pay,buy:{...LOAD.buy},cost:Q.cost});if(!DEVM)S.money-=Q.cost;S.money+=Q.pay;SD.st="away";SD.at=S.seasonsTotal;SD.buy={...LOAD.buy};tr.done=(tr.done||0)+1;
   const sTxt=sent.map(o=>M3N[o.k]+" "+o.n+"개").join(", ");LOAD={sel:{},buy:{w:0,m:0,p:0,f:0}};save();update();
   $("veil").hidden=true;$("modal").innerHTML="";try{sfx("coin")}catch(e){}
   g4ShipTrip("send",sent.length?"🚢 화물선이 햇살시에 "+sTxt+"를 내려놓고 💰"+Q.pay+"을 받았어요!":"🚢 화물선이 햇살시에 도착했어요. 사 올 자재를 싣고 다음 달에 돌아와요.",null);
@@ -6079,7 +6079,7 @@ async function g4FMGo(cartIdx){const fm=g4FM(),SD=g4ShipD(),M=g4M3(),me=g4FMMe()
   for(const L of fm.mine.filter(x=>!x.id)){try{L.id=await FMB.post({uid:me.uid,sc:me.sc,nm:me.nm,k:L.k,n:L.n,p:L.p});L.st="on";posted++}catch(e){}}
   for(const i of cartIdx){const x=fm.shelf[i];if(!x)continue;let ok=true;if(!x.sun){try{ok=await FMB.buy(x.id,me.uid)}catch(e){ok=false}}
     if(ok){got[x.k]+=x.n;paid+=x.n*x.p;x.bought=1}else{fail++;x.gone=1}}
-  fm.shelf=fm.shelf.filter(x=>!x.bought&&!x.gone);fm.cart={};if(!DEVM)S.money-=paid;SD.st="away";SD.at=S.seasonsTotal;SD.buy=got;fm.trips=(fm.trips||0)+1;save();update();
+  g4XRec("fr",{post:fm.mine.filter(x=>x.id).map(x=>[x.k,x.n,x.p]),got,paid});fm.shelf=fm.shelf.filter(x=>!x.bought&&!x.gone);fm.cart={};if(!DEVM)S.money-=paid;SD.st="away";SD.at=S.seasonsTotal;SD.buy=got;fm.trips=(fm.trips||0)+1;save();update();
   $("veil").hidden=true;$("modal").innerHTML="";try{sfx("coin")}catch(e){}
   const inn=M3K.filter(k=>got[k]).map(k=>M3N[k]+" "+got[k]+"개").join(", ");
   g4ShipTrip("send","🚢 화물선이 친구 도시로 출발했어요!"+(posted?" 내 물건 "+posted+"가지를 진열했어요.":"")+(inn?" 사 온 "+inn+"는 다음 달에 와요.":""),null);
@@ -6092,6 +6092,7 @@ async function g4FMSync(){if(FMSYNC)return;FMSYNC=true;try{await g4FMSync0()}fin
 async function g4FMSync0(){const fm=g4FM(),M=g4M3(),me=g4FMMe();let L=[];try{L=await FMB.mine(me.uid)}catch(e){return}let earn=0,back=[],sold=[];fm.done=fm.done||[];
   for(const x of L){if(fm.done.includes(x.id))continue;if(x.st!=="on"){fm.done.push(x.id);if(fm.done.length>60)fm.done.shift()}const mine=fm.mine.find(m=>m.id===x.id);if(x.st==="sold"){earn+=x.n*x.p;sold.push(M3N[x.k]+" "+x.n+"개");await FMB.done(x.id);if(mine)fm.mine.splice(fm.mine.indexOf(mine),1)}
     else if(x.st==="back"){M[x.k]=Math.min(g4Cap(),M[x.k]+x.n);back.push(M3N[x.k]+" "+x.n+"개");await FMB.done(x.id);if(mine)fm.mine.splice(fm.mine.indexOf(mine),1)}}
+  if(earn||back.length)g4XRec("in",{sold:sold.slice(),earn,back:back.slice()});
   if(earn)S.money+=earn;save();update();
   if(sold.length)setTimeout(()=>toast("🏙️ 친구가 내 "+sold.join(", ")+"를 샀어요! +💰"+earn),1200);
   if(back.length)setTimeout(()=>toast("📦 안 팔린 "+back.join(", ")+"를 돌려받았어요."),3200)}
@@ -6911,6 +6912,39 @@ function g4RiceRate(){return [2,2,4,0][(S&&S.season)||0]}
 
 /* 12/8: 자재 사 오는 곳 안내 — 항구가 생기면 「⚓ 항구」로, 그 전에는 위쪽 자재 칸(트럭)으로 */
 function g4BuyTxt(){try{if(g4Port())return "⚓ 항구를 눌러 햇살시에서 사 올 수 있어요.";}catch(e){}return "위쪽 자재 칸을 눌러 햇살시 상점에서 살 수 있어요."}
+
+/* ===== 12/8: 항구를 누르면 지난달 교류 결과 → 이번 달 교류할 도시 고르기 ===== */
+function g4XLog(){const G=S.g4;G.xlog=G.xlog||{};return G.xlog}
+function g4XRec(kind,d){try{const X=g4XLog(),m=S.seasonsTotal;Object.keys(X).forEach(k=>{if(+k<m-3)delete X[k]});const e=X[m]=X[m]||{};
+  if(kind==="sun"){const o=e.sun=e.sun||{sold:{},pay:0,buy:{},cost:0};(d.sold||[]).forEach(([k,n])=>o.sold[k]=(o.sold[k]||0)+n);o.pay+=d.pay||0;o.cost+=d.cost||0;M3K.forEach(k=>{if(d.buy&&d.buy[k])o.buy[k]=(o.buy[k]||0)+d.buy[k]})}
+  else if(kind==="fr"){const o=e.fr=e.fr||{post:[],got:{},paid:0};o.post=d.post||[];M3K.forEach(k=>{if(d.got&&d.got[k])o.got[k]=(o.got[k]||0)+d.got[k]});o.paid+=d.paid||0}
+  else if(kind==="in"){const o=e.inn=e.inn||{sold:[],earn:0,back:[]};o.sold.push(...d.sold);o.earn+=d.earn||0;o.back.push(...d.back)}
+  save()}catch(e){}}
+function g4XAny(){const X=g4XLog();return Object.keys(X).length>0}
+function g4XCard(full){const X=g4XLog(),m=S.seasonsTotal,L=X[m-1]||{},inn=(X[m]||{}).inn,fm=g4FM();
+  const its=o=>M3K.filter(k=>o&&o[k]).map(k=>M3E[k]+" "+M3N[k]+" "+o[k]+"개").join(", ");
+  const onShelf=(fm.mine||[]).filter(x=>x.id&&x.st!=="sold");const rows=[],shortL=[];
+  if(L.sun){const s=its(L.sun.sold),b=its(L.sun.buy);rows.push('<b>☀️ 햇살시</b><br>'+(s?'· 판 것: '+s+' → 💰'+L.sun.pay+' 받았어요<br>':'· 판 것은 없어요<br>')+(b?'· 사 온 것: '+b+(L.sun.cost?' (💰'+L.sun.cost+' 냈어요)':''):'· 사 온 것은 없어요'));
+    shortL.push('☀️ '+(L.sun.pay?'+💰'+L.sun.pay:'')+(b?' 사 온 것 '+b:'')||'☀️ 다녀왔어요')}
+  if(L.fr||inn||onShelf.length){const g=L.fr?its(L.fr.got):"";let r='<b>🏙️ 친구 도시</b><br>';
+    if(inn&&inn.sold.length)r+='· 친구가 산 것: '+inn.sold.join(", ")+' → 💰'+inn.earn+' 받았어요<br>';
+    if(onShelf.length)r+='· 아직 진열 중: '+onShelf.map(x=>M3E[x.k]+" "+M3N[x.k]+" "+x.n+"개").join(", ")+'<br>';
+    if(inn&&inn.back.length)r+='· 안 팔려서 돌려받은 것: '+inn.back.join(", ")+'<br>';
+    if(L.fr)r+=g?'· 사 온 것: '+g+' (💰'+L.fr.paid+' 냈어요)':'· 사 온 것은 없어요';
+    rows.push(r.replace(/<br>$/,''));
+    shortL.push('🏙️ '+[inn&&inn.earn?'+💰'+inn.earn:'',onShelf.length?'진열 중 '+onShelf.length+'가지':'',g?'사 온 것 '+g:''].filter(Boolean).join(' · ')||'🏙️ 다녀왔어요')}
+  if(!rows.length)return full?'<div style="background:#faf6ec;border-radius:12px;padding:10px 12px;margin-bottom:8px">📒 지난달에는 교류하지 않았어요. 이번 달에 배를 보내 볼까요?</div>':'';
+  if(!full)return '<p class="fine" style="margin:0 0 6px">📒 지난달: '+shortL.join(' / ')+'</p>';
+  return '<div style="background:#faf6ec;border-radius:12px;padding:10px 12px;margin-bottom:8px;line-height:1.6"><div style="font-weight:800;margin-bottom:4px">📒 지난달 교류 결과</div>'+rows.join('<div style="height:6px"></div>')+'</div>'}
+function g4XSeen(){const G=S.g4,m=S.seasonsTotal,f=G.xSeenM!==m;if(f){G.xSeenM=m;save()}return f}
+/* 친구 단계: 도시 고르기 창 맨 위에 결과 */
+{const _cp=g4CityPick;g4CityPick=function(goSun){_cp(goSun);try{const h=$("modal").querySelector("h2,h3,.mt,.title");const box=document.createElement("div");box.innerHTML=g4XCard(g4XSeen());
+  const p=$("modal").querySelector("p");if(p){p.parentNode.insertBefore(box,p);p.innerHTML='<b>이번 달에는 어디와 교류할까요?</b> <span class="fine">화물선은 한 달에 한 번, 한 도시로만 출발해요.</span>'}}catch(e){}}}
+/* 친구 단계 전: 그 달 처음 항구를 누르면 햇살시 결과를 먼저 보여 주고 햇살시 창으로 */
+{const _po10=g4PortOpen;g4PortOpen=function(tab){try{const SD=g4ShipD();
+  if(!tab&&SD.st!=="away"&&!g4XFriendOn()&&g4XAny()&&S.g4.xSeenM!==S.seasonsTotal){g4XSeen();
+    modal("⚓ 항구",g4XCard(true)+'<p><b>이번 달에도 햇살시와 교류해 볼까요?</b></p>',[{t:"☀️ 햇살시와 교류하기",f:()=>setTimeout(()=>_po10(),30)},{t:"닫기"}]);return}}catch(e){}
+  return _po10.apply(this,arguments)}}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
