@@ -7183,6 +7183,13 @@ function g4LoudFacs(){const F=g4NoisyFacs(),H=bList().filter(isHouse);return F.f
   const w=MW.find(x=>x.id==="s3b"),card=[...$("modal").querySelectorAll("div")].find(d=>d.style&&d.style.display==="flex"&&d.textContent.includes(w.text));if(!card)return;
   const b=document.createElement("button");b.className="g4go";b.textContent="🔍 시끄러운 공장 보기";b.onclick=()=>{$("veil").hidden=true;try{g4VeilReset()}catch(e){}const f=L[0];try{centerOn(f.r+.5,f.c+.5);clampView()}catch(e){}
     L.forEach(x=>floats.push({r:x.r,c:x.c,txt:"🔊 시끄러워요! 둘레 3칸 안에 공원을",t0:tAnim}));toast("🔊 시끄러운 공장 "+L.length+"곳: "+L.map(x=>DEFS[x.type].nm).join(", ")+". 공장마다 가까이에 공원을 지어 주세요.")};card.appendChild(b)}catch(e){}}}
+/* ===== 12/9: 선생님 답장 — 관리실 「말하기」에서 보낸 답장을 그 아이(닉네임#번호)가 게임을 켜면 한 번 보여 줘요 ===== */
+let G4RPQ=[],G4RPAT=0;
+function g4ReplyPoll(){try{if(!G4||!ACCT||!ACCT.db||!ACCT.id||!ACCT.nick)return;if(Date.now()-G4RPAT<180000&&G4RPAT)return;G4RPAT=Date.now();
+  ACCT.db.collection("replies").where("to","==",ACCT.nick+"#"+ACCT.num).get().then(q=>{q.docs.forEach(d=>{const x=d.data();if(!x.seen&&!G4RPQ.some(y=>y.id===d.id))G4RPQ.push({id:d.id,...x})})}).catch(()=>{})}catch(e){}}
+setInterval(()=>{try{g4ReplyPoll();if(!G4RPQ.length||!S||(S.tut||0)<2||!$("veil").hidden||!$("elder").hidden||(typeof G4SPOT!=="undefined"&&G4SPOT))return;
+  const r=G4RPQ.shift();modal("📬 선생님 답장이 왔어요",(r.fb?'<p class="fine" style="background:#f6f3ec;border-radius:10px;padding:7px 10px">내가 보낸 말: '+esc(r.fb)+'</p>':'')+'<p style="background:#eef6ef;border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.6"><b>선생님:</b> '+esc(r.text)+'</p>',[{t:"고마워요!"}]);
+  try{sfx("good")}catch(e){}ACCT.db.collection("replies").doc(r.id).update({seen:true}).catch(()=>{})}catch(e){}},4000);
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
