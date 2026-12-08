@@ -6803,7 +6803,9 @@ function g4RdDir(r,c){const run=(dr,dc)=>{let n=0;for(let i=1;i<6;i++){if(g4IsRd
 /* 12/7: 두 칸짜리 나란한 길이 칸마다 교차로(횡단보도 십자 무늬)로 그려지던 문제.
    길 방향(g4RdDir)이 분명한 칸은 옆으로 붙은 길 칸을 '이어진 길'로 보지 않고 곧은 길로 그려요. 진짜 교차로는 그대로예요. */
 {const _gr=g4Road;g4Road=function(r,c){let dir=null;try{dir=g4RdDir(r,c)}catch(e){}if(!dir)return _gr.apply(this,arguments);const _irt=isRoadT;
-  const par=(a,b)=>{try{return _irt(a,b)&&g4RdDir(a,b)===dir}catch(e){return false}};/* 옆 칸이 같은 방향으로 나란히 뻗은 길일 때만 */
+  /* 12/8: 옆 칸과 '나란히' 겹친 길이가 2칸 이상일 때만 평행 차선으로 봐요. 한 칸만 겹치는 꺾인 길(계단 모양)은 이어진 길로 그려요 */
+  const par=(a,b)=>{try{if(!(_irt(a,b)&&g4RdDir(a,b)===dir))return false;
+    if(dir==="h")return (_irt(r,c+1)&&_irt(a,c+1))||(_irt(r,c-1)&&_irt(a,c-1));return (_irt(r+1,c)&&_irt(r+1,b))||(_irt(r-1,c)&&_irt(r-1,b))}catch(e){return false}};
   isRoadT=(a,b)=>((dir==="v"&&a===r&&Math.abs(b-c)===1&&par(a,b))||(dir==="h"&&b===c&&Math.abs(a-r)===1&&par(a,b)))?false:_irt(a,b);try{return _gr.apply(this,arguments)}finally{isRoadT=_irt}}}
 /* ===================== 12/7 친구 도시 장터: Firebase(Firestore)로 진짜 연결 =====================
    - 아이디(별명#번호)로 로그인한 도시만 진짜 장터에 들어가요. 이 기기에서만 하는 도시는 미리 보기.
