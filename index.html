@@ -6895,6 +6895,16 @@ setInterval(()=>{try{const G=S&&S.g4;if(!G4||!G||!g4S3()||G.s3end||G.s3doneM!=nu
   if(st===3&&!G.green&&T.last!=null&&now>T.last&&bList().some(x=>x.type==="farm4"&&!x.building)){g4XGreen();return}
   if(st===4&&!(G.cult&&G.cult.open)&&now>G.greenBM){g4XCult();return}
 }catch(e){}},1500);
+/* 12/8: 건물을 지은 달의 시우 반응이 다음 달 이야기와 섞이지 않게 —
+   시우가 말하는 중이거나, 공사 중이거나, 막 다 지은 건물을 살펴보는 동안(3초)은 「다음 달」을 잠깐 기다려요. */
+let G4DONEAT=0,G4DONEN=-1;
+setInterval(()=>{try{if(!G4||!S||!S.b)return;let n=0;for(const k in S.b){const B=S.b[k];if(B&&!B.building)n++}if(G4DONEN>=0&&n>G4DONEN)G4DONEAT=Date.now();G4DONEN=n}catch(e){}},400);
+function g4NextHold(){try{if(!G4||!S)return false;
+  if(!$("elder").hidden||(typeof SAYQ!=="undefined"&&SAYQ.length)){toast("💬 시우의 말을 먼저 끝까지 들어 주세요.");return true}
+  let left=0;for(const k in S.b){const B=S.b[k];if(B&&B.building&&B.building>1)left=Math.max(left,B.building-Date.now())}
+  if(left>0){toast("🏗️ 공사가 끝나면 다음 달로 넘어갈 수 있어요. ("+Math.ceil(left/1000)+"초)");return true}
+  if(Date.now()-G4DONEAT<3000){toast("🏗️ 시우가 새 건물을 살펴보고 있어요. 잠깐만요!");return true}}catch(e){}return false}
+{const nb=$("nextbtn");if(nb){const _oc=nb.onclick;nb.onclick=function(){if(g4NextHold())return;return _oc&&_oc.apply(this,arguments)}}}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
