@@ -4210,11 +4210,11 @@ function g4S4Name(k){const G=g4S4(),R=S4R[k];
   modal(R.ico+" 새 땅의 이름을 지어 주세요",'<p>'+R.nm+'은 '+R.kind+'의 모습을 가진 땅이에요. 땅의 생김새가 드러나는 이름을 골라 볼까요?</p><div style="display:grid;gap:8px">'+
     R.names.map((n,i)=>'<button class="g4nm" data-i="'+i+'" style="padding:10px;border-radius:12px;text-align:left"><b style="font-size:17px">'+n[0]+'</b> <span class="fine">'+n[1]+'</span></button>').join("")+'</div>',[]);
   $("modal").querySelectorAll(".g4nm").forEach(b=>b.onclick=()=>{const n=R.names[+b.dataset.i];G.o4nm[k]=n[0];save();$("veil").hidden=true;update();sfx("good");
-    const ONE="이 땅에 지을 수 있는 건물이 여러 가지인데, 다 지을 필요는 없어요! 개발할지 자연을 지킬지 생각해서 1~2곳만 골라 지어 보세요.";
-    const T4={P:["넓은 들에서는 사람들이 논과 밭, 과수원에서 농사를 지어요. 이렇게 사람들이 자연환경을 이용해 만든 것을 '인문환경'이라고 해요.",ONE,"그중 「농산물 집하장」은 특별해요. 거둔 농산물을 모아 두는 곳이라, 지으면 창고처럼 자재를 10개씩 더 보관할 수 있어요. 첫 집하장은 공짜로 지어 드릴게요!"],
-      M:["산이 많은 곳에서는 숲을 가꾸고 휴양림이나 목장, 스키장을 만들어요. 같은 도시라도 자연환경에 따라 사는 모습이 달라요.",ONE],
-      B:["바닷가에서는 고기를 잡고, 김이나 굴을 기르고(양식), 소금을 만들어요. 이제 우리 도시에 들, 산, 바닷가가 모두 생겼어요!",ONE]};
-    g4Say(["'"+n[0]+"'은 '"+n[1]+"'이라는 뜻이에요. "+R.kind+"에 딱 어울리는 이름이에요!"].concat(T4[k]))})}
+    const ONE="이 건물들을 다 지을 필요는 없어요! 개발하면 일자리와 생산이 늘지만 숲·들·갯벌 같은 자연이 줄어들어요. 자연을 지키면 관광객이 찾아오지만 만드는 것은 적어요. ⚖️ 개발·자연 게이지를 보며 1~2곳만 알맞게 골라 지어 보세요.";
+    const T4={P:["넓은 들에서는 사람들이 논과 밭, 과수원에서 농사를 지어요. 이렇게 사람들이 자연환경을 이용해 만든 것을 '인문환경'이라고 해요.","들에는 🍎 과수원, 🥬 비닐하우스, 📦 농산물 집하장을 지을 수 있어요.",ONE,"그중 「농산물 집하장」은 특별해요. 거둔 농산물을 모아 두는 곳이라, 지으면 창고처럼 자재를 10개씩 더 보관할 수 있어요. 첫 집하장은 공짜로 지어 드릴게요!"],
+      M:["산이 많은 곳에서는 숲을 가꾸고 휴양림이나 목장, 스키장을 만들어요. 같은 도시라도 자연환경에 따라 사는 모습이 달라요.","산에는 🌲 자연휴양림, 🐄 목장, 🥬 고랭지 채소밭, ⛷️ 스키장을 지을 수 있어요. 고랭지 채소밭과 스키장은 200m 이상 높고 시원한 곳에만 지어요.",ONE],
+      B:["바닷가에서는 고기를 잡고, 김이나 굴을 기르고(양식), 소금을 만들어요. 이제 우리 도시에 들, 산, 바닷가가 모두 생겼어요!","바닷가에는 ⛵ 어촌 항구, 🦪 양식장, 🧂 염전, 🦀 갯벌 체험장을 지을 수 있어요.",ONE]};
+    g4Say(["'"+n[0]+"'은 '"+n[1]+"'이라는 뜻이에요. "+R.kind+"에 딱 어울리는 이름이에요!"].concat(T4[k]),()=>{try{g4RegTray(k)}catch(e){}})})}
 /* 시작과 다음 땅: 3스테이지 완료 다음 달 → 들, 그다음 달마다 산 → 바닷가 */
 {const _gm17=g4Month;g4Month=function(){const r=_gm17.apply(this,arguments);try{if(G4&&S&&S.g4){const G=S.g4;
   if(!G.s4&&G.s3doneM!=null&&S.seasonsTotal>G.s3doneM&&((G.logiAsk&&S.seasonsTotal>(G.logiAskM||0))||g4HasLogi()||S.seasonsTotal-G.s3doneM>=3)){if(g4S4Ready()){G.s4=1;G.s4pend="P"}else if(!G.s4goal){G.s4goal=1;G.s4goalSay=1}}/* 창고·물류센터 안내 다음 달에 새 땅 */
@@ -6441,7 +6441,7 @@ setInterval(()=>{try{const G=G4&&S&&S.g4;if(!G||!G.s4goalSay||g4Busy()||G4SPOT)r
   if(G4&&G&&!G.s4&&!G.s4goal&&G.logiAsk&&(G.logiAskM==null||S.seasonsTotal<=G.logiAskM)&&r&&/도시 가꾸기|친구 도시와 교류/.test(r.t))return{t:"📅 다음 달 누르기 (새 땅)",say:"다음 달이 되면 새 땅 이야기가 시작돼요. 「다음 달」을 눌러 보세요.",p:"next"};
   /* 땅마다 건물 1곳 */
   if(G4&&G&&G.s4&&G.s4doneM==null&&r&&/도시 가꾸기|친구 도시와 교류|새 땅에 알맞은 건물/.test(r.t)){const O=["P","M","B"].filter(k=>G.o4&&G.o4[k]);if(O.length){const has=k=>bList().some(x=>B4[x.type]&&B4[x.type].reg===k);const n=O.filter(has).length;
-    if(n<O.length){const k=O.find(k=>!has(k));return{t:"🏞️ 땅마다 건물 1곳 짓기 ("+n+"/"+O.length+")",say:g4RegNm(k)+"에 아직 건물이 없어요. 그 땅에 어울리는 건물을 1곳 골라 지어 보세요. 다 지을 필요는 없어요."}}}}}catch(e){}return r}}
+    if(n<O.length){const k=O.slice().sort((a,b)=>((G.o4m||{})[b]||0)-((G.o4m||{})[a]||0)).find(k=>!has(k));return{t:"🏞️ 땅마다 건물 1곳 짓기 ("+n+"/"+O.length+")",say:g4RegNm(k)+"에 아직 건물이 없어요. 그 땅에 어울리는 건물을 1곳 골라 지어 보세요. 개발과 자연을 생각해서 고르면 돼요. 다 지을 필요는 없어요.",go:()=>{try{g4RegTray(k,1)}catch(e){}}}}}}}catch(e){}return r}}
 
 /* 새 땅 조사를 「나중에 하기」로 미뤘으면: 다음 달에 시우가 짧게 다시 물어봐요 (「지금 할 일」 칸을 눌러도 바로 조사할 수 있어요) */
 {const _gmR=g4Month;g4Month=function(){const r=_gmR.apply(this,arguments);try{const G=S.g4;if(G4&&G&&G.s4&&!G.s4pend){const k=g4S4Next();if(k&&!G.o4[k]&&(G.s4said||{})[k]&&k!=="B")G.s4re=k}}catch(e){}return r}}
@@ -7005,6 +7005,32 @@ let G4RDHL=null;
 {const _dRH=draw;draw=function(){_dRH();try{if(!G4||!G4RDHL)return;const x=S.b[G4RDHL.k]?bList().find(b=>b.k===G4RDHL.k):null;if(!x||Date.now()>G4RDHL.until||isConn(x)){G4RDHL=null;return}
   const z=view.z,a=TW/2*z,b=TH/2*z,k=(.45+.25*Math.sin(performance.now()/220)).toFixed(3);ctx.save();ctx.fillStyle="rgba(255,215,60,"+k+")";ctx.strokeStyle="#fff";ctx.lineWidth=2;
   for(const [r,c] of G4RDHL.L){const p=wpos(r,c),s=toScreen(p.x,p.y);ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x+a,s.y+b);ctx.lineTo(s.x,s.y+2*b);ctx.lineTo(s.x-a,s.y+b);ctx.closePath();ctx.fill();ctx.stroke()}ctx.restore()}catch(e){}}}
+
+/* ===== 12/8: 새 땅이 열리면 화면을 어둡게 하고 그 땅만 밝게 → 이름 짓기 → 시우 안내 → 그 땅 건물 칸에 「여기를 눌러요」 ===== */
+let G4REGFX=null;
+{const _nm=g4S4Name;g4S4Name=function(k){try{if(G4&&G4REG[k]){const pts=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(g4InReg(G4REG[k],r,c))pts.push([r,c]);
+  try{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(([r,c])=>{const p=wpos(r,c);x0=Math.min(x0,p.x-TW/2);x1=Math.max(x1,p.x+TW/2);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y+TH)});
+    const fit=Math.min(W*.8/(x1-x0),(H-200)*.8/(y1-y0));view.z=Math.max(.2,Math.min(view.z,fit));const m=pts[Math.floor(pts.length/2)];let cr=0,cc=0;pts.forEach(([r,c])=>{cr+=r;cc+=c});centerOn(cr/pts.length,cc/pts.length);clampView()}catch(e){}
+  G4REGFX={k,pts,t0:performance.now(),dur:3600};try{sfx("level")}catch(e){}toast("✨ "+S4R[k].nm+"이 열렸어요!");setTimeout(()=>{G4REGFX=null;_nm(k)},3600);return}}catch(e){}return _nm.apply(this,arguments)}}
+{const _dRF=draw;let oc=null;draw=function(){_dRF();try{if(!G4||!G4REGFX)return;const F=G4REGFX,el=(performance.now()-F.t0)/F.dur;if(el>1)return;
+  const a0=Math.min(1,el*5,(1-el)*5);oc=oc||document.createElement("canvas");if(oc.width!==ctx.canvas.width||oc.height!==ctx.canvas.height){oc.width=ctx.canvas.width;oc.height=ctx.canvas.height}
+  const o=oc.getContext("2d");o.setTransform(ctx.getTransform());o.globalCompositeOperation="source-over";o.clearRect(-9999,-9999,99999,99999);o.fillStyle="rgba(10,12,20,.62)";o.fillRect(-9999,-9999,99999,99999);
+  const z=view.z,a=TW/2*z,b=TH/2*z,dia=(g,r,c)=>{const p=wpos(r,c),s=toScreen(p.x,p.y);g.moveTo(s.x,s.y);g.lineTo(s.x+a,s.y+b);g.lineTo(s.x,s.y+2*b);g.lineTo(s.x-a,s.y+b);g.closePath()};
+  o.globalCompositeOperation="destination-out";o.beginPath();F.pts.forEach(([r,c])=>dia(o,r,c));o.fill();
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=a0;ctx.drawImage(oc,0,0);ctx.restore();
+  const set=new Set(F.pts.map(p=>p[0]+","+p[1])),pul=.55+.45*Math.sin(performance.now()/180);ctx.save();ctx.globalAlpha=a0;ctx.strokeStyle="rgba(255,211,77,"+pul.toFixed(3)+")";ctx.lineWidth=Math.max(2,4*z);ctx.beginPath();
+  F.pts.forEach(([r,c])=>{const p=wpos(r,c),s=toScreen(p.x,p.y),T={x:s.x,y:s.y},R={x:s.x+a,y:s.y+b},B={x:s.x,y:s.y+2*b},L={x:s.x-a,y:s.y+b};
+    if(!set.has((r-1)+","+c)){ctx.moveTo(L.x,L.y);ctx.lineTo(T.x,T.y)}if(!set.has(r+","+(c-1))){ctx.moveTo(L.x,L.y);ctx.lineTo(B.x,B.y)}
+    if(!set.has((r+1)+","+c)){ctx.moveTo(R.x,R.y);ctx.lineTo(B.x,B.y)}if(!set.has(r+","+(c+1))){ctx.moveTo(T.x,T.y);ctx.lineTo(R.x,R.y)}});ctx.stroke();ctx.restore()}catch(e){}}}
+/* 그 땅 건물이 있는 칸을 열고 칸 단추에 「여기를 눌러요!」 */
+function g4RegTray(k,noSpot){const L=Object.keys(B4).filter(t=>B4[t].reg===k&&!isLocked(t));if(!L.length)return;let cat=tcatOf(L[0]);
+  try{if(typeof g4NowAdd==="function"){L.forEach(t=>g4NowAdd(t));cat="now"}}catch(e){}
+  if(noSpot){TRAYCAT=cat;update();return}
+  update();setTimeout(()=>{const b=document.querySelector('#tcats button[data-c="'+cat+'"]');if(!b){TRAYCAT=cat;update();return}b.classList.add("g4dighl");
+    const off=()=>{b.classList.remove("g4dighl")};b.addEventListener("click",off,{once:true});try{g4SpotShow("reg"+k,b)}catch(e){TRAYCAT=cat;update()}setTimeout(off,15000)},300)}
+/* 「새 건물이 생겼어요」 안내는 방금 열린 땅의 건물부터 */
+{const _nbl=newbList;newbList=function(){const L=_nbl.apply(this,arguments);try{if(!G4||!S||!S.g4||!S.g4.o4m)return L;const m=S.g4.o4m,ks=Object.keys(m).filter(k=>S.g4.o4[k]);if(!ks.length)return L;
+  const nk=ks.sort((a,b)=>m[b]-m[a])[0];const pr=t=>B4[t]&&B4[t].reg===nk?0:1;return L.slice().sort((a,b)=>pr(a)-pr(b))}catch(e){}return L}}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
