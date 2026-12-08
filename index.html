@@ -7143,6 +7143,9 @@ let G4HOK=0;
       modal("🏠 잠깐요, 시장님!",(first?'<p style="background:#eef6ef;border-radius:10px;padding:8px 10px"><b>시우:</b> 도시 살림 돈은 꼭 필요한 곳에 먼저 써요. 집은 할 일을 끝내고 남는 돈으로 지어도 늦지 않아요! 돈을 어디에 먼저 쓸지 정하는 것을 「예산」이라고 해요.</p>':'')+
         '<p>이 집을 지으면 💰가 <b>'+(S.money-hc)+'</b>만 남아서, 지금 할 일(<b>'+N.nm+' 💰'+N.m+'</b>)을 못 해요.</p>',
         [{t:"할 일 먼저 하기",f:()=>{try{setTool(N.t);update()}catch(e){}}},{t:"그래도 짓기",ghost:true,f:()=>{S.g4.hcOkM=S.seasonsTotal;save();G4HOK=Date.now()+1000;try{setTool(t)}catch(e){}_plH(r,c)}}]);return}}}catch(e){console.warn(e)}return _plH.apply(this,arguments)}}
+/* 12/8~12/14 운영자 알림(하루 한 번): 돈 버는 비법 */
+try{NOTICES.unshift({id:"money4_1208",daily:true,until:"20261214",when:()=>!!G4,t:"📢 운영자 알림 · 돈 버는 비법 💰",
+  b:'<p>「돈이 없어요!」 건의가 많이 왔어요.</p><ul style="line-height:1.8"><li><b>1. 처음엔 아껴요.</b> 할 일에 쓸 돈을 먼저 남겨 두세요.</li><li><b>2. 집을 지어요.</b> 주민이 많고 행복할수록 다음 달 세금이 많이 들어와요.</li><li><b>3. 문제를 해결해요.</b> 📮 민원을 해결하고 📝 퀴즈를 풀면 돈을 받아요.</li></ul>'})}catch(e){}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
