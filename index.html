@@ -7195,6 +7195,11 @@ setInterval(()=>{try{g4ReplyPoll();if(!G4RPQ.length||!S||(S.tut||0)<2||!$("veil"
 /* 12/9: 공장·농장이 이번 달 못 만드는 이유 (자재가 0개일 때 위에 표시) */
 function g4FacZeroTxt(x){try{if(!g4S3()||!isConn(x))return "";const B=S.b[x.k];if(!B)return "";if(g4FacEff(B)>0)return "";const F=FAC4[x.type];
   if(F&&F.farm&&typeof g4RiceRate==="function"&&g4RiceRate()===0)return "❄️ 겨울엔 쉬어요 · 봄에 다시 거둬요";return "⏸️ 이번 달은 못 만들어요"}catch(e){return ""}}
+/* ===== 12/9: 공공기관 자재 트럭이 안 오던 문제 — 「🏛️ 공공기관」 단추로 하나 더 골랐는데 자재가 0개면
+   예전엔 「다음 달 햇살시 트럭이 가져와요」라고만 하고 트럭이 영영 안 왔어요. 이제 달이 바뀌면 고른 만큼 꼭 가져와요. ===== */
+function g4PubOwed(){const P=S&&S.g4&&S.g4.pub;if(!P||!P.st||P.all)return 0;const need=P.ok.filter(t=>!bList().some(x=>x.type===t)).length;return Math.max(0,need-(P.mat||0))}
+{const _gmP=g4Month;g4Month=function(){const r=_gmP.apply(this,arguments);try{if(!G4)return r;const n=g4PubOwed();if(n>0){const P=S.g4.pub;P.mat=(P.mat||0)+n;try{g4TruckIn()}catch(e){}
+  setTimeout(()=>toast("🚚 햇살시 트럭이 공공기관 자재 "+n+"개를 가져왔어요! 「🏛️ 공공기관」 칸에서 지어 보세요."),1500);save();update()}}catch(e){}return r}}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
