@@ -792,7 +792,7 @@ function draw(){const RS=(typeof rangeShow==="function")?rangeShow():null;TAGHIT
       if(R){const top=toScreen(R.x+R.w/2,R.y);
         if(x.type==="digsite"&&(x.stock||0)>=1)tag(top.x,top.y+14,"유물 발견! 눌러요",false,x.k);
         if(x.type==="lumber"){const s=Math.floor(x.stock||0),cp=LUMB[lumLv(x)-1].cap;if(s>=1)tag(top.x,top.y+10,"나무 "+s+(s>=cp?" 가득":""),s>=cp,x.k);else if(!x.building&&isConn(x)&&lumRate(x)<=0)tag(top.x,top.y+10,"🌲 숲이 멀어요 · 나무가 안 나와요",true,x.k)}
-        if(G4&&FAC4[x.type]&&!x.building){const s=Math.floor(x.stock||0);if(s>=1)tag(top.x,top.y+10,FAC4[x.type].ico+" "+FAC4[x.type].mn+" "+s+(s>=g4FacCap(x)?" 가득":""),s>=g4FacCap(x),x.k)}
+        if(G4&&FAC4[x.type]&&!x.building){const s=Math.floor(x.stock||0);if(s>=1)tag(top.x,top.y+10,FAC4[x.type].ico+" "+FAC4[x.type].mn+" "+s+(s>=g4FacCap(x)?" 가득! 눌러서 거둬요":""),s>=g4FacCap(x),x.k);else if(typeof g4FacZeroTxt==="function"){const zt=g4FacZeroTxt(x);if(zt)tag(top.x,top.y+10,zt,true,x.k)}}
         if(G4&&x.type==="survey"&&!x.building){const st=g4SurvTag(x);if(st)tag(top.x,top.y+10,st,false,x.k)}
         if(G4&&(x.type==="bakery"||x.type==="mart")&&!x.building){const sh=g4ShopTag(x);if(sh)tag(top.x,top.y+10,sh,true,x.k)}
         if(G4&&x.type==="port"&&!x.building){const pt=g4PortTag();if(pt)tag(top.x,top.y+10,pt,true,x.k)}
@@ -7192,6 +7192,9 @@ function g4ReplyPoll(){try{if(!G4||!ACCT||!ACCT.db||!ACCT.id||!ACCT.nick)return;
 setInterval(()=>{try{g4ReplyPoll();if(!G4RPQ.length||!S||(S.tut||0)<2||!$("veil").hidden||!$("elder").hidden||(typeof G4SPOT!=="undefined"&&G4SPOT))return;
   const r=G4RPQ.shift();modal("📬 선생님 답장이 왔어요",(r.fb?'<p class="fine" style="background:#f6f3ec;border-radius:10px;padding:7px 10px">내가 보낸 말: '+esc(r.fb)+'</p>':'')+'<p style="background:#eef6ef;border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.6"><b>선생님:</b> '+esc(r.text)+'</p>',[{t:"고마워요!"}]);
   try{sfx("good")}catch(e){}ACCT.db.collection("replies").doc(r.id).update({seen:true}).catch(()=>{})}catch(e){}},4000);
+/* 12/9: 공장·농장이 이번 달 못 만드는 이유 (자재가 0개일 때 위에 표시) */
+function g4FacZeroTxt(x){try{if(!g4S3()||!isConn(x))return "";const B=S.b[x.k];if(!B)return "";if(g4FacEff(B)>0)return "";const F=FAC4[x.type];
+  if(F&&F.farm&&typeof g4RiceRate==="function"&&g4RiceRate()===0)return "❄️ 겨울엔 쉬어요 · 봄에 다시 거둬요";return "⏸️ 이번 달은 못 만들어요"}catch(e){return ""}}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
