@@ -7200,6 +7200,26 @@ function g4FacZeroTxt(x){try{if(!g4S3()||!isConn(x))return "";const B=S.b[x.k];i
 function g4PubOwed(){const P=S&&S.g4&&S.g4.pub;if(!P||!P.st||P.all)return 0;const need=P.ok.filter(t=>!bList().some(x=>x.type===t)).length;return Math.max(0,need-(P.mat||0))}
 {const _gmP=g4Month;g4Month=function(){const r=_gmP.apply(this,arguments);try{if(!G4)return r;const n=g4PubOwed();if(n>0){const P=S.g4.pub;P.mat=(P.mat||0)+n;try{g4TruckIn()}catch(e){}
   setTimeout(()=>toast("🚚 햇살시 트럭이 공공기관 자재 "+n+"개를 가져왔어요! 「🏛️ 공공기관」 칸에서 지어 보세요."),1500);save();update()}}catch(e){}return r}}
+/* ===== 12/9: 「다음 달이 안 넘어가요 · 시우 말이 반복돼요 · 돈이 없어요」 묶음 고침 ===== */
+/* ① 처음 하는 법 익히기 동안 지금 차례 건물을 지을 돈이 모자라면 시청이 그 값만큼 채워 줘요 (차례마다 한 번) */
+function g4TutCost(k){try{if(!k||!k.p)return 0;if(k.p==="road")return Math.max(0,3*(((costOf("road")||{}).m)||2));if(!DEFS[k.p])return 0;return ((costOf(k.p)||{}).m)||0}catch(e){return 0}}
+setInterval(()=>{try{if(!G4||!S||!S.g4||(S.tut||0)>=2||!$("veil").hidden||!$("elder").hidden)return;const k=g4CurTask();if(!k||!k.p)return;const c=g4TutCost(k);if(!c||S.money>=c)return;
+  const G=S.g4;G.tutAid=G.tutAid||{};if(G.tutAid[k.p])return;G.tutAid[k.p]=1;const add=c-S.money;S.money=c;save();update();try{sfx("good")}catch(e){}
+  say("시장님, 돈이 모자라네요! 처음이니까 시청에서 💰"+add+"을 도와줄게요. 이 돈으로 "+k.short+" 수 있어요. 다음부터는 꼭 필요한 곳에 먼저 써요!",()=>{try{pulse(k.p)}catch(e){}})}catch(e){}},2500);
+/* ② 처음 하는 법 익히기 중 「다음 달」을 누르면: 시우가 같은 말만 하지 않고, 이유와 해결 단추를 한 창에 */
+{const _nsT=nextSeason;nextSeason=function(){try{if(G4&&S&&(S.tut||0)<2&&$("veil").hidden){const k=g4CurTask(),c=g4TutCost(k);
+  modal("📅 아직 다음 달로 못 가요",'<p>처음에는 시우와 함께 도시를 만들어요. <b>지금은 '+k.short+' 차례예요.</b></p><p style="background:#eef6ef;border-radius:10px;padding:8px 10px">'+k.say+'</p>'+(c&&S.money<c?'<p class="fine">돈이 모자라면 시청이 도와줘요. 잠시만 기다려요!</p>':''),[{t:"👉 "+(k.p==="road"?"길 놓으러 가기":"지으러 가기"),f:()=>{try{TRAYCAT=tcatOf(k.p);update();pulse(k.p)}catch(e){}}},{t:"닫기",ghost:true}]);return}}catch(e){}return _nsT.apply(this,arguments)}}
+/* ③ 처음 6달: 달이 바뀔 때 돈이 💰30보다 적으면 시청 지원금으로 30까지 */
+{const _gmA=g4Month;g4Month=function(){const r=_gmA.apply(this,arguments);try{if(G4&&S.seasonsTotal<=6&&S.money<30){const add=30-S.money;S.money=30;const G=S.g4;G.aidN=(G.aidN||0)+1;save();update();
+  setTimeout(()=>toast("🏛️ 시청 지원금 💰"+add+"이 들어왔어요! 집을 지어 주민을 모으면 세금이 늘어요. (처음 6달만 도와줘요)"),1800)}}catch(e){}return r}}
+/* ④ 김순자 할머니 민원: 무엇을 해야 하는지 분명하게 */
+try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커졌는지 궁금해요. 주민이 20명이 되면 꼭 알려 주세요!";w.goal="주민 20명 모으기 (집을 더 짓고 다음 달을 기다려요)"}}catch(e){}
+/* ⑤ 지금 할 일 「민원 풀기」: 다 푼 민원은 「보상 받기」로, 아직이면 무엇이 남았는지 */
+{const _tdMW=g4Todo;g4Todo=function(){const r=_tdMW.apply(this,arguments);try{if(!G4||!r||!/^📮 민원 풀기/.test(r.t))return r;const G=S.g4,L=(G.mw||[]).map(id=>MW.find(x=>x.id===id)).filter(Boolean);if(!L.length)return r;
+  const D=L.filter(w=>{try{return w.ok()}catch(e){return false}});
+  const DM=D.filter(w=>w.map);if(DM.length)return Object.assign({},r,{say:"측량 민원을 풀 준비가 됐어요! 「📮 민원함」을 열고 「풀어 보기」를 눌러 문제를 풀면 해결돼요."});
+  const w=L.find(x=>!D.includes(x))||L[0];let pg="";try{pg=w.prog?w.prog():""}catch(e){}
+  return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
