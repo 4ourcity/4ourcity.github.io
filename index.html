@@ -6911,7 +6911,9 @@ setInterval(()=>{try{const G=S&&S.g4;if(!G4||!G||!g4S3()||G.s3end||G.s3doneM!=nu
 let G4DONEAT=0,G4DONEN=-1;
 setInterval(()=>{try{if(!G4||!S||!S.b)return;let n=0;for(const k in S.b){const B=S.b[k];if(B&&!B.building)n++}if(G4DONEN>=0&&n>G4DONEN)G4DONEAT=Date.now();G4DONEN=n}catch(e){}},400);
 function g4NextHold(){try{if(!G4||!S)return false;
-  if(!$("elder").hidden||(typeof SAYQ!=="undefined"&&SAYQ.length)){toast("💬 시우의 말을 먼저 끝까지 들어 주세요.");return true}
+  if(!$("elder").hidden){toast("💬 시우의 말을 먼저 끝까지 들어 주세요.");return true}
+  /* 12/9: 시우 말이 줄을 서 있는데 창이 안 떠 있으면(짓기 미리보기를 들고 있으면 줄이 멈춰요) 바로 꺼내 들려줘요 — 예전엔 여기서 영영 막혔어요 */
+  if(typeof SAYQ!=="undefined"&&SAYQ.length){if($("veil").hidden){try{if(ghost){ghost=null;$("confirm").hidden=true}}catch(e){}const q=SAYQ.shift();say(q[0],q[1],q[2],q[3],true);return true}toast("💬 시우의 말을 먼저 끝까지 들어 주세요.");return true}
   let left=0;for(const k in S.b){const B=S.b[k];if(B&&B.building&&B.building>1)left=Math.max(left,B.building-Date.now())}
   if(left>0){toast("🏗️ 공사가 끝나면 다음 달로 넘어갈 수 있어요. ("+Math.ceil(left/1000)+"초)");return true}
   if(Date.now()-G4DONEAT<3000){toast("🏗️ 시우가 새 건물을 살펴보고 있어요. 잠깐만요!");return true}}catch(e){}return false}
