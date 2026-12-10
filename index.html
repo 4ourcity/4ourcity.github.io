@@ -1535,7 +1535,7 @@ function fbOpen(){let cat="어려워요";
     $("fbgo").disabled=true;
     try{if(!ACCT.db)throw 0;await ACCT.db.collection("feedback").add(row);$("veil").hidden=true;toast("선생님께 보냈어요. 고마워요!")}
     catch(e){try{const a=JSON.parse(localStorage.getItem("sijang-fb")||"[]");a.push(row);localStorage.setItem("sijang-fb",JSON.stringify(a))}catch(_){}
-      $("veil").hidden=true;toast("이 기기에 남겨 두었어요. 선생님께 직접도 말해 주세요.")}}}
+      $("veil").hidden=true;toast("⚠️ 서버가 불안정해서 이 기기에 남겨 두었어요. 선생님께 직접도 말해 주세요.")}}}
 
 async function fbList(){let rows=[],src="";
   try{const a=JSON.parse(localStorage.getItem("sijang-fb")||"[]");a.forEach(r=>rows.push({...r,where:"이 기기"}))}catch(e){}
@@ -2688,12 +2688,14 @@ function docIdOf(nick,num){return "v-"+hexOf(nick)+"-"+num}
 function acctShow(html){const el=$("acct");el.innerHTML='<div class="acard"><h1>우리 도시 시장님</h1>'+html+'</div>';el.hidden=false}
 function acctHome(note){
   let last=null;try{last=JSON.parse(localStorage.getItem("sijang-last")||"null")}catch(e){}
-  if(!ACCT.db){acctShow('<p>지금은 이 기기에만 도시가 저장돼요.</p>'+(note?'<p class="fine">'+note+'</p>':'')+'<div class="abtns"><button id="a_local" class="big">시작하기</button></div>');$("a_local").onclick=acctLocal;return}
+  if(!ACCT.db){const cfg=window.FIREBASE_CONFIG,srv=!!(cfg&&cfg.apiKey); /* 12/10: 서버가 있어야 하는데 연결이 안 되면, 이어 하기가 왜 없는지 짧게 알려 줘요 */
+  if(srv){acctShow('<p class="anote">⚠️ 지금 서버가 불안정해서 <b>이어 하기</b>와 <b>새 도시 만들기</b>를 할 수 없어요.</p><p class="fine">잠시 뒤 「다시 연결」을 눌러 보세요. 그래도 안 되면 오늘은 이 기기에서 먼저 해요. (이 기기에서 한 도시는 내 아이디로 옮겨지지 않아요)</p>'+(note?'<p class="fine">'+note+'</p>':'')+'<div class="abtns"><button id="a_retry" class="big">🔄 다시 연결</button><button id="a_local" class="big alt">이 기기에서 시작하기</button></div>');$("a_retry").onclick=()=>{try{save()}catch(e){}location.reload()};$("a_local").onclick=acctLocal;return}
+  acctShow('<p>지금은 이 기기에만 도시가 저장돼요.</p>'+(note?'<p class="fine">'+note+'</p>':'')+'<div class="abtns"><button id="a_local" class="big">시작하기</button></div>');$("a_local").onclick=acctLocal;return}
   acctShow((note?'<p class="anote">'+note+'</p>':'')+'<div class="abtns"><button id="a_new" class="big">처음 왔어요<small>새 도시 만들기</small></button><button id="a_old" class="big alt">이어 하기<small>'+(last?last.nick+"#"+last.num:"내 아이디로 들어가기")+'</small></button></div><button id="a_local" class="linkb">이 기기에서만 해 보기 (다른 기기에서는 이어 할 수 없어요)</button>');
   $("a_new").onclick=acctNewForm;$("a_old").onclick=()=>acctLoginForm(last);$("a_local").onclick=acctLocal}
 function acctLocal(){ACCT.id=null;$("acct").hidden=true;S=load()||fresh();migrate();afterLogin()}
 const TMO=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({code:"slow"}),ms))]);
-function slowBox(m,retry){m.innerHTML='<b>서버가 바빠서 오래 걸리고 있어요.</b><br>인터넷이 느리거나, 오늘 이용하는 친구가 아주 많아서 그래요.<div class="abtns" style="margin-top:8px"><button id="a_retry" class="alt">다시 해 보기</button><button id="a_here">이 기기에서 먼저 시작하기</button></div><span class="fine">이 기기에서 시작하면 이 기기에만 저장돼요.</span>';
+function slowBox(m,retry){m.innerHTML='<b>⚠️ 지금 서버가 불안정해요.</b><br>인터넷이 느리거나, 이용하는 친구가 아주 많아서 그래요. 잠시 뒤 다시 해 봐요.<div class="abtns" style="margin-top:8px"><button id="a_retry" class="alt">다시 해 보기</button><button id="a_here">이 기기에서 먼저 시작하기</button></div><span class="fine">이 기기에서 시작하면 이 기기에만 저장돼요.</span>';
   $("a_retry").onclick=retry;$("a_here").onclick=acctLocal}
 function acctNewForm(){
   acctShow('<h2>새 도시 만들기</h2><label>별명 <span class="fine">(진짜 이름은 쓰지 마세요)</span><input id="a_nick" maxlength="6" autocomplete="off" placeholder="예: 하늘"></label><label>비밀번호 숫자 4자리<input id="a_pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="예: 1234"></label><p class="fine" id="a_msg"></p><div class="abtns"><button id="a_back" class="alt">뒤로</button><button id="a_go">만들기</button></div>');
@@ -2731,7 +2733,7 @@ function cloudSave(now){if(!ACCT.ref)return;
     .finally(()=>{ACCT.busy=false;if(ACCT.again){ACCT.again=false;cloudSave(true)}})}
 /* 서버 저장이 1분 넘게 안 되면 안내 (오늘 서버 한도가 찼을 때) */
 function cloudWarn(){let w=$("cloudwarn");const on=!!(ACCT.ref&&ACCT.pendSince&&Date.now()-ACCT.pendSince>60000);
-  if(on&&!w){w=document.createElement("div");w.id="cloudwarn";w.setAttribute("role","status");w.innerHTML="⚠️ 오늘은 서버가 바빠서 <b>이 기기에만</b> 저장하고 있어요 · 다른 기기로 옮기지 마세요";document.body.appendChild(w)}
+  if(on&&!w){w=document.createElement("div");w.id="cloudwarn";w.setAttribute("role","status");w.innerHTML="⚠️ 서버가 불안정해서 지금은 <b>이 기기에만</b> 저장하고 있어요 · 오늘은 이 기기로 계속 해요";document.body.appendChild(w)}
   if(w){w.hidden=!on;if(on){const h=document.querySelector(".hud");w.style.top=((h?h.getBoundingClientRect().bottom:56)+6)+"px"}}}
 setInterval(()=>{try{cloudWarn()}catch(e){}},5000);
 function updAcct(){const b=$("acctbtn");if(!b)return;b.hidden=false;b.textContent=ACCT.id?ACCT.nick+"#"+ACCT.num:"기기 저장"}
@@ -6843,6 +6845,9 @@ const FMB_FS={
     return q.docs.map(d=>{const x={id:d.id,...d.data()};if(x.st==="on"&&now-x.at>FMEXP)x.st="back";return x})},
   async cancel(id){const ref=this.col().doc(id);try{return await ACCT.db.runTransaction(async t=>{const s=await t.get(ref);if(!s.exists||s.data().st!=="on"||s.data().uid!==ACCT.uid)return false;t.delete(ref);return true})}catch(e){return false}},
   async done(id){try{await this.col().doc(id).delete()}catch(e){}}};
+/* 12/10: 서버 불안정 안내 — 장터에서 서버 오류가 나면 짧게 알려 줘요 (1분에 한 번만) */
+let G4NETAT=0;function g4NetBad(){try{if(Date.now()-G4NETAT<60000)return;G4NETAT=Date.now();setTimeout(()=>toast("⚠️ 지금 서버가 불안정해요. 친구 장터는 잠시 뒤 다시 해 봐요."),300)}catch(e){}}
+["shelf","post","buy","mine"].forEach(f=>{const o=FMB_FS[f];FMB_FS[f]=function(){return o.apply(FMB_FS,arguments).catch(e=>{g4NetBad();throw e})}});
 ["shelf","post","buy","mine","cancel","done"].forEach(f=>{const loc=FMB[f];FMB[f]=function(){const real=g4MktLive()&&!(S.g4&&S.g4.fm&&S.g4.fm.fake);return real?FMB_FS[f].apply(FMB_FS,arguments):loc.apply(FMB,arguments)}});
 /* 자랑 게시판은 선생님이 관리실에서 열어야 써요 (반 테스트 뒤에 열기로 함) */
 {const _bo=boastOpen;boastOpen=function(){if(typeof ACCT!=="undefined"&&ACCT.db&&!MKT.board){modal("📸 도시 자랑하기",'<p>자랑 게시판은 <b>선생님이 열어 주면</b> 쓸 수 있어요. 조금만 기다려 주세요!</p>',[{t:"닫기"}]);return}return _bo.apply(this,arguments)}}
@@ -7225,7 +7230,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612101610";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612101620";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
