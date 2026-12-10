@@ -7205,7 +7205,7 @@ function g4PubOwed(){const P=S&&S.g4&&S.g4.pub;if(!P||!P.st||P.all)return 0;cons
 /* ① 처음 하는 법 익히기 동안 지금 차례 건물을 지을 돈이 모자라면 시청이 그 값만큼 채워 줘요 (차례마다 한 번) */
 function g4TutCost(k){try{if(!k||!k.p)return 0;if(k.p==="road")return Math.max(0,3*(((costOf("road")||{}).m)||2));if(!DEFS[k.p])return 0;return ((costOf(k.p)||{}).m)||0}catch(e){return 0}}
 setInterval(()=>{try{if(!G4||!S||!S.g4||(S.tut||0)>=2||!$("veil").hidden||!$("elder").hidden)return;const k=g4CurTask();if(!k||!k.p)return;const c=g4TutCost(k);if(!c||S.money>=c)return;
-  const G=S.g4;G.tutAid=G.tutAid||{};if(G.tutAid[k.p])return;G.tutAid[k.p]=1;const add=c-S.money;S.money=c;save();update();try{sfx("good")}catch(e){}
+  const G=S.g4;G.tutAid=G.tutAid||{};const ak=k.short||k.p,A=G.tutAid[ak]=(typeof G.tutAid[ak]==="object"&&G.tutAid[ak])||{n:0,at:0};if(A.n>=3||Date.now()-A.at<15000)return;A.n++;A.at=Date.now();const add=c-S.money;S.money=c;save();update();try{sfx("good")}catch(e){}
   say("시장님, 돈이 모자라네요! 처음이니까 시청에서 💰"+add+"을 도와줄게요. 이 돈으로 "+k.short+" 수 있어요. 다음부터는 꼭 필요한 곳에 먼저 써요!",()=>{try{pulse(k.p)}catch(e){}})}catch(e){}},2500);
 /* ② 처음 하는 법 익히기 중 「다음 달」을 누르면: 시우가 같은 말만 하지 않고, 이유와 해결 단추를 한 창에 */
 {const _nsT=nextSeason;nextSeason=function(){try{if(G4&&S&&(S.tut||0)<2&&$("veil").hidden){const k=g4CurTask(),c=g4TutCost(k);
@@ -7223,7 +7223,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612100927";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612100959";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
