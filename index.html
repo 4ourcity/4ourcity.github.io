@@ -430,7 +430,7 @@ function makeDim(n){const im=IMG[n];if(!im)return;const c=document.createElement
   x.drawImage(im,0,0);x.globalCompositeOperation="source-atop";x.fillStyle="rgba(28,38,48,.42)";x.fillRect(0,0,c.width,c.height);DIM[n]=c}
 
 /* ---------- rules ---------- */
-const TW=128,TH=64,N=64,SEASON_MS=180000,MONTH_MS=150000,ROAD_COST=2;let DEV=false,DEVREAL=false,moveK=null;try{DEVREAL=sessionStorage.getItem("sijang-devreal")==="1"}catch(e){}Object.defineProperty(window,"DEVM",{get(){return DEV&&!DEVREAL}});try{DEV=sessionStorage.getItem("sijang-dev")==="1"}catch(e){}
+const TW=128,TH=64,N=64,SEASON_MS=180000,MONTH_MS=60000,ROAD_COST=2;let DEV=false,DEVREAL=false,moveK=null;try{DEVREAL=sessionStorage.getItem("sijang-devreal")==="1"}catch(e){}Object.defineProperty(window,"DEVM",{get(){return DEV&&!DEVREAL}});try{DEV=sessionStorage.getItem("sijang-dev")==="1"}catch(e){}
 const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const SEASONS=[{n:"봄",c:"#e98fae"},{n:"여름",c:"#4aa15a"},{n:"가을",c:"#d7802f"},{n:"겨울",c:"#6f9ccf"}];
 const SEASON_OF=m=>m>=3&&m<=5?0:m>=6&&m<=8?1:m>=9&&m<=11?2:3;
@@ -6235,10 +6235,10 @@ function g4PubNm2(ts){return ts.map(x=>DEFS[x].nm).reduce((a,b)=>a+jo(a,"과","�
 {const _po=g4PubOpen;g4PubOpen=function(){const P=g4Pub();if(P.ok.length)return _po.apply(this,arguments);/* 예전 저장본은 하나씩 */
   const sel=[];const head='<p style="background:#eef6ef;border-radius:10px;padding:8px 10px"><b>시우:</b> 도시가 커지자 주민들이 여러 가지를 부탁해요. 모두 주민들에게 꼭 필요한 <b>공공기관</b>이에요. 그런데 공공기관을 지을 <b>자재</b><img src="assets/ic_crate.webp" alt="" style="width:22px;vertical-align:-5px;margin:0 2px">가 지금 <b>두 곳 몫</b>밖에 없어요. 자재는 이웃 도시에서 사 와요. 우리 도시에는 아직 자재를 만드는 곳이 없거든요. <b>어느 두 곳을 먼저 지을까요?</b></p>';
   const cards=PUB4.map(x=>'<div class="g4pc" style="display:flex;gap:10px;align-items:center;background:#fbf6ea;border:2px solid #e3d8c0;border-radius:12px;padding:8px;margin:6px 0"><img src="assets/f_'+x.who+'.webp" style="width:44px;height:44px;border-radius:50%;object-fit:cover" alt=""><div style="flex:1"><b>'+x.nm+'</b><br>'+x.text+'</div><button class="g4pk2" data-t="'+x.t+'" style="background:#fff;color:#2f7a55;border:2px solid #2f7a55;border-radius:10px;padding:8px 10px;font:inherit;font-weight:700;cursor:pointer;min-width:92px">'+DEFS[x.t].nm+'</button></div>').join("");
-  modal("🏛️ 어느 두 곳을 먼저 지을까요?",head+cards+'<p id="g4pkn" class="fine" style="text-align:center;font-weight:700">두 곳을 골라 주세요 (0/2)</p>',[{t:"조금 더 생각할게요",ghost:true,f:()=>{P.next=0;toast("「🏛️ 공공기관」 단추를 누르면 다시 고를 수 있어요.");update()}},{t:"이 두 곳으로 정해요",keep:true,f:()=>{
-    if(sel.length!==2){toast("두 곳을 골라 주세요.");return}$("veil").hidden=true;P.next=0;P.ok.push(...sel);P.first=sel.slice();P.wait=sel[0];save();update();sfx("good");g4PubWhy2(sel.slice())}}]);
+  modal("🏛️ 어느 두 곳을 먼저 지을까요?",head+cards+'<p id="g4pkn" class="fine" style="text-align:center;font-weight:700">👆 이름 단추를 눌러 두 곳을 골라요 (0/2)</p>',[{t:"조금 더 생각할게요",ghost:true,f:()=>{P.next=0;toast("「🏛️ 공공기관」 단추를 누르면 다시 고를 수 있어요.");update()}},{t:"이 두 곳으로 정해요",keep:true,f:()=>{
+    if(sel.length!==2){toast(sel.length?"한 곳을 더 골라 주세요. (지금 "+sel.length+"곳) 카드의 이름 단추를 눌러요.":"카드의 이름 단추를 눌러 두 곳을 골라 주세요.");const n=$("g4pkn");if(n){n.style.color="#c0392b";setTimeout(()=>{n.style.color=""},1200)}return}$("veil").hidden=true;P.next=0;P.ok.push(...sel);P.first=sel.slice();P.wait=sel[0];save();update();sfx("good");g4PubWhy2(sel.slice())}}]);
   const go=[...$("modal").querySelectorAll(".row button")].pop();const paint=()=>{$("modal").querySelectorAll(".g4pk2").forEach(b=>{const on=sel.includes(b.dataset.t);b.style.background=on?"#2f7a55":"#fff";b.style.color=on?"#fff":"#2f7a55";b.textContent=(on?"✔ ":"")+DEFS[b.dataset.t].nm;b.closest(".g4pc").style.borderColor=on?"#2f7a55":"#e3d8c0"});
-    $("g4pkn").textContent=sel.length===2?"✔ "+jo(g4PubNm2(sel),"을","를")+" 골랐어요":"두 곳을 골라 주세요 ("+sel.length+"/2)";if(go){go.disabled=sel.length!==2;go.style.opacity=sel.length===2?1:.45}};
+    $("g4pkn").textContent=sel.length===2?"✔ "+jo(g4PubNm2(sel),"을","를")+" 골랐어요":"👆 이름 단추를 눌러 두 곳을 골라요 ("+sel.length+"/2)";if(go){go.disabled=false;go.style.opacity=sel.length===2?1:.45}};
   $("modal").querySelectorAll(".g4pk2").forEach(b=>b.onclick=()=>{const t=b.dataset.t,i=sel.indexOf(t);if(i>=0)sel.splice(i,1);else{if(sel.length>=2)sel.shift();sel.push(t)}paint()});paint()}}
 function g4PubWhy2(ts){const nm=g4PubNm2(ts);
   modal("🤔 왜 "+jo(nm,"을","를")+" 골랐나요?",'<p>고른 까닭과 가장 가까운 것을 골라 보세요.</p>',[
@@ -7230,7 +7230,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612101620";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612110900";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7270,15 +7270,24 @@ if(any){const p=document.createElement("p");p.className="fine";p.style.cssText="
       (원본을 직접 고칠 때는 12/9 ①의 A.n>=3 조건을 지우면 돼요) */
 setInterval(()=>{try{if(!G4||!S||!S.g4||(S.tut||0)>=2)return;const A=S.g4.tutAid;if(!A)return;for(const k in A){if(A[k]&&typeof A[k]==="object"&&A[k].n>=3)A[k].n=2}}catch(e){}},5000);
 
-/* ⑤ 자동 오류 보고 넓히기: 「지금 할 일」 안내나 누른 직후의 말도
-      3분 안에 5번 넘게 나오면 알려요 (말은 막지 않고 보고만, 같은 말은 한 번만) */
-{const H=new Map();const _sayR=say;say=function(m){try{if(G4&&typeof m==="string"){const now=Date.now(),h=(H.get(m)||[]).filter(t=>now-t<180000);h.push(now);H.set(m,h);if(h.length>=5&&!G4SAYREP.has(m))g4SayRep("(할 일 안내 포함) "+m)}}catch(e){}return _sayR.apply(this,arguments)}}
+/* ⑤ 막힘 신호: 같은 시우 안내가 3분 안에 5번 넘게 나오면(대개 아이가 「지금 할 일」을 계속 누를 때) 「🤔 막힘 신호」로 알려요.
+      말은 막지 않고 보고만, 같은 말은 한 번만. 12/11: 「자동 오류 보고」와 섞이지 않게 이름을 따로 */
+const G4STUCK=new Set();function g4StuckRep(m){if(G4STUCK.has(m))return;G4STUCK.add(m);try{let td="";try{td=g4Todo().t}catch(e){} const row={who:ACCT&&ACCT.id?ACCT.nick+"#"+ACCT.num:"이 기기",cat:"🤔 막힘 신호",text:"같은 안내가 3분 안에 5번 넘게 나왔어요(「지금 할 일」을 계속 눌렀을 수 있어요): "+String(m).slice(0,90)+" · 단계 "+(g4ChapI()+1)+" · 할 일 "+td,at:Date.now(),lv:S.level,pop:pop(),month:S.year+"년차 "+S.month+"월",auto:1}; if(ACCT&&ACCT.db)ACCT.db.collection("feedback").add(row).catch(()=>{});else{const a=JSON.parse(localStorage.getItem("sijang-fb")||"[]");a.push(row);localStorage.setItem("sijang-fb",JSON.stringify(a))}}catch(e){}}
+{const H=new Map();const _sayR=say;say=function(m){try{if(G4&&typeof m==="string"){const now=Date.now(),h=(H.get(m)||[]).filter(t=>now-t<180000);h.push(now);H.set(m,h);if(h.length>=5&&!G4SAYREP.has(m))g4StuckRep(m)}}catch(e){}return _sayR.apply(this,arguments)}}
 
 /* ⑥ 「다음 달」 단추 위에 남은 시간을 크게 (⏳ 2:29).
       처음 익히기 중에는 시간 대신 막힌 이유 (🔒 지금은 길을 깔 차례) */
 (function(){const d=document.createElement("div");d.id="g4nt";d.hidden=true;d.style.cssText="position:fixed;z-index:30;transform:translate(-50%,-100%);background:#1f3a2e;color:#fff;border-radius:12px;padding:4px 10px;font-weight:800;font-size:18px;white-space:nowrap;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.25)";document.body.appendChild(d);
 setInterval(()=>{try{const nb=$("nextbtn"),ac=$("acct");if(!G4||!S||!nb||!nb.offsetParent||!$("veil").hidden||(ac&&!ac.hidden)){d.hidden=true;return}let s="",small=false;const wait=DEV?0:(S.nextAt||0)-Date.now();if(wait>0)s="⏳ "+fmt(wait);else if((S.tut||0)<2){const k=g4CurTask();if(k&&k.p!=="next"){s="🔒 지금은 "+k.short+" 차례";small=true}}
 if(!s){d.hidden=true;return}d.style.fontSize=small?"14px":"18px";d.textContent=s;d.hidden=false;const r=nb.getBoundingClientRect(),w=d.offsetWidth/2;d.style.left=Math.min(innerWidth-6-w,Math.max(6+w,r.left+r.width/2))+"px";d.style.top=(r.top-6)+"px"}catch(e){}},500)})();
+
+
+/* ===== 12/11 막힘 신호 고침 ===== */
+/* ① 다음 달을 기다리는 동안: "「다음 달」을 눌러요" 대신 남은 시간과 그동안 할 일을 알려 줘요 (잠긴 단추를 가리키지 않아요) */
+function g4KTime(ms){const t=Math.max(1,Math.ceil(ms/1000)),m=Math.floor(t/60),s=t%60;return (m?m+"분 ":"")+(s||!m?s+"초":"").trim()}
+{const _tdW=g4Todo;g4Todo=function(){const r=_tdW.apply(this,arguments);try{if(!G4||!r||r.p!=="next"||DEV)return r;const w=(S.nextAt||0)-Date.now();if(w<=0)return r;return Object.assign({},r,{say:"다음 달까지 "+g4KTime(w)+" 남았어요. 그동안 집을 짓거나 도시를 가꿔 보세요. 시간이 다 되면 「다음 달」 단추가 열려요.",p:null,go:null})}catch(e){}return r}}
+/* ② 공장 소음 민원: 「지금 할 일」을 누르면 시끄러운 공장으로 화면을 옮기고 「공원」을 반짝여요 */
+{const _tdF=g4Todo;g4Todo=function(){const r=_tdF.apply(this,arguments);try{if(!G4||!r||!/^📮 민원 풀기/.test(r.t)||!/시끄러운 공장/.test(r.say||""))return r;const L=g4LoudFacs();if(!L.length)return r;return Object.assign({},r,{go:()=>{const f=L[0];try{centerOn(f.r+1,f.c+1);clampView()}catch(e){}try{floats.push({r:f.r,c:f.c,txt:"🔊 여기가 시끄러워요",t0:tAnim})}catch(e){}try{TRAYCAT=tcatOf("park");update();pulse("park")}catch(e){}toast("이 공장 둘레 3칸 안에 공원을 지어 보세요.")}})}catch(e){}return r}}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
