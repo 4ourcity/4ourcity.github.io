@@ -7223,7 +7223,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612100959";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612101007";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7237,6 +7237,11 @@ setInterval(()=>{try{g4VerCheck();if(!G4NEWV||G4VERGO)return;const idle=Date.now
   if(idle&&$("veil").hidden&&$("elder").hidden&&!tool&&!ghost&&!(typeof SAYQ!=="undefined"&&SAYQ.length)&&!(typeof G4SPOT!=="undefined"&&G4SPOT))g4VerReload()}catch(e){}},15000);
 setTimeout(()=>{try{g4VerCheck(true)}catch(e){}},20000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")try{g4VerCheck()}catch(e){}});
+/* 12/10: 초반(1~2단계)에 길을 8칸 넘게 깔면 시우가 돈 걱정을 알려 줘요 (8칸·16칸 넘을 때 한 번씩) */
+setInterval(()=>{try{if(!G4||!S||!S.g4||g4ChapI()>1||!$("veil").hidden||!$("elder").hidden||Date.now()-G4LASTIN<1500)return;const n=Object.keys(S.roads).length,G=S.g4;
+  const lv=n>16?2:n>8?1:0;if(!lv||(G.roadWarn||0)>=lv)return;G.roadWarn=lv;save();const c=((costOf("road")||{}).m)||2;
+  say(lv===1?"시장님, 길을 벌써 "+n+"칸이나 깔았어요! 길도 1칸에 💰"+c+"씩 들어요. 처음부터 길을 너무 많이 깔면 나중에 집과 공원을 지을 돈이 없어서 큰일 나요. 집과 가게를 잇는 만큼만 깔아요!"
+    :"길이 "+n+"칸이나 돼요! 돈이 금방 떨어질 수 있어요. 이제 길은 그만 깔고 집을 지어 주민을 모아 보세요. 주민이 내는 세금으로 돈을 모아요.",null,"elder","w")}catch(e){}},1500);
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
