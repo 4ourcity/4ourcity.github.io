@@ -7185,12 +7185,13 @@ function g4LoudFacs(){const F=g4NoisyFacs(),H=bList().filter(isHouse);return F.f
   const w=MW.find(x=>x.id==="s3b"),card=[...$("modal").querySelectorAll("div")].find(d=>d.style&&d.style.display==="flex"&&d.textContent.includes(w.text));if(!card)return;
   const b=document.createElement("button");b.className="g4go";b.textContent="🔍 시끄러운 공장 보기";b.onclick=()=>{$("veil").hidden=true;try{g4VeilReset()}catch(e){}const f=L[0];try{centerOn(f.r+.5,f.c+.5);clampView()}catch(e){}
     L.forEach(x=>floats.push({r:x.r,c:x.c,txt:"🔊 시끄러워요! 둘레 3칸 안에 공원을",t0:tAnim}));toast("🔊 시끄러운 공장 "+L.length+"곳: "+L.map(x=>DEFS[x.type].nm).join(", ")+". 공장마다 가까이에 공원을 지어 주세요.")};card.appendChild(b)}catch(e){}}}
+function g4Esc(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 /* ===== 12/9: 선생님 답장 — 관리실 「말하기」에서 보낸 답장을 그 아이(닉네임#번호)가 게임을 켜면 한 번 보여 줘요 ===== */
 let G4RPQ=[],G4RPAT=0;
 function g4ReplyPoll(){try{if(!G4||!ACCT||!ACCT.db||!ACCT.id||!ACCT.nick)return;if(Date.now()-G4RPAT<180000&&G4RPAT)return;G4RPAT=Date.now();
   ACCT.db.collection("replies").where("to","==",ACCT.nick+"#"+ACCT.num).get().then(q=>{q.docs.forEach(d=>{const x=d.data();if(!x.seen&&!G4RPQ.some(y=>y.id===d.id))G4RPQ.push({id:d.id,...x})})}).catch(()=>{})}catch(e){}}
 setInterval(()=>{try{g4ReplyPoll();if(!G4RPQ.length||!S||(S.tut||0)<2||!$("veil").hidden||!$("elder").hidden||(typeof G4SPOT!=="undefined"&&G4SPOT))return;
-  const r=G4RPQ.shift();modal("📬 선생님 답장이 왔어요",(r.fb?'<p class="fine" style="background:#f6f3ec;border-radius:10px;padding:7px 10px">내가 보낸 말: '+esc(r.fb)+'</p>':'')+'<p style="background:#eef6ef;border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.6"><b>선생님:</b> '+esc(r.text)+'</p>',[{t:"고마워요!"}]);
+  const r=G4RPQ.shift();modal("📬 선생님 답장이 왔어요",(r.fb?'<p class="fine" style="background:#f6f3ec;border-radius:10px;padding:7px 10px">내가 보낸 말: '+g4Esc(r.fb)+'</p>':'')+'<p style="background:#eef6ef;border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.6"><b>선생님:</b> '+g4Esc(r.text)+'</p>',[{t:"고마워요!"}]);
   try{sfx("good")}catch(e){}ACCT.db.collection("replies").doc(r.id).update({seen:true}).catch(()=>{})}catch(e){}},4000);
 /* 12/9: 공장·농장이 이번 달 못 만드는 이유 (자재가 0개일 때 위에 표시) */
 function g4FacZeroTxt(x){try{if(!g4S3()||!isConn(x))return "";const B=S.b[x.k];if(!B)return "";if(g4FacEff(B)>0)return "";const F=FAC4[x.type];
@@ -7220,6 +7221,22 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   const DM=D.filter(w=>w.map);if(DM.length)return Object.assign({},r,{say:"측량 민원을 풀 준비가 됐어요! 「📮 민원함」을 열고 「풀어 보기」를 눌러 문제를 풀면 해결돼요."});
   const w=L.find(x=>!D.includes(x))||L[0];let pg="";try{pg=w.prog?w.prog():""}catch(e){}
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
+/* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
+   새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
+const G4BUILD="202612100927";let G4NEWV=null,G4LASTIN=Date.now();
+["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
+let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
+function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
+  d.style.cssText="position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:80;background:#1f3a2e;color:#fff;border-radius:14px;padding:8px 10px 8px 14px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px;max-width:calc(100vw - 20px)";
+  d.innerHTML='<span>🆕 게임이 새로워졌어요!'+(G4NEWV&&G4NEWV.msg?' <span style="font-weight:400;opacity:.9">'+String(G4NEWV.msg).replace(/[<>&"]/g,'')+'</span>':'')+'</span><button id="g4verbtn" style="background:#ffd34d;color:#2a2620;border:0;border-radius:10px;padding:6px 12px;font:inherit;font-weight:800;cursor:pointer">지금 새로 고침</button>';
+  document.body.appendChild(d);$("g4verbtn").onclick=()=>g4VerReload()}
+let G4VERGO=false;function g4VerReload(){if(G4VERGO)return;G4VERGO=true;const b=$("g4verbtn");if(b)b.textContent="저장하는 중…";try{save()}catch(e){}
+  try{if(typeof ACCT!=="undefined"&&ACCT.ref&&typeof cloudSave==="function")cloudSave(true)}catch(e){}
+  const t0=Date.now();const w=setInterval(()=>{const done=!(typeof ACCT!=="undefined"&&ACCT.ref&&(ACCT.busy||ACCT.pendSince));if(done||Date.now()-t0>6000){clearInterval(w);location.reload()}},300)}
+setInterval(()=>{try{g4VerCheck();if(!G4NEWV||G4VERGO)return;const idle=Date.now()-G4LASTIN>20000;
+  if(idle&&$("veil").hidden&&$("elder").hidden&&!tool&&!ghost&&!(typeof SAYQ!=="undefined"&&SAYQ.length)&&!(typeof G4SPOT!=="undefined"&&G4SPOT))g4VerReload()}catch(e){}},15000);
+setTimeout(()=>{try{g4VerCheck(true)}catch(e){}},20000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")try{g4VerCheck()}catch(e){}});
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
