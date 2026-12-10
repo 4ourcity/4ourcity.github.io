@@ -985,7 +985,7 @@ function nextSeason(){
    if(left){addNote("move");S.leftMsg=left}}
   sfx("coin");const p=pop(),tax=Math.round(((G4?g4EqPop():p)*2*S.happy/100+5)*(G4?g4TaxBoost():1)),mk=Math.min(2,count("market"))*10,uk=upkeep();S.money+=tax+mk;S.money=Math.max(0,S.money-uk);if(typeof mevMonth==="function")mevMonth();const mu=h2Month();S.money+=mu;if(typeof growSaplings==="function")growSaplings();const fo=folkIncome();S.money+=fo;const dz=count("dinopark")*20;S.money+=dz;if(typeof farmMonth==="function")farmMonth();
   S.month=S.month%12+1;if(S.month===3)S.year++;S.season=SEASON_OF(S.month);S.seasonsTotal++;if(S.tut===2)S.tut=3;
-  S.nextAt=S.seasonsTotal>=4?Date.now()+MONTH_MS:0;setTimeout(()=>{if(ACCT.ref)cloudSave(true)},1500);
+  S.nextAt=S.seasonsTotal>=4?Date.now()+MONTH_MS:0;setTimeout(()=>{if(ACCT.ref)cloudSave()},1500);
   checkUnlock();checkWishes();S.happy=calcHappy();if(typeof myeongMonth==="function"){myeongMonth();setTimeout(noriHint,2500);if(typeof bongMonth==="function")bongMonth();setTimeout(()=>{if($("elder").hidden)bongHint()},6000)}
   const lines=(mu?["박물관 관람 수입 +"+mu]:[]).concat(fo?["민속도시 관광 수입 +"+fo]:[]).concat(dz?["공룡 놀이공원 관람 수입 +"+dz]:[]).concat(["도시 살림 돈 +"+(tax+mk)+" (주민 "+p+"명 · 행복 "+Math.round(S.happy)+(mk?" · 시장 수입 "+mk+" 포함":"")+")"],uk?["공공시설 유지비 −"+uk+" (시설 "+(uk/2)+"곳 × 2, 세금으로 운영해요)"]:[],S.mev?[MEV[S.mev.id].ico+" "+MEV[S.mev.id].msg+" 도시에서 "+MEV[S.mev.id].ico+" 표시를 찾아 해결해요"]:[],["새 주민 +"+Math.max(0,p-before+left)]);
   if(S.nextAt)lines.push("다음 달은 2분 30초 뒤에 올 수 있어요. 그동안 자재를 거두고 집을 더 지어 보세요.");
@@ -1539,7 +1539,7 @@ function fbOpen(){let cat="어려워요";
 
 async function fbList(){let rows=[],src="";
   try{const a=JSON.parse(localStorage.getItem("sijang-fb")||"[]");a.forEach(r=>rows.push({...r,where:"이 기기"}))}catch(e){}
-  if(ACCT.db){try{const q=await ACCT.db.collection("feedback").get();q.docs.forEach(d=>rows.push({...d.data(),where:"저장 공간"}))}catch(e){src="저장 공간을 읽지 못했어요. "}}else src="저장 공간에 연결되지 않아 이 기기에 남은 글만 보여요. ";
+  if(ACCT.db){try{const q=await ACCT.db.collection("feedback").orderBy("at","desc").limit(100).get();q.docs.forEach(d=>rows.push({...d.data(),where:"저장 공간"}))}catch(e){src="저장 공간을 읽지 못했어요. "}}else src="저장 공간에 연결되지 않아 이 기기에 남은 글만 보여요. ";
   rows.sort((a,b)=>(b.at||0)-(a.at||0));
   const esc=t=>String(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const d=t=>{const x=new Date(t);return (x.getMonth()+1)+"/"+x.getDate()+" "+x.getHours()+":"+String(x.getMinutes()).padStart(2,"0")};
@@ -2721,8 +2721,8 @@ function acctLoginForm(last){
       ACCT.ref=ref;ACCT.id=id;ACCT.nick=v.nick;ACCT.num=v.num;try{localStorage.setItem("sijang-last",JSON.stringify({nick:v.nick,num:v.num}))}catch(e){}save();if(!newer)ACCT.lastK=JSON.stringify({...S,savedAt:0,play:0});
       $("acct").hidden=true;afterLogin();toast(v.nick+"#"+v.num+" 시장님, 어서 오세요!")}
     catch(e){$("a_go").disabled=false;if(e&&(e.code==="slow"||e.code==="resource-exhausted"||e.code==="unavailable"||e.code==="deadline-exceeded"))slowBox(m,()=>$("a_go").click());else m.textContent="불러오지 못했어요. 잠시 뒤 다시 해 봐요. ("+(e&&e.code||"오류")+")"}}}
-/* 서버 저장은 3분에 한 번 (+ 다음 달·창 닫기·지금 저장) — 무료 쓰기 한도 아끼기 */
-const CLOUD_GAP=180000;
+/* 서버 저장은 5분에 한 번 (+ 창 닫기·지금 저장) — 무료 쓰기 한도 아끼기. 12/10: 3분→5분, 다음 달마다 바로 저장하던 것도 5분 간격에 맞춤 (기기 안 저장은 20초마다 그대로) */
+const CLOUD_GAP=300000;
 function cloudSave(now){if(!ACCT.ref)return;
   if(!now){if(ACCT.timer||document.visibilityState==="hidden")return;const wait=Math.max(5000,CLOUD_GAP-(Date.now()-(ACCT.lastTry||0)));ACCT.timer=setTimeout(()=>{ACCT.timer=null;cloudSave(true)},wait);return}
   clearTimeout(ACCT.timer);ACCT.timer=null;const j=JSON.stringify(S),k=JSON.stringify({...S,savedAt:0,play:0});if(k===ACCT.lastK)return;
@@ -6832,7 +6832,7 @@ function g4MktCity(){const c=S&&S.g4&&S.g4.s8&&S.g4.s8.city;const ok=c&&!(typeof
 {const _me=g4FMMe;g4FMMe=function(){const r=_me.apply(this,arguments);if(g4MktLive()&&!(S.g4.fm&&S.g4.fm.fake)){r.uid=ACCT.uid;r.aid=g4MktAid();r.sc=g4MktCity();r.nm=String(ACCT.nick||(DEV?"선생님":"시장님")).slice(0,8)}return r}}
 const FMB_FS={
   col(){return ACCT.db.collection("market")},
-  async shelf(uid,kinds,n){const now=Date.now();const q=await TMO(this.col().orderBy("at","desc").limit(120).get(),12000);
+  async shelf(uid,kinds,n){const now=Date.now();const q=await TMO(this.col().orderBy("at","desc").limit(60).get(),12000);
     const L=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.st==="on"&&now-x.at<FMEXP&&x.uid!==ACCT.uid&&x.aid!==g4MktAid()&&kinds.includes(x.k));
     for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L.slice(0,n)},
   async post(x){const d={uid:ACCT.uid,aid:g4MktAid(),sc:g4MktCity(),nm:String(ACCT.nick||(DEV?"선생님":"시장님")).slice(0,8),k:x.k,n:Math.round(x.n),p:Math.round(x.p),at:Date.now(),st:"on"};
@@ -7187,8 +7187,10 @@ function g4LoudFacs(){const F=g4NoisyFacs(),H=bList().filter(isHouse);return F.f
     L.forEach(x=>floats.push({r:x.r,c:x.c,txt:"🔊 시끄러워요! 둘레 3칸 안에 공원을",t0:tAnim}));toast("🔊 시끄러운 공장 "+L.length+"곳: "+L.map(x=>DEFS[x.type].nm).join(", ")+". 공장마다 가까이에 공원을 지어 주세요.")};card.appendChild(b)}catch(e){}}}
 function g4Esc(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 /* ===== 12/9: 선생님 답장 — 관리실 「말하기」에서 보낸 답장을 그 아이(닉네임#번호)가 게임을 켜면 한 번 보여 줘요 ===== */
+/* 12/10: 서버 읽기 아끼기 — 답장 확인은 게임을 켤 때 한 번, 그 뒤로는 최근 14일 안에 이 기기에서 건의를 보낸 아이만 10분마다 */
+function g4FbSent(){try{return Date.now()-(+localStorage.getItem("sijang-fbsent")||0)<14*864e5}catch(e){return false}}
 let G4RPQ=[],G4RPAT=0;
-function g4ReplyPoll(){try{if(!G4||!ACCT||!ACCT.db||!ACCT.id||!ACCT.nick)return;if(Date.now()-G4RPAT<180000&&G4RPAT)return;G4RPAT=Date.now();
+function g4ReplyPoll(){try{if(!G4||!ACCT||!ACCT.db||!ACCT.id||!ACCT.nick)return;if(G4RPAT&&(Date.now()-G4RPAT<600000||!g4FbSent()))return;G4RPAT=Date.now();
   ACCT.db.collection("replies").where("to","==",ACCT.nick+"#"+ACCT.num).get().then(q=>{q.docs.forEach(d=>{const x=d.data();if(!x.seen&&!G4RPQ.some(y=>y.id===d.id))G4RPQ.push({id:d.id,...x})})}).catch(()=>{})}catch(e){}}
 setInterval(()=>{try{g4ReplyPoll();if(!G4RPQ.length||!S||(S.tut||0)<2||!$("veil").hidden||!$("elder").hidden||(typeof G4SPOT!=="undefined"&&G4SPOT))return;
   const r=G4RPQ.shift();modal("📬 선생님 답장이 왔어요",(r.fb?'<p class="fine" style="background:#f6f3ec;border-radius:10px;padding:7px 10px">내가 보낸 말: '+g4Esc(r.fb)+'</p>':'')+'<p style="background:#eef6ef;border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.6"><b>선생님:</b> '+g4Esc(r.text)+'</p>',[{t:"고마워요!"}]);
@@ -7223,7 +7225,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612101540";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612101610";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7246,7 +7248,7 @@ setInterval(()=>{try{if(!G4||!S||!S.g4||g4ChapI()>1||!$("veil").hidden||!$("elde
 /* ===== 12/10 오후: 건의 묶음 고침 (버전 저장 · 시우 말 겹침 · 민원함 단추 · 돈 도움 · 자동 보고 · 다음 달 타이머) ===== */
 /* ① 건의를 보낼 때 게임 버전도 함께 저장해요 (자동 오류 보고에도 붙어요).
       저장 공간 프로그램이 게임보다 늦게 켜져서, 켜질 때까지 기다렸다가 붙여요. */
-{let _vt=setInterval(()=>{try{if(!window.firebase||!firebase.firestore||!firebase.firestore.CollectionReference)return;clearInterval(_vt);const CR=firebase.firestore.CollectionReference.prototype,_add=CR.add;CR.add=function(row){try{if(this.id==="feedback"&&row&&typeof row==="object"&&!row.v)row.v=G4BUILD}catch(e){}return _add.apply(this,arguments)}}catch(e){}},2000)}
+{let _vt=setInterval(()=>{try{if(!window.firebase||!firebase.firestore||!firebase.firestore.CollectionReference)return;clearInterval(_vt);const CR=firebase.firestore.CollectionReference.prototype,_add=CR.add;CR.add=function(row){try{if(this.id==="feedback"&&row&&typeof row==="object"){if(!row.v)row.v=G4BUILD;if(!row.auto)localStorage.setItem("sijang-fbsent",String(Date.now()))}}catch(e){}return _add.apply(this,arguments)}}catch(e){}},2000)}
 
 /* ② 시우 말 대기줄에 같은 말이 겹쳐 쌓이지 않게 해요
       (줄에 이미 있는 말, 지금 화면에 떠 있는 말과 똑같으면 넣지 않아요) */
