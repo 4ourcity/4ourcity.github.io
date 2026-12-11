@@ -7230,7 +7230,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612110925";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612111130";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7273,7 +7273,7 @@ setInterval(()=>{try{if(!G4||!S||!S.g4||(S.tut||0)>=2)return;const A=S.g4.tutAid
 /* ⑤ 막힘 신호: 같은 시우 안내가 3분 안에 5번 넘게 나오면(대개 아이가 「지금 할 일」을 계속 누를 때) 「🤔 막힘 신호」로 알려요.
       말은 막지 않고 보고만, 같은 말은 한 번만. 12/11: 「자동 오류 보고」와 섞이지 않게 이름을 따로 */
 const G4STUCK=new Set();function g4StuckRep(m){if(G4STUCK.has(m))return;G4STUCK.add(m);try{let td="";try{td=g4Todo().t}catch(e){} const row={who:ACCT&&ACCT.id?ACCT.nick+"#"+ACCT.num:"이 기기",cat:"🤔 막힘 신호",text:"같은 안내가 3분 안에 5번 넘게 나왔어요(「지금 할 일」을 계속 눌렀을 수 있어요): "+String(m).slice(0,90)+" · 단계 "+(g4ChapI()+1)+" · 할 일 "+td,at:Date.now(),lv:S.level,pop:pop(),month:S.year+"년차 "+S.month+"월",auto:1}; if(ACCT&&ACCT.db)ACCT.db.collection("feedback").add(row).catch(()=>{});else{const a=JSON.parse(localStorage.getItem("sijang-fb")||"[]");a.push(row);localStorage.setItem("sijang-fb",JSON.stringify(a))}}catch(e){}}
-{const H=new Map();const _sayR=say;say=function(m){try{if(G4&&typeof m==="string"){const now=Date.now(),h=(H.get(m)||[]).filter(t=>now-t<180000);h.push(now);H.set(m,h);if(h.length>=5&&!G4SAYREP.has(m))g4StuckRep(m)}}catch(e){}return _sayR.apply(this,arguments)}}
+/* 12/11 11:30 막힘 신호 끔: 아이들이 「지금 할 일」을 자주 눌러서 18분에 130건 넘게 쌓임 → 보내지 않아요 (g4StuckRep는 남겨 둠) */
 
 /* ⑥ 「다음 달」 단추 위에 남은 시간을 크게 (⏳ 2:29).
       처음 익히기 중에는 시간 대신 막힌 이유 (🔒 지금은 길을 깔 차례) */
