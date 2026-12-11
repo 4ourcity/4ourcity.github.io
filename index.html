@@ -2758,12 +2758,19 @@ function fbInit(){const cfg=window.FIREBASE_CONFIG;if(!cfg||!cfg.apiKey)return P
   return load(B+"firebase-app-compat.js").then(()=>Promise.all([load(B+"firebase-auth-compat.js"),load(B+"firebase-firestore-compat.js")])).then(()=>{if(!firebase.apps.length)firebase.initializeApp(cfg);return new Promise(r=>{const un=firebase.auth().onAuthStateChanged(u=>{un();r(u)})}).then(u=>u?{user:u}:firebase.auth().signInAnonymously())})
     .then(c=>{ACCT.fb=true;ACCT.uid=c.user.uid;return firebase.firestore()}).catch(e=>{console.warn("firebase",e);return null})}
 function start(data){
+  /* 12/11: 서버 연결은 그림 불러오기와 동시에 시작해요 (예전엔 그림을 다 불러온 뒤에야 시작해서, 교실 와이파이에서 9초를 넘기기 쉬웠어요) */
+  try{if(!(window.claude&&typeof window.claude.use==="function"))window.__FBP=fbInit()}catch(e){}
   S=(data&&data.b)?data:(load()||fresh());migrate();
   loadAll().then(()=>{TREE_KINDS.concat(["rock1","rock2"],Object.keys(MTM)).forEach(makeDim);$("loading").hidden=true;
     window.addEventListener("resize",resize);window.addEventListener("resize",()=>{try{ichipFit()}catch(e){}});resize();if(window.ResizeObserver)new ResizeObserver(()=>{if(stage.clientWidth!==W||stage.clientHeight!==H){resize();try{draw()}catch(e){}}}).observe(stage);update();requestAnimationFrame(frame);
-    acctShow('<p>도시 장부를 펴는 중…</p>');
-    const use=window.claude&&typeof window.claude.use==="function"?window.claude.use("db").catch(()=>null):fbInit();
-    Promise.race([use,new Promise(r=>setTimeout(()=>r(null),9000))]).then(db=>{ACCT.db=db||null;acctHome();try{playMark()}catch(e){}})})}
+    /* 12/11: 서버 연결을 9초 → 25초까지 기다려요. 기다리는 동안 초를 보여 주고, 8초부터는 「기다리지 않고 이 기기에서 시작」 단추. 늦게라도 연결되면 첫 화면을 「이어 하기」가 있는 화면으로 바꿔요 */
+    const use=window.claude&&typeof window.claude.use==="function"?window.claude.use("db").catch(()=>null):(window.__FBP||fbInit()); let decided=false;const t0=Date.now();
+    acctShow('<p>서버에 연결하는 중… <b id="a_sec">0초</b></p><p class="fine">친구들이 한꺼번에 들어오면 조금 오래 걸릴 수 있어요.</p><button id="a_skip" class="linkb" hidden>기다리지 않고 이 기기에서 시작하기</button>');
+    const wt=setInterval(()=>{if(decided){clearInterval(wt);return}const sec=Math.floor((Date.now()-t0)/1000),e=$("a_sec"),b=$("a_skip");if(e)e.textContent=sec+"초";if(b&&sec>=8)b.hidden=false},1000);
+    {const b=$("a_skip");if(b)b.onclick=()=>{decided=true;clearInterval(wt);ACCT.db=null;acctLocal()}}
+    const done=db=>{clearInterval(wt);if(decided){if(db&&!ACCT.db)ACCT.db=db;return}decided=true;ACCT.db=db||null;acctHome();try{playMark()}catch(e){}};
+    Promise.race([use,new Promise(r=>setTimeout(()=>r(null),25000))]).then(done);
+    Promise.resolve(use).then(db=>{try{if(!db||ACCT.db)return;ACCT.db=db;const ac=$("acct");if(ac&&!ac.hidden&&!ACCT.id)acctHome("✅ 서버에 연결됐어요! 이제 이어 하기를 할 수 있어요.");try{playMark()}catch(e){}}catch(e){}})})}
 
 /* ===================== 4학년 시범판 (0~1스테이지) ===================== */
 function isZT(t){return t==="zR"||t==="zC"}
@@ -7230,7 +7237,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612111130";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612111145";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
