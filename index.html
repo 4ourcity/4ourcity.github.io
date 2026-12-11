@@ -430,7 +430,7 @@ function makeDim(n){const im=IMG[n];if(!im)return;const c=document.createElement
   x.drawImage(im,0,0);x.globalCompositeOperation="source-atop";x.fillStyle="rgba(28,38,48,.42)";x.fillRect(0,0,c.width,c.height);DIM[n]=c}
 
 /* ---------- rules ---------- */
-const TW=128,TH=64,N=64,SEASON_MS=180000,MONTH_MS=60000,ROAD_COST=2;let DEV=false,DEVREAL=false,moveK=null;try{DEVREAL=sessionStorage.getItem("sijang-devreal")==="1"}catch(e){}Object.defineProperty(window,"DEVM",{get(){return DEV&&!DEVREAL}});try{DEV=sessionStorage.getItem("sijang-dev")==="1"}catch(e){}
+const TW=128,TH=64,N=64,SEASON_MS=180000,MONTH_MS=150000,ROAD_COST=2;let DEV=false,DEVREAL=false,moveK=null;try{DEVREAL=sessionStorage.getItem("sijang-devreal")==="1"}catch(e){}Object.defineProperty(window,"DEVM",{get(){return DEV&&!DEVREAL}});try{DEV=sessionStorage.getItem("sijang-dev")==="1"}catch(e){}
 const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const SEASONS=[{n:"봄",c:"#e98fae"},{n:"여름",c:"#4aa15a"},{n:"가을",c:"#d7802f"},{n:"겨울",c:"#6f9ccf"}];
 const SEASON_OF=m=>m>=3&&m<=5?0:m>=6&&m<=8?1:m>=9&&m<=11?2:3;
@@ -7230,7 +7230,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612110900";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612110925";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
