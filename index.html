@@ -7240,7 +7240,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612111345";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612111455";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7298,6 +7298,37 @@ function g4KTime(ms){const t=Math.max(1,Math.ceil(ms/1000)),m=Math.floor(t/60),s
 {const _tdW=g4Todo;g4Todo=function(){const r=_tdW.apply(this,arguments);try{if(!G4||!r||r.p!=="next"||DEV)return r;const w=(S.nextAt||0)-Date.now();if(w<=0)return r;return Object.assign({},r,{say:"다음 달까지 "+g4KTime(w)+" 남았어요. 그동안 집을 짓거나 도시를 가꿔 보세요. 시간이 다 되면 「다음 달」 단추가 열려요.",p:null,go:null})}catch(e){}return r}}
 /* ② 공장 소음 민원: 「지금 할 일」을 누르면 시끄러운 공장으로 화면을 옮기고 「공원」을 반짝여요 */
 {const _tdF=g4Todo;g4Todo=function(){const r=_tdF.apply(this,arguments);try{if(!G4||!r||!/^📮 민원 풀기/.test(r.t)||!/시끄러운 공장/.test(r.say||""))return r;const L=g4LoudFacs();if(!L.length)return r;return Object.assign({},r,{go:()=>{const f=L[0];try{centerOn(f.r+1,f.c+1);clampView()}catch(e){}try{floats.push({r:f.r,c:f.c,txt:"🔊 여기가 시끄러워요",t0:tAnim})}catch(e){}try{TRAYCAT=tcatOf("park");update();pulse("park")}catch(e){}toast("이 공장 둘레 3칸 안에 공원을 지어 보세요.")}})}catch(e){}return r}}
+
+
+/* ===== 12/11 오후: 건의 거르기 — ① 「❓ 방법을 모르겠어요」엔 자주 묻는 답 먼저 ② 의미 없는 글 거르기 ③ 기기 하나에 하루 3번까지 ===== */
+const FBFAQ=[
+ ["💰 돈은 어떻게 벌어요?","「다음 달」로 넘어갈 때 주민들이 세금을 내요. 집을 지어 주민을 늘리고, 공원·놀이터로 주민을 행복하게 하면 세금이 늘어요. 시장은 한 달에 10원씩 더 벌어 줘요(2곳까지). 민원을 풀어도 보상을 받아요."],
+ ["👥 주민이 안 와요","집이 길에 붙어 있어야 해요. 주민은 「다음 달」을 누를 때 이사 와요. 행복이 너무 낮으면 빈집에 안 들어오니, 집 근처에 공원·시장을 지어 주세요."],
+ ["📅 다음 달로 안 넘어가요","시우 말을 끝까지 듣고, 공사가 끝나야 넘어가요. 4번째 달부터는 2분 30초를 기다려야 해요(「다음 달」 단추 위에 남은 시간이 보여요). 처음 배울 때는 시우가 시킨 일을 먼저 해요."],
+ ["🧹 건물이나 길을 지우고 싶어요","건물을 누르면 오른쪽 아래에 「없애기」가 있어요. 길은 「길」을 고른 다음 깔린 길을 누르면 지워져요."],
+ ["📮 민원은 어떻게 풀어요?","「📮 민원함」에서 부탁을 확인하고, 부탁한 것을 지으면 저절로 해결돼요. 측량 민원은 「풀어 보기」를 눌러 문제를 풀어요."]];
+function g4FbDay(){try{const o=JSON.parse(localStorage.getItem("sijang-fbday")||"{}");return o.d===ymd(Date.now())?o.n||0:0}catch(e){return 0}}
+function g4FbDayAdd(){try{localStorage.setItem("sijang-fbday",JSON.stringify({d:ymd(Date.now()),n:g4FbDay()+1}))}catch(e){}}
+function g4FbJunk(t){const x=t.replace(/\s+/g,"");if(x.length<5)return "다섯 글자 넘게, 무엇이 어떤지 문장으로 써 주세요.";
+  if(BAD.some(w=>x.toLowerCase().includes(w))||/섹스|ㅅㅅ|꼬ㅊ|자지|보지/.test(x))return "고운 말로 써 주세요.";
+  if(/^[\p{N}\p{P}\p{S}]+$/u.test(x))return "숫자나 기호만 말고, 무엇이 어떤지 문장으로 써 주세요.";
+  const jamo=(x.match(/[ㄱ-ㅎㅏ-ㅣ]/g)||[]).length;if(jamo/x.length>0.3)return "ㅋㅋ, ㅓㅓ 같은 글자 말고 문장으로 써 주세요.";
+  if(new Set(x).size/x.length<0.34&&x.length>=6)return "같은 글자만 반복하지 말고, 무엇이 어떤지 문장으로 써 주세요.";
+  if(/^[a-zA-Z]+$/.test(x)&&!/\s/.test(t.trim())&&x.length>=6&&(x.match(/[aeiou]/gi)||[]).length/x.length<0.25)return "무엇이 어떤지 문장으로 써 주세요.";
+  return ""}
+{const _fbF=fbOpen;fbOpen=function(){
+  if(G4&&g4FbDay()>=3){modal("💬 선생님께 말하기",'<p>오늘은 <b>3번</b>까지 보낼 수 있어요. 고마워요! 내일 또 알려 주세요.</p><p class="fine">방법을 모를 땐 📖 도시 수첩이나 「지금 할 일」을 눌러 보세요.</p>',[{t:"알겠어요!"}]);return}
+  _fbF.apply(this,arguments);try{if(!G4)return;const md=$("modal");
+    const left=3-g4FbDay(),cnt=document.createElement("p");cnt.className="fine";cnt.style.textAlign="right";cnt.textContent="오늘 "+left+"번 더 보낼 수 있어요";const ta=$("fbt");if(ta)ta.after(cnt);
+    const faq=document.createElement("div");faq.id="fbfaq";faq.hidden=true;faq.style.cssText="background:#fffaf0;border:1px solid #eadfc8;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:14px;line-height:1.55";
+    faq.innerHTML='<b>혹시 이게 궁금했나요?</b> 눌러서 답을 봐요.'+FBFAQ.map(q=>'<details style="margin:4px 0"><summary style="cursor:pointer;font-weight:700">'+q[0]+'</summary><div style="padding:4px 0 2px 4px">'+q[1]+'</div></details>').join("")+'<div class="fine">여기에 없으면 아래에 써서 보내 주세요.</div>';
+    const fc=md.querySelector(".fbc");if(fc)fc.after(faq);
+    const sync=()=>{const on=md.querySelector(".fbc button.on");faq.hidden=!(on&&/방법을 모르겠어요/.test(on.dataset.c||""))};
+    md.querySelectorAll(".fbc button").forEach(b=>b.addEventListener("click",()=>setTimeout(sync,0)));sync();
+    const go=$("fbgo");if(go)go.addEventListener("click",e=>{const t=($("fbt").value||"").trim();const why=g4FbJunk(t);
+      if(why){e.stopImmediatePropagation();e.preventDefault();$("fbm").innerHTML='<b style="color:#c0452b">⚠️</b> '+why;return}
+      if(g4FbDay()>=3){e.stopImmediatePropagation();e.preventDefault();$("fbm").textContent="오늘은 3번까지 보낼 수 있어요. 내일 또 알려 주세요!";return}
+      g4FbDayAdd()},true)}catch(e){console.warn(e)}}}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
