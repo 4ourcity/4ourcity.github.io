@@ -701,7 +701,9 @@ const RECTS={};let ghostScreen=null;let W=0,H=0,DPR=1,view={x:0,y:0,z:.6},hover=
 const wpos=(r,c)=>({x:(c-r)*TW/2,y:(c+r)*TH/2});
 function toScreen(wx,wy){return{x:wx*view.z+view.x,y:wy*view.z+view.y}}
 function centerOn(r,c){const p=wpos(r,c);view.x=W/2-p.x*view.z;view.y=H/2-(p.y+TH/2)*view.z}
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);const oW=W,oH=H;W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+/* 12/14: 폰 가벼운 모드 — 손가락으로 쓰는 작은 화면(폰·작은 태블릿)에서는 화면 해상도를 조금 낮추고, 돌아다니는 사람·차를 줄이고, 가만히 있을 땐 그리는 횟수를 반으로 (컴퓨터는 그대로). localStorage "sijang-lite"를 "0"으로 하면 끄고 "1"이면 켜요 */
+const G4LITE=(()=>{try{const v=localStorage.getItem("sijang-lite");if(v==="0")return false;if(v==="1")return true;return matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<=900}catch(e){return false}})();
+function resize(){DPR=Math.min(G4LITE?1.25:2,window.devicePixelRatio||1);const oW=W,oH=H;W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   if(!oW){view.z=Math.max(.5,Math.min(.95,W/1300));centerOn(CTR[0],CTR[1])}else{view.x+=(W-oW)/2;view.y+=(H-oH)/2}clampView()}
 function clampView(){const z=view.z,cx=(W/2-view.x)/z,cy=(H/2-view.y)/z;const lim=N*TW/2;
   const nx=Math.max(-lim,Math.min(lim,cx)),ny=Math.max(0,Math.min(N*TH,cy));view.x=W/2-nx*z;view.y=H/2-ny*z}
@@ -1260,7 +1262,7 @@ function spawnWalker(){const homes=bList().filter(x=>isHouse(x)&&!x.building&&(x
   if(!dest){const c=bList().filter(x=>(x.type==="hall"||DEFS[x.type]&&!isHouse(x)&&!isDeco(x)&&x.type!=="lumber")&&!x.building&&isConn(x));if(c.length)dest=c[Math.floor(Math.random()*c.length)]}
   if(!dest)return false;const path=roadPath(adjRoads(home),adjRoads(dest));if(!path||path.length<2)return false;
   WALK.push({p,home:home.k,dest:dest.k,path,i:0,back:false,hid:0,r:path[0][0],c:path[0][1],tr:path[1][0],tc:path[1][1],k:0,sp:.3+Math.random()*.14,d:0,side:(Math.random()-.5)*.5,ph:Math.random()*6});return true}
-function stepWalkers(dt){const want=G4?Math.min(40,pop()>0?2+Math.floor(pop()/10):0):Math.min(28,pop()>0?2+Math.floor(pop()/2):0);if(Math.random()<dt/1200&&typeof busCheck==="function")busCheck();if(typeof busStep==="function")busStep(dt);
+function stepWalkers(dt){const want=G4?Math.min(G4LITE?14:40,pop()>0?2+Math.floor(pop()/10):0):Math.min(28,pop()>0?2+Math.floor(pop()/2):0);if(Math.random()<dt/1200&&typeof busCheck==="function")busCheck();if(typeof busStep==="function")busStep(dt);
   if(WALK.length<want&&Math.random()<dt/600)spawnWalker();
   while(WALK.length>want)WALK.pop();
   for(let n=WALK.length-1;n>=0;n--){const w=WALK[n];
@@ -3144,7 +3146,7 @@ function carPt(car,i){const P=car.P,a=P[i],pr=P[i-1],nx=P[i+1];let oR=0,oC=0,n=0
   /* 꺾이는 칸은 두 차선이 만나는 점, 곧은 칸은 평균 */
   if(pr&&nx&&(pr[0]!==nx[0])&&(pr[1]!==nx[1])){}else if(n===2){oR/=2;oC/=2}return[a[0]+.5+oR,a[1]+.5+oC]}
 function g4CarTick(){if(!S||!S.b)return;const now=performance.now(),dt=Math.min(.1,(now-(carT||now))/1000);carT=now;
-  const want=Math.min(30,Math.floor((pop()||0)/10)+(Object.keys(S.roads).length>2?2:0));
+  const want=Math.min(G4LITE?10:30,Math.floor((pop()||0)/10)+(Object.keys(S.roads).length>2?2:0));
   if(CARS.length<want&&Math.random()<.04){const R=[];for(const k in S.roads){const [r,c]=k.split(",").map(Number);if(carRoad(r,c))R.push([r,c])}
     if(R.length<3)for(let i=0;i<40;i++){const r=START.r0+Math.floor(Math.random()*24),c=START.c0+Math.floor(Math.random()*24);if(carRoad(r,c))R.push([r,c])}
     if(R.length){const s=R[Math.floor(Math.random()*R.length)],P=carPath(s[0],s[1]);if(P.length>3){const x=Math.random(),K=x<.42?0:x<.78?1:x<.94?2:3;CARS.push({P,i:0,k:0,kind:K,lane:Math.random()<.5?1:0,sp:.9+Math.random()*.5})}}}
@@ -7236,7 +7238,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612140930";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612141630";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7325,6 +7327,11 @@ function g4FbJunk(t){const x=t.replace(/\s+/g,"");if(x.length<5)return "다섯 �
       if(why){e.stopImmediatePropagation();e.preventDefault();$("fbm").innerHTML='<b style="color:#c0452b">⚠️</b> '+why;return}
       if(g4FbDay()>=3){e.stopImmediatePropagation();e.preventDefault();$("fbm").textContent="오늘은 3번까지 보낼 수 있어요. 내일 또 알려 주세요!";return}
       g4FbDayAdd()},true)}catch(e){console.warn(e)}}}
+
+
+/* ===== 12/14: 폰 가벼운 모드 — 화면을 만지지 않을 때는 1초에 30번만 그려요 (만지는 동안은 그대로 60번) ===== */
+{let G4LT=0,G4LTOUCH=0;["pointerdown","pointermove","wheel","keydown"].forEach(ev=>document.addEventListener(ev,()=>{G4LTOUCH=performance.now()},{capture:true,passive:true}));
+ const _fL=frame;frame=function(now){if(G4LITE&&now-G4LTOUCH>1000&&!(typeof ghost!=="undefined"&&ghost)&&now-G4LT<30){requestAnimationFrame(frame);return}G4LT=now;return _fL(now)}}
 
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
