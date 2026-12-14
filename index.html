@@ -2456,7 +2456,7 @@ function book(tab){if(typeof tab==='string')BOOKTAB=tab;const C=chapter();
   const words='<p class="fine">알아낸 낱말 '+known.length+' / '+NT.length+' · 도시를 가꾸다 보면 더 알게 돼요.</p>'+known.map(n=>'<details class="wd"><summary>'+n.t+'</summary><p>'+n.d+'</p></details>').join("");
   const body={todo,coll:coll||'<p class="fine">아직 모은 것이 없어요.</p>',tl:(G4?g4StoryHTML():tlHTML())||'<p class="fine">아직 연표가 없어요.</p>',words}[BOOKTAB];
   $("modal").innerHTML='<button class="mclose" id="bkx" aria-label="닫기">✕ 닫기</button><h2>도시 수첩</h2><div class="btabs">'+(G4?[["todo","할 일"],["tl","우리 도시 이야기"],["words","낱말"]]:[["todo","할 일"],["coll","모음"],["tl","연표"],["words","낱말"]]).map(([k,n])=>'<button data-t="'+k+'"'+(BOOKTAB===k?' class="on"':'')+'>'+n+'</button>').join("")+'</div><div class="bbody">'+body+'</div>'+
-    '<div class="bfoot"><button class="linkb" id="bkfb">선생님께 말하기</button><button class="linkb" id="bkrs">처음부터 다시</button></div>';
+    ''+(G4?'<p class="fine" style="text-align:center;margin:12px 0 2px">게임이 고장 났거나 꼭 필요한 게 있을 때만 선생님께 알려 주세요.</p>':'')+'<div class="bfoot"><button class="linkb" id="bkfb">'+(G4?'💬 선생님께 건의하기':'선생님께 말하기')+'</button><button class="linkb" id="bkrs">처음부터 다시</button></div>';
   $("veil").hidden=false;$("modal").scrollTop=0;
   $("bkx").onclick=()=>{$("veil").hidden=true};$("modal").querySelectorAll(".btabs button").forEach(b=>b.onclick=()=>book(b.dataset.t));
   if($("tdgo"))$("tdgo").onclick=C.go.f;if($("pactre"))$("pactre").onclick=()=>condPick(false);if($("gradre"))$("gradre").onclick=()=>gradShow(false);
@@ -6974,11 +6974,7 @@ function g4XSeen(){const G=S.g4,m=S.seasonsTotal,f=G.xSeenM!==m;if(f){G.xSeenM=m
   return _po10.apply(this,arguments)}}
 /* 12/8: 고고학자 걷기 그림이 정면이라 길에서는 걷지 않아요 (대화·발굴 장면에만 나와요) */
 try{WK.forEach((P,i)=>{if(P.nm==="고고학자"){P.need=()=>false;setInterval(()=>{for(let j=WALK.length-1;j>=0;j--)if(WALK[j].p===i)WALK.splice(j,1)},2000)}})}catch(e){}
-/* 12/8: 위쪽 줄 맨 끝에 「💬 건의」 칸 — 누르면 「선생님께 말하기」 창 (도시 수첩 버튼도 그대로) */
-function g4FbChip(){const st=$("stats");if(!st||typeof fbOpen!=="function")return;let ch=$("g4fb");
-  if(!ch){ch=document.createElement("span");ch.className="chip";ch.id="g4fb";ch.style.cursor="pointer";ch.title="어렵거나 이상한 점, 바라는 점을 선생님께 보내요";ch.innerHTML="💬 건의";ch.onclick=()=>fbOpen()}
-  if(st.lastElementChild!==ch)st.appendChild(ch)}
-{const _u7=update;update=function(){_u7();if(G4&&S)try{g4FbChip()}catch(e){}}}
+/* 12/14: 위쪽 줄 「💬 건의」 칸은 없앴어요 — 쓸데없는 건의가 너무 많아서, 건의는 도시 수첩 맨 아래에서만 (먼저 할 일 안내를 보게) */ function g4FbChip(){const ch=$("g4fb");if(ch)ch.remove()} {const _u7=update;update=function(){_u7();if(G4&&S)try{g4FbChip()}catch(e){}}}
 /* ===== 12/8: 도시 수첩 「할 일」 = 이번 단계 자세한 안내 + 기다리는 동안 해 볼 일 ===== */
 const BK4=[
  [{re:/길 놓기/,t:"🛣️ 길 놓기",d:"길이 있어야 집과 가게가 이어지고 주민이 오가요."},{re:/집 짓기/,t:"🏠 집 짓기",d:"길 옆에 집을 지으면 주민이 이사 와요."},{re:/공원 짓기/,t:"🌳 공원 짓기",d:"쉴 곳이 가까우면 주민이 행복해져요."},{re:/시장 짓기/,t:"🛒 시장 짓기",d:"주민이 필요한 물건을 사는 곳이에요."},{re:/주민 .*모으기|다음 달/,t:"👥 주민 20명 모으기",d:"주민이 20명이 되면 도시 밖 땅을 알아보러 가요."}],
@@ -7240,7 +7236,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612111455";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612140930";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
