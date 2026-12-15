@@ -2728,8 +2728,8 @@ function acctLoginForm(last){
       ACCT.ref=ref;ACCT.id=id;ACCT.nick=v.nick;ACCT.num=v.num;try{localStorage.setItem("sijang-last",JSON.stringify({nick:v.nick,num:v.num}))}catch(e){}save();if(!newer)ACCT.lastK=JSON.stringify({...S,savedAt:0,play:0});
       $("acct").hidden=true;afterLogin();toast(v.nick+"#"+v.num+" 시장님, 어서 오세요!")}
     catch(e){$("a_go").disabled=false;if(e&&(e.code==="slow"||e.code==="resource-exhausted"||e.code==="unavailable"||e.code==="deadline-exceeded"))slowBox(m,()=>$("a_go").click());else m.textContent="불러오지 못했어요. 잠시 뒤 다시 해 봐요. ("+(e&&e.code||"오류")+")"}}}
-/* 서버 저장은 5분에 한 번 (+ 창 닫기·지금 저장) — 무료 쓰기 한도 아끼기. 12/10: 3분→5분, 다음 달마다 바로 저장하던 것도 5분 간격에 맞춤 (기기 안 저장은 20초마다 그대로) */
-const CLOUD_GAP=300000;
+/* 서버 저장은 10분에 한 번 (+ 창 닫기·지금 저장) — 무료 쓰기 한도 아끼기. 12/10: 3분→5분, 다음 달마다 바로 저장하던 것도 간격에 맞춤. 12/15: 5분→10분 (기기 안 저장은 20초마다 그대로) */
+const CLOUD_GAP=600000;
 function cloudSave(now){if(!ACCT.ref)return;
   if(!now){if(ACCT.timer||document.visibilityState==="hidden")return;const wait=Math.max(5000,CLOUD_GAP-(Date.now()-(ACCT.lastTry||0)));ACCT.timer=setTimeout(()=>{ACCT.timer=null;cloudSave(true)},wait);return}
   clearTimeout(ACCT.timer);ACCT.timer=null;const j=JSON.stringify(S),k=JSON.stringify({...S,savedAt:0,play:0});if(k===ACCT.lastK)return;
@@ -7238,7 +7238,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612141630";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612151435";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
