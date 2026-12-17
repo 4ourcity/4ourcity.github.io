@@ -7248,7 +7248,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612171250";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612171420";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7345,6 +7345,15 @@ function g4FbJunk(t){const x=t.replace(/\s+/g,"");if(x.length<5)return "다섯 �
 
 /* 12/17: 읽기 아끼기 — 달마다 「팔렸나?」 확인은 진열대에 올린 물건이 있을 때만 (안전하게 12달에 한 번은 확인) */
 {const _fs=g4FMSync;g4FMSync=function(){try{const fm=g4FM();const has=(fm.mine||[]).some(x=>x&&x.id);if(!has&&(S.seasonsTotal||0)%12!==0)return Promise.resolve()}catch(e){}return _fs.apply(this,arguments)}}
+/* 12/17: 수료증(8단계)을 받은 시장님만 — 아파트를 「초고층 빌딩」으로 키워요. 한 채 💰15,000, 개수 제한 없음. 모양 3가지(푸른 유리·금빛·쌍둥이)는 돈 없이 바꿔요 */
+Object.assign(META,{"sky1": {"w": 260, "h": 570, "ax": 0.5, "ay": 0.9522}, "sky2": {"w": 260, "h": 638, "ax": 0.5, "ay": 0.9581}, "sky3": {"w": 260, "h": 554, "ax": 0.5, "ay": 0.9505}});
+if(G4){HOUSES.sky={nm:"초고층 빌딩",img:"sky1",fill:1,cap:500,happy:-3};G4OLDCAP.sky=40;STY4.sky=["sky1","sky2","sky3"];
+  UPG.apt=(UPG.apt||[]).concat([{to:"sky",m:15000,w:0,lv:0,near:["__g4grad"],r:0,needTxt:"수료증을 받은 시장님만 지을 수 있어요"}]);
+  {const _nt=nearType;nearType=function(r,c,types){if(types&&types.includes("__g4grad"))return !!(S&&S.g4&&S.g4.s8doneM!=null);return _nt.apply(this,arguments)}}
+  {const _gi=g4ImgSrc;g4ImgSrc=function(im,n){if(/^sky\d$/.test(n)){im.src="assets/"+n+".webp";return}return _gi.apply(this,arguments)}}
+  setInterval(()=>{try{if(!S||!S.b||!$("veil").hidden)return;const x=bList().find(x=>x.type==="sky"&&!x.building&&!S.b[x.k].skyCel);if(!x)return;S.b[x.k].skyCel=1;save();
+    const n=bList().filter(y=>y.type==="sky"&&!y.building).length,img=houseImg({...S.b[x.k],r:x.r,c:x.c});try{sfx("level")}catch(e){}
+    modal("🏙️ 초고층 빌딩 완공!",'<p style="text-align:center;margin:4px 0"><img src="assets/'+img+'.webp" alt="" style="height:220px"></p><p style="text-align:center">우리 도시의 <b>'+n+'번째</b> 초고층 빌딩이 하늘 높이 솟았어요!<br>주민이 최대 <b>500명</b>까지 살 수 있어요.</p><p class="fine" style="text-align:center">빌딩을 누르면 모양(푸른 유리 · 금빛 · 쌍둥이)을 돈 없이 바꿀 수 있어요.</p>',[{t:"멋져요!"}])}catch(e){}},1500)}
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
 })();
