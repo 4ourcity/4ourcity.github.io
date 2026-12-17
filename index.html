@@ -7248,7 +7248,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612171430";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612171440";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7354,9 +7354,9 @@ if(G4){HOUSES.sky={nm:"초고층 빌딩",img:"sky1",fill:1,cap:500,happy:-3};G4O
   setInterval(()=>{try{if(!S||!S.b||!$("veil").hidden)return;const x=bList().find(x=>x.type==="sky"&&!x.building&&!S.b[x.k].skyCel);if(!x)return;S.b[x.k].skyCel=1;save();
     const n=bList().filter(y=>y.type==="sky"&&!y.building).length,img=houseImg({...S.b[x.k],r:x.r,c:x.c});try{sfx("level")}catch(e){}
     modal("🏙️ 초고층 빌딩 완공!",'<p style="text-align:center;margin:4px 0"><img src="assets/'+img+'.webp" alt="" style="height:220px"></p><p style="text-align:center">우리 도시의 <b>'+n+'번째</b> 초고층 빌딩이 하늘 높이 솟았어요!<br>주민이 최대 <b>500명</b>까지 살 수 있어요.</p><p class="fine" style="text-align:center">빌딩을 누르면 모양(푸른 유리 · 금빛 · 쌍둥이)을 돈 없이 바꿀 수 있어요.</p>',[{t:"멋져요!"}])}catch(e){}},1500)}
-/* 12/17: 초고층 빌딩 시우 안내 — 랜드마크 안내를 들은 뒤, 아파트가 있고 (돈 💰10,000 이상이거나 수료 뒤 6달이 지나면) 한 번 */
+/* 12/17: 초고층 빌딩 시우 안내 — 수료하고 3달 뒤 한 번 (랜드마크 안내를 들은 다음) */
 setInterval(()=>{try{if(!G4||!S||!S.g4)return;const G=S.g4;if(G.s8doneM==null||!G.lmTip||G.skyTip||g4Busy())return;
-  if(!bList().some(x=>x.type==="apt"&&!x.building))return;if(!(S.money>=10000||(S.seasonsTotal||0)>=G.s8doneM+6))return;G.skyTip=1;save();
+  if((S.seasonsTotal||0)<G.s8doneM+3)return;G.skyTip=1;save();
   g4Say(["시장님, 아주 특별한 소식이 있어요! 🏙️ 수료증을 받은 시장님만 아파트를 「초고층 빌딩」으로 키울 수 있어요.","초고층 빌딩은 한 채에 💰15,000이나 드는 아주 비싼 건물이에요. 대신 한 채에 주민이 500명이나 살 수 있고, 하늘 높이 솟아 도시의 자랑이 돼요.","모양도 푸른 유리 타워, 금빛 타워, 쌍둥이 타워 중에서 마음대로 고를 수 있어요. 돈을 모아서 아파트를 눌러 보세요!"])}catch(e){}},2000);
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
