@@ -6846,7 +6846,7 @@ function g4MktCity(){const c=S&&S.g4&&S.g4.s8&&S.g4.s8.city;const ok=c&&!(typeof
 {const _me=g4FMMe;g4FMMe=function(){const r=_me.apply(this,arguments);if(g4MktLive()&&!(S.g4.fm&&S.g4.fm.fake)){r.uid=ACCT.uid;r.aid=g4MktAid();r.sc=g4MktCity();r.nm=String(ACCT.nick||(DEV?"선생님":"시장님")).slice(0,8)}return r}}
 const FMB_FS={
   col(){return ACCT.db.collection("market")},
-  async shelf(uid,kinds,n){const now=Date.now();const q=await TMO(this.col().orderBy("at","desc").limit(60).get(),12000);
+  async shelf(uid,kinds,n){const now=Date.now();const q=await TMO(this.col().orderBy("at","desc").limit(24).get(),12000);
     const L=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.st==="on"&&now-x.at<FMEXP&&x.uid!==ACCT.uid&&x.aid!==g4MktAid()&&kinds.includes(x.k));
     for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L.slice(0,n)},
   async post(x){const d={uid:ACCT.uid,aid:g4MktAid(),sc:g4MktCity(),nm:String(ACCT.nick||(DEV?"선생님":"시장님")).slice(0,8),k:x.k,n:Math.round(x.n),p:Math.round(x.p),at:Date.now(),st:"on"};
@@ -7238,7 +7238,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612151435";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612171020";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7333,6 +7333,8 @@ function g4FbJunk(t){const x=t.replace(/\s+/g,"");if(x.length<5)return "다섯 �
 {let G4LT=0,G4LTOUCH=0;["pointerdown","pointermove","wheel","keydown"].forEach(ev=>document.addEventListener(ev,()=>{G4LTOUCH=performance.now()},{capture:true,passive:true}));
  const _fL=frame;frame=function(now){if(G4LITE&&now-G4LTOUCH>1000&&!(typeof ghost!=="undefined"&&ghost)&&now-G4LT<30){requestAnimationFrame(frame);return}G4LT=now;return _fL(now)}}
 
+/* 12/17: 읽기 아끼기 — 달마다 「팔렸나?」 확인은 진열대에 올린 물건이 있을 때만 (안전하게 12달에 한 번은 확인) */
+{const _fs=g4FMSync;g4FMSync=function(){try{const fm=g4FM();const has=(fm.mine||[]).some(x=>x&&x.id);if(!has&&(S.seasonsTotal||0)%12!==0)return Promise.resolve()}catch(e){}return _fs.apply(this,arguments)}}
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
 })();
