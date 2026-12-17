@@ -7248,7 +7248,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612171440";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612171450";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7358,6 +7358,10 @@ if(G4){HOUSES.sky={nm:"초고층 빌딩",img:"sky1",fill:1,cap:500,happy:-3};G4O
 setInterval(()=>{try{if(!G4||!S||!S.g4)return;const G=S.g4;if(G.s8doneM==null||!G.lmTip||G.skyTip||g4Busy())return;
   if((S.seasonsTotal||0)<G.s8doneM+3)return;G.skyTip=1;save();
   g4Say(["시장님, 아주 특별한 소식이 있어요! 🏙️ 수료증을 받은 시장님만 아파트를 「초고층 빌딩」으로 키울 수 있어요.","초고층 빌딩은 한 채에 💰15,000이나 드는 아주 비싼 건물이에요. 대신 한 채에 주민이 500명이나 살 수 있고, 하늘 높이 솟아 도시의 자랑이 돼요.","모양도 푸른 유리 타워, 금빛 타워, 쌍둥이 타워 중에서 마음대로 고를 수 있어요. 돈을 모아서 아파트를 눌러 보세요!"])}catch(e){}},2000);
+/* 12/17: 아파트 모양 4가지를 똑바로 선 새 그림(apt5a~d, 제미나이)으로 바꿔요. 순서는 그대로라 아이가 고른 모양이 이어져요. 새 그림은 CDN 고정 커밋에 없어서 assets/에서 바로 불러요 */
+Object.assign(META,{"apt5a": {"w": 520, "h": 1070, "ax": 0.5, "ay": 0.9998}, "apt5b": {"w": 520, "h": 1125, "ax": 0.5, "ay": 1.0}, "apt5c": {"w": 520, "h": 1123, "ax": 0.5, "ay": 0.9996}, "apt5d": {"w": 520, "h": 1142, "ax": 0.5, "ay": 0.9999}});
+if(G4&&STY4.apt)STY4.apt=STY4.apt.map(n=>({apt4a:"apt5a",apt4b:"apt5b",apt4c:"apt5c",apt4d:"apt5d"})[n]||n);
+{const _gi2=g4ImgSrc;g4ImgSrc=function(im,n){if(/^apt5[a-d]$/.test(n)){im.src="assets/"+n+".webp";return}return _gi2.apply(this,arguments)}}
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
 })();
