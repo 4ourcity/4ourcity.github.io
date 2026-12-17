@@ -902,7 +902,13 @@ function moneyTipTick(){if(!S||S.moneyTip||(S.tut||0)<3||(S.seasonsTotal||0)<1||
     '<div class="pact"><h4>주민이 늘면 한 달에 들어오는 돈</h4>'+ex.map(([n,m])=>'<div class="fbar"><div><span>주민 '+n+'명</span><b>약 '+m+'원</b></div><span class="tr"><i style="width:'+Math.round(m/125*100)+'%"></i></span></div>').join("")+'<p class="fine">행복이 60쯤일 때 예시예요. 행복이 높으면 더 많이 들어와요.</p></div>'+
     '<p>처음에는 돈이 조금씩 들어오지만, 주민이 늘면 금방 넉넉해져요. <b>참을성 있게 도시를 키워 보세요!</b></p><p class="fine">지금 우리 도시: 주민 '+pop()+'명 · 행복 '+Math.round(S.happy)+' · 다음 달 살림 돈 약 '+(Math.round((G4?g4EqPop():pop())*2*S.happy/100)+5)+'원</p>',[{t:"알겠어요!"}])}
 function itemInfo(){modal("모은 재료",'<div class="pact">'+["seed","lantern","fossil","slide"].map(k=>'<div class="pc" style="flex-direction:row;align-items:center;gap:10px">'+ic(k,34)+'<span style="display:flex;flex-direction:column"><b>'+ITEMS[k].nm+' '+(S.items[k]||0)+'개</b><span>'+ITEMS[k].use+'</span></span></div>').join("")+'</div><p class="fine">재료는 이달의 행사에서 모아요.</p>',[{t:"이달의 행사",ghost:true,f:()=>setTimeout(()=>{eventOpen();update()},50)},{t:"닫기"}])}
-const NOTICES=[{id:"feat1217",daily:true,until:"20261219",when:()=>true,t:"📢 운영자 알림 · 주민 5,535명! 놀라운 도시가 나타났어요",
+const NOTICES=[{id:"xmas1217",until:"20270131",when:()=>true,t:"📢 운영자 알림 · 🎄 크리스마스 트리를 선물로 드려요!",
+  b:'<div style="text-align:center;margin:6px 0"><img src="assets/lm_xmas.webp" alt="크리스마스 트리" style="max-height:150px;max-width:100%"></div>'+
+    '<p>🎄 <b>모든 시장님께 크리스마스 트리를 선물</b>로 드려요! <b>1월 31일까지</b> 아래 「🗼 랜드마크」 칸에서 <b>공짜로 하나</b> 세울 수 있어요.</p>'+
+    '<ul><li>트리를 세우면 도시 사람들의 <b>행복이 조금 올라요</b>. 1월이 지나도 트리는 그대로 남아요.</li>'+
+    '<li>랜드마크 칸에는 첨성대, 에펠탑 같은 <b>세계의 랜드마크</b>도 있어요. 이건 <b>🎓 졸업장을 받은 시장님</b>만 세울 수 있어요. 도시를 키워서 꼭 도전해 보세요!</li></ul>',
+  go:{t:"🗼 랜드마크 칸 보기",f:()=>{try{TRAYCAT="lm8";update()}catch(e){}}}},
+  {id:"feat1217",daily:true,until:"20261219",when:()=>true,t:"📢 운영자 알림 · 주민 5,535명! 놀라운 도시가 나타났어요",
   b:'<p><b>역북초 즐후</b> 시장님이 만든 도시예요. 정말 대단하죠?</p>'+
     '<div id="featpic2" style="min-height:120px;border-radius:12px;background:#d8e6ee;display:flex;align-items:center;justify-content:center;color:#5d7350;font-size:13px;overflow:hidden">도시 사진을 불러오는 중…</div>'+
     '<p style="margin-top:10px">🏆 주민이 무려 <b>5,535명</b>이나 사는 <b>큰 도시</b>예요! 높은 아파트가 줄지어 서 있고, 강과 들판까지 도시가 넓게 펼쳐져 있어요.</p>'+
@@ -5529,7 +5535,7 @@ function g4HSOn(){const G=S&&S.g4;return !!(G4&&G&&(g4S3()||G.s4))}
 /* =====================================================================
    8스테이지 「우리 도시를 알려요」 — 지역의 자랑거리·알리기·축제·교류 [4사 지역 알리기]
    ① 자랑거리 3개(내 도시에 실제로 있는 것) → ② 도시 이름·슬로건·마스코트 → 애드벌룬 현수막·홍보 포스터
-   ③ 축제 게이트 짓기 → 햇살시 관광객·자매결연 → ④ 정리 퀴즈·수료증. 상태는 S.g4.s8.
+   ③ 축제 게이트 짓기 → 햇살시 관광객·자매결연 → ④ 정리 퀴즈·졸업장. 상태는 S.g4.s8.
    ===================================================================== */
 function g4S8(){return S&&S.g4&&S.g4.s8}
 function g4Has8(t){return bList().some(x=>x.type===t&&!x.building)}
@@ -5605,7 +5611,7 @@ function g4SisterGift(P){const s=g4S8();modal("🎁 햇살시에 보낼 특산�
 function g4SisterDone(prod){const s=g4S8();s.gift=prod;try{const M=g4M3();M.w+=5;M.m+=5}catch(e){}save();update();sfx("good");g4Log("햇살시와 자매 도시가 되었어요.");
   g4Say(["햇살시에 "+jo(prod,"을","를")+" 보냈더니, 햇살시에서 답례로 목재와 금속을 5개씩 보내 왔어요!","이렇게 지역끼리 서로 필요한 것을 주고받고 문화를 나누는 것을 '교류'라고 해요. 이제 햇살시는 우리의 자매 도시예요."])}
 /* 입구 게이트: 그림 속 현수막에 '환영'이 이미 있어요 */
-/* --- ④ 정리 퀴즈·수료증 --- */
+/* --- ④ 정리 퀴즈·졸업장 --- */
 const S8Q=[
  {q:"우리 지역의 자랑거리를 알아보는 방법으로 알맞지 않은 것은 무엇인가요?",o:["지역 누리집이나 안내 책자를 살펴봐요","어른들께 여쭤봐요","직접 찾아가 봐요","다른 나라의 날씨를 알아봐요"],a:3,e:"지역 누리집, 안내 책자, 어른들 이야기, 직접 답사로 우리 지역의 자랑거리를 알아볼 수 있어요."},
  {q:"지역의 자연환경, 특산물, 문화를 널리 알리려고 여는 행사는 무엇인가요?",o:["지역 축제","운동회","졸업식","전학"],a:0,e:"지역 축제는 지역의 자랑거리를 알리고 사람들을 모으는 행사예요."},
@@ -5622,8 +5628,8 @@ function g4Cert(){const s=g4S8(),m=g4Masc(),G=S.g4;const c=document.createElemen
   g.font="700 28px "+FONT;g.fillText("우리 도시 시장님 · "+s.city+" 시청",600,775);return c.toDataURL("image/png")}
 function g4S8End(){const G=S.g4,s=g4S8();
   g4Say(["시장님, 이제 "+s.city+"는 자랑거리도, 슬로건도, 마스코트도, 축제도, 자매 도시도 있는 멋진 도시가 되었어요!","마지막으로 지금까지 배운 것을 퀴즈로 확인해 볼까요?"],()=>g4QuizRun(S8Q,0,0,sc=>{const bonus=80+sc*20;if(!DEVM)S.money+=bonus;s.q=sc;G.s8doneM=S.seasonsTotal;save();update();try{sfx("level")}catch(e){}
-    const url=g4Cert();modal("🎓 수료증을 받았어요!",'<p>퀴즈 '+S8Q.length+'문제 중 <b>'+sc+'문제</b>를 맞혔어요! 상금 💰'+bonus+'을 받았어요.</p><img src="'+url+'" style="width:100%;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.2)"><p class="fine">이제부터는 마음껏 도시를 가꿔요. 앞으로 도시를 꾸밀 멋진 랜드마크도 하나씩 열릴 거예요.</p>',
-      [{t:"💾 수료증 저장",f:()=>g4SaveImg(s.city+"_수료증.png",url)},{t:"좋아요!"}]);g4Log(s.city+"의 1년을 마치고 수료증을 받았어요.")}))}
+    const url=g4Cert();modal("🎓 졸업장을 받았어요!",'<p>퀴즈 '+S8Q.length+'문제 중 <b>'+sc+'문제</b>를 맞혔어요! 상금 💰'+bonus+'을 받았어요.</p><img src="'+url+'" style="width:100%;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.2)"><p class="fine">이제부터는 마음껏 도시를 가꿔요. 앞으로 도시를 꾸밀 멋진 랜드마크도 하나씩 열릴 거예요.</p>',
+      [{t:"💾 졸업장 저장",f:()=>g4SaveImg(s.city+"_졸업장.png",url)},{t:"좋아요!"}]);g4Log(s.city+"의 1년을 마치고 졸업장을 받았어요.")}))}
 /* --- 시작·진행 --- */
 function g4S8Start(){const G=S.g4;G.s8={st:"pride",m:S.seasonsTotal};save();update();g4Log("우리 도시를 알리기로 했어요.");
   g4Say(["시장님, 우리 도시가 정말 멋지게 자랐어요! 이제 다른 도시 사람들에게 우리 도시를 소개해 볼까요?","먼저 우리 도시만의 자랑거리를 찾아봐요. 자연환경, 특산물, 국가유산, 주민들이 함께 만든 시설까지 모두 자랑거리가 될 수 있어요."],()=>setTimeout(g4PrideCard,400))}
@@ -5647,7 +5653,7 @@ setInterval(()=>{try{if(!G4||!S||!S.g4)return;const G=S.g4,s=G.s8;if(!$("veil").
 NOTES.push({id:"g_pride",t:"지역의 자랑거리",d:"그 지역만의 자연환경, 특산물, 문화유산, 시설처럼 다른 곳에 알리고 싶은 좋은 점이에요."},{id:"g_fest",t:"지역 축제",d:"지역의 자랑거리를 알리고 사람들이 함께 즐기는 행사예요. 관광객이 와서 지역 경제에도 도움이 돼요."},
   {id:"g_brand",t:"슬로건과 마스코트",d:"지역을 기억하기 쉽게 만든 짧은 알림 문구(슬로건)와 귀여운 캐릭터(마스코트)예요."},{id:"g_exch",t:"지역 간 교류",d:"지역끼리 서로 필요한 물건, 기술, 문화를 주고받는 것이에요. 자매결연을 맺기도 해요."});
 setInterval(()=>{try{if(!G4||!S||!S.g4||!S.notes)return;const s=S.g4.s8,add=id=>{if(!S.notes.includes(id))addNote(id)};if(!s)return;add("g_pride");if(s.slogan)add("g_brand");if(s.festOn)add("g_fest");if(s.sister)add("g_exch")}catch(e){}},3000);
-CPS.push(["s8","8 우리 도시를 알려요",G=>!!G.s8],["s8fest","8 축제",G=>!!(G.s8&&G.s8.festOn)],["s8end","8 수료증",G=>G.s8doneM!=null]);
+CPS.push(["s8","8 우리 도시를 알려요",G=>!!G.s8],["s8fest","8 축제",G=>!!(G.s8&&G.s8.festOn)],["s8end","8 졸업장",G=>G.s8doneM!=null]);
 function g4DevSkip8(){const G=S.g4;if(!G.s7){g4DevSkip7();G.s7={st:"bud",m:S.seasonsTotal-3,heard:{},budOK:0,bud:[],place:[],endAsk:1}}G.s7.endAsk=1;G.s7doneM=S.seasonsTotal-1;G.stN=0;G.stTask=null;save();update();toast("개발자 모드: 8스테이지(우리 도시를 알려요)로 건너뛰었어요.")}
 
 /* 그림 파일 저장: Claude 화면에서는 downloads 기능, 그 밖(깃허브 등)에서는 일반 내려받기 */
@@ -5669,7 +5675,7 @@ setInterval(()=>{try{const s=G4&&S&&g4S8();if(!s||!s.gate||s.festOn||!$("veil").
 {const _sf81=sprFor;sprFor=function(name,dir){const r=_sf81.apply(this,arguments);if(name==="gate8"&&r)return{name:r.flip?"gate8b":"gate8",flip:false};return r}}
 
 /* =====================================================================
-   🗼 랜드마크 (8스테이지 수료 다음 달부터) — 크고 눈에 띄는 꾸미기
+   🗼 랜드마크 (8스테이지 졸업 다음 달부터) — 크고 눈에 띄는 꾸미기
    효과: 둘레 집 입주 2배·최대 주민 +10/20/30%(값 💰1,000/2,000/3,500, 12/7)·행복 +5(겹치면 가장 큰 하나), 매달 관광 수입(우리나라 💰20·세계 💰30)
    값: 크기별 💰1,000/2,000/3,500 (12/7 상향: 후반 돈이 쌓이는 문제) + 실제 재료와 비슷한 자재(창고 한도 안). 하나씩만.
    ===================================================================== */
@@ -5694,7 +5700,7 @@ TCATS.push(["lm8","🗼 랜드마크"]);
 {const _tcl90=tcatList;tcatList=function(c){if(G4&&c==="lm8")return g4LmOpen()?LM8.map(L=>L.k):[];return _tcl90(c)}}
 {const _tco90=tcatOf;tcatOf=function(t){if(G4&&LMK[t])return "lm8";return _tco90(t)}}
 {const _il90=isLocked;isLocked=function(t){if(G4&&LMK[t]){const L=LMK[t];return !g4LmOpen()||g4LmBuilt(t)||(L.cond&&!L.cond())}return _il90.apply(this,arguments)}}
-{const _lm90=lockMsg;lockMsg=function(t){if(G4&&LMK[t]){const L=LMK[t];if(g4LmBuilt(t))return "이미 세웠어요. 랜드마크는 하나씩만 세울 수 있어요.";if(L.cond&&!L.cond())return L.ct+"이 되면 세울 수 있어요.";return "수료증을 받은 다음 달부터 세울 수 있어요."}return _lm90(t)}}
+{const _lm90=lockMsg;lockMsg=function(t){if(G4&&LMK[t]){const L=LMK[t];if(g4LmBuilt(t))return "이미 세웠어요. 랜드마크는 하나씩만 세울 수 있어요.";if(L.cond&&!L.cond())return L.ct+"이 되면 세울 수 있어요.";return "졸업장을 받은 다음 달부터 세울 수 있어요."}return _lm90(t)}}
 /* 자재는 창고 한도를 넘지 않게 */
 {const _co90=costOf;costOf=function(t){const o=_co90(t);if(G4&&LMK[t]&&o){const cap=g4Cap(),r=Object.assign({},o,LMK[t].mt);["mw","mm","mp"].forEach(k=>{if(r[k])r[k]=Math.min(r[k],cap)});return r}return o}}
 {const _pl90=place;place=function(r,c){const t=tool,n0=Object.keys(S.b).length;const res=_pl90.apply(this,arguments);try{if(G4&&LMK[t]&&Object.keys(S.b).length>n0){const L=LMK[t],G=S.g4;G.lmBook=G.lmBook||{};G.lmBook[t]=S.seasonsTotal;setTool(null);save();update();sfx("level");g4Log(L.nm+"을(를) 세웠어요.");
@@ -5707,9 +5713,9 @@ function g4LmCap(x,cap){const L=g4LmNear(x);return L?Math.round(cap*(1+g4LmBoost
 function g4LmGrow(x){return g4LmNear(x)?2:1}
 {const _hh90=houseHappy;houseHappy=function(x){let v=_hh90(x);try{if(G4&&g4LmNear(x))v+=5}catch(e){}return v}}
 {const _gm90=g4Month;g4Month=function(){const r=_gm90.apply(this,arguments);try{if(G4&&S.g4){const L=bList().filter(x=>LMK[x.type]&&!x.building);if(L.length){const inc=L.reduce((a,x)=>a+(LMK[x.type].kr?20:30),0);if(!DEVM)S.money+=inc;S.g4.lmInc=inc;setTimeout(()=>toast("🗼 랜드마크를 보러 관광객이 왔어요! 💰+"+inc),2200)}}}catch(e){}return r}}
-/* 안내: 수료증 받은 다음 달 */
+/* 안내: 졸업장 받은 다음 달 */
 setInterval(()=>{try{if(!g4LmOpen())return;const G=S.g4;if(G.lmTip||!$("veil").hidden||!$("elder").hidden)return;G.lmTip=1;save();try{TRAYCAT="lm8";pulseOn=null;update()}catch(e){}
-  g4Say(["수료증을 받은 시장님께 드리는 선물이에요! 🎁 이제 우리 도시에 랜드마크를 세울 수 있어요. 아래 반짝이는 「🗼 랜드마크」 칸을 보세요.","남산타워 같은 전망탑, 야구장, 에펠탑처럼 우리나라와 세계의 멋진 건축물을 세울 수 있어요. 가로수길도 이 칸에 있어요.","랜드마크 근처에 있는 집에는 사람들이 더 많이, 더 빨리 이사 오고 관광객도 와요. 돈과 자재를 모아서 하나씩 세워 봐요!"],()=>{try{TRAYCAT="lm8";update();const tb=document.querySelector('#tcats button[data-c="lm8"]');if(tb){tb.classList.add("g4now");setTimeout(()=>tb.classList.remove("g4now"),15000)}}catch(e){}})}catch(e){}},1500);
+  g4Say(["졸업장을 받은 시장님께 드리는 선물이에요! 🎁 이제 우리 도시에 랜드마크를 세울 수 있어요. 아래 반짝이는 「🗼 랜드마크」 칸을 보세요.","남산타워 같은 전망탑, 야구장, 에펠탑처럼 우리나라와 세계의 멋진 건축물을 세울 수 있어요. 가로수길도 이 칸에 있어요.","랜드마크 근처에 있는 집에는 사람들이 더 많이, 더 빨리 이사 오고 관광객도 와요. 돈과 자재를 모아서 하나씩 세워 봐요!"],()=>{try{TRAYCAT="lm8";update();const tb=document.querySelector('#tcats button[data-c="lm8"]');if(tb){tb.classList.add("g4now");setTimeout(()=>tb.classList.remove("g4now"),15000)}}catch(e){}})}catch(e){}},1500);
 {const _td90=g4Todo;g4Todo=function(){const G=S&&S.g4;if(G&&g4LmOpen()){const r=_td90();if(r&&/마음껏|도시 가꾸기|다음 달/.test(r.t)){const n=LM8.filter(L=>g4LmBuilt(L.k)).length;return{t:"🗼 랜드마크 세우기 ("+n+"/"+LM8.length+")",say:"돈과 자재를 모아 랜드마크를 세워요. 근처에 있는 집에 사람들이 더 많이 이사 와요.",go:()=>{try{TRAYCAT="lm8";update()}catch(e){}g4LmBook()}}}return r}return _td90()}}
 CPS.push(["lm","랜드마크 열림",G=>!!G.lmTip]);
 /* 랜드마크를 놓을 때: 효과 범위(금색)와 늘어날 주민 수 미리 보기 */
@@ -5721,7 +5727,7 @@ function g4LmPrev(){try{if(typeof ghost!=="undefined"&&ghost&&LMK[ghost.type])re
   const q0=wpos(cr+.5,cc+.5);objs.push({depth:9999,box:[P.r,P.r+.01,P.c,P.c+.01],f:()=>{tag(q0.x*z+view.x,q0.y*z+view.y-(L.n>=2?150:110)*z,tot?"👥 주민 +"+tot+"명까지 늘어나요 · 이사 2배":"근처에 집이 있어야 주민이 늘어나요",false)}})}catch(e){}}}
 
 /* =====================================================================
-   🌸 벚꽃길 (수료 뒤 「🗼 랜드마크」 칸) — 길을 누르면 그 블록 양옆에 벚나무가 줄지어 서요
+   🌸 벚꽃길 (졸업 뒤 「🗼 랜드마크」 칸) — 길을 누르면 그 블록 양옆에 벚나무가 줄지어 서요
    봄(3~5월)엔 분홍 꽃과 꽃잎, 다른 계절엔 초록 나무. 근처 3칸 안 집 행복 +2(봄 +4). 한 칸 💰8.
    ===================================================================== */
 const CHM=8;
@@ -7248,7 +7254,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612171450";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612171510";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7345,23 +7351,41 @@ function g4FbJunk(t){const x=t.replace(/\s+/g,"");if(x.length<5)return "다섯 �
 
 /* 12/17: 읽기 아끼기 — 달마다 「팔렸나?」 확인은 진열대에 올린 물건이 있을 때만 (안전하게 12달에 한 번은 확인) */
 {const _fs=g4FMSync;g4FMSync=function(){try{const fm=g4FM();const has=(fm.mine||[]).some(x=>x&&x.id);if(!has&&(S.seasonsTotal||0)%12!==0)return Promise.resolve()}catch(e){}return _fs.apply(this,arguments)}}
-/* 12/17: 수료증(8단계)을 받은 시장님만 — 아파트를 「초고층 빌딩」으로 키워요. 한 채 💰15,000, 개수 제한 없음. 모양 3가지(푸른 유리·금빛·쌍둥이)는 돈 없이 바꿔요 */
+/* 12/17: 졸업장(8단계)을 받은 시장님만 — 아파트를 「초고층 빌딩」으로 키워요. 한 채 💰15,000, 개수 제한 없음. 모양 3가지(푸른 유리·금빛·쌍둥이)는 돈 없이 바꿔요 */
 Object.assign(META,{"sky1": {"w": 260, "h": 570, "ax": 0.5, "ay": 0.9522}, "sky2": {"w": 260, "h": 638, "ax": 0.5, "ay": 0.9581}, "sky3": {"w": 260, "h": 554, "ax": 0.5, "ay": 0.9505}});
 if(G4){HOUSES.sky={nm:"초고층 빌딩",img:"sky1",fill:1,cap:500,happy:-3};G4OLDCAP.sky=40;STY4.sky=["sky1","sky2","sky3"];
-  UPG.apt=(UPG.apt||[]).concat([{to:"sky",m:15000,w:0,lv:0,near:["__g4grad"],r:0,needTxt:"수료증을 받은 시장님만 지을 수 있어요"}]);
+  UPG.apt=(UPG.apt||[]).concat([{to:"sky",m:15000,w:0,lv:0,near:["__g4grad"],r:0,needTxt:"졸업장을 받은 시장님만 지을 수 있어요"}]);
   {const _nt=nearType;nearType=function(r,c,types){if(types&&types.includes("__g4grad"))return !!(S&&S.g4&&S.g4.s8doneM!=null);return _nt.apply(this,arguments)}}
   {const _gi=g4ImgSrc;g4ImgSrc=function(im,n){if(/^sky\d$/.test(n)){im.src="assets/"+n+".webp";return}return _gi.apply(this,arguments)}}
   setInterval(()=>{try{if(!S||!S.b||!$("veil").hidden)return;const x=bList().find(x=>x.type==="sky"&&!x.building&&!S.b[x.k].skyCel);if(!x)return;S.b[x.k].skyCel=1;save();
     const n=bList().filter(y=>y.type==="sky"&&!y.building).length,img=houseImg({...S.b[x.k],r:x.r,c:x.c});try{sfx("level")}catch(e){}
     modal("🏙️ 초고층 빌딩 완공!",'<p style="text-align:center;margin:4px 0"><img src="assets/'+img+'.webp" alt="" style="height:220px"></p><p style="text-align:center">우리 도시의 <b>'+n+'번째</b> 초고층 빌딩이 하늘 높이 솟았어요!<br>주민이 최대 <b>500명</b>까지 살 수 있어요.</p><p class="fine" style="text-align:center">빌딩을 누르면 모양(푸른 유리 · 금빛 · 쌍둥이)을 돈 없이 바꿀 수 있어요.</p>',[{t:"멋져요!"}])}catch(e){}},1500)}
-/* 12/17: 초고층 빌딩 시우 안내 — 수료하고 3달 뒤 한 번 (랜드마크 안내를 들은 다음) */
+/* 12/17: 초고층 빌딩 시우 안내 — 졸업하고 3달 뒤 한 번 (랜드마크 안내를 들은 다음) */
 setInterval(()=>{try{if(!G4||!S||!S.g4)return;const G=S.g4;if(G.s8doneM==null||!G.lmTip||G.skyTip||g4Busy())return;
   if((S.seasonsTotal||0)<G.s8doneM+3)return;G.skyTip=1;save();
-  g4Say(["시장님, 아주 특별한 소식이 있어요! 🏙️ 수료증을 받은 시장님만 아파트를 「초고층 빌딩」으로 키울 수 있어요.","초고층 빌딩은 한 채에 💰15,000이나 드는 아주 비싼 건물이에요. 대신 한 채에 주민이 500명이나 살 수 있고, 하늘 높이 솟아 도시의 자랑이 돼요.","모양도 푸른 유리 타워, 금빛 타워, 쌍둥이 타워 중에서 마음대로 고를 수 있어요. 돈을 모아서 아파트를 눌러 보세요!"])}catch(e){}},2000);
+  g4Say(["시장님, 아주 특별한 소식이 있어요! 🏙️ 졸업장을 받은 시장님만 아파트를 「초고층 빌딩」으로 키울 수 있어요.","초고층 빌딩은 한 채에 💰15,000이나 드는 아주 비싼 건물이에요. 대신 한 채에 주민이 500명이나 살 수 있고, 하늘 높이 솟아 도시의 자랑이 돼요.","모양도 푸른 유리 타워, 금빛 타워, 쌍둥이 타워 중에서 마음대로 고를 수 있어요. 돈을 모아서 아파트를 눌러 보세요!"])}catch(e){}},2000);
 /* 12/17: 아파트 모양 4가지를 똑바로 선 새 그림(apt5a~d, 제미나이)으로 바꿔요. 순서는 그대로라 아이가 고른 모양이 이어져요. 새 그림은 CDN 고정 커밋에 없어서 assets/에서 바로 불러요 */
 Object.assign(META,{"apt5a": {"w": 520, "h": 1070, "ax": 0.5, "ay": 0.9998}, "apt5b": {"w": 520, "h": 1125, "ax": 0.5, "ay": 1.0}, "apt5c": {"w": 520, "h": 1123, "ax": 0.5, "ay": 0.9996}, "apt5d": {"w": 520, "h": 1142, "ax": 0.5, "ay": 0.9999}});
 if(G4&&STY4.apt)STY4.apt=STY4.apt.map(n=>({apt4a:"apt5a",apt4b:"apt5b",apt4c:"apt5c",apt4d:"apt5d"})[n]||n);
 {const _gi2=g4ImgSrc;g4ImgSrc=function(im,n){if(/^apt5[a-d]$/.test(n)){im.src="assets/"+n+".webp";return}return _gi2.apply(this,arguments)}}
+/* 12/17: 🎄 크리스마스 트리 — 2027년 1월 31일까지 모든 시장님께 공짜로 하나. 그동안 「🗼 랜드마크」 칸을 모두에게 열어 졸업 랜드마크를 잠긴 채로 맛보게 해요 */
+Object.assign(META,{"lm_xmas":{"w":520,"h":531,"ax":0.4976,"ay":0.97}});
+DEFS.lm_xmas={nm:"크리스마스 트리",img:"lm_xmas",n:2,fill:1,m:0,w:0,xp:10,xmas:1,tip:"🎄 겨울 선물(1월 31일까지) · 모든 시장님께 하나씩 드려요. 도시가 크리스마스 분위기로 반짝이고 행복이 조금 올라요."};
+function g4XmasOn(){return Date.now()<new Date(2027,1,1).getTime()}
+function g4XmasBuilt(){return bList().some(x=>x.type==="lm_xmas")}
+{const _gi3=g4ImgSrc;g4ImgSrc=function(im,n){if(n==="lm_xmas"){im.src="assets/lm_xmas.webp";return}return _gi3.apply(this,arguments)}}
+{const _tl=tcatList;tcatList=function(c){if(G4&&c==="lm8"){const x=(g4XmasOn()||g4XmasBuilt())?["lm_xmas"]:[];if(g4XmasOn()||g4LmOpen())return x.concat(LM8.map(L=>L.k));return x}return _tl(c)}}
+{const _to=tcatOf;tcatOf=function(t){if(t==="lm_xmas")return "lm8";return _to(t)}}
+{const _il=isLocked;isLocked=function(t){if(t==="lm_xmas")return g4XmasBuilt()||!g4XmasOn();return _il.apply(this,arguments)}}
+{const _lm=lockMsg;lockMsg=function(t){if(t==="lm_xmas")return g4XmasBuilt()?"크리스마스 트리는 하나만 세울 수 있어요.":"1월 31일까지만 받을 수 있는 선물이었어요.";return _lm(t)}}
+{const _he=happyExtra;happyExtra=function(){return _he()+(g4XmasBuilt()?3:0)}}
+{const _pl=place;place=function(r,c){const t=tool,n0=Object.keys(S.b).length;const res=_pl.apply(this,arguments);try{if(t==="lm_xmas"&&Object.keys(S.b).length>n0){setTool(null);save();update();try{sfx("level")}catch(e){}try{g4Log("크리스마스 트리를 세웠어요.")}catch(e){}
+  setTimeout(()=>modal("🎄 메리 크리스마스!",'<div style="text-align:center"><img src="assets/lm_xmas.webp" alt="크리스마스 트리" style="max-height:180px;max-width:100%"></div><p>도시 한가운데 크리스마스 트리가 반짝여요! 주민들이 모여 선물을 나누고 <b>행복이 조금 올라요.</b></p><p class="fine">1월이 지나도 트리는 도시에 그대로 남아요.</p>',[{t:"좋아요!"}]),400)}}catch(e){}return res}}
+/* 랜드마크 칸 카드 글씨: 트리는 '선물', 졸업 전 랜드마크는 '졸업하면' */
+{const _u=update;update=function(){_u.apply(this,arguments);try{if(!G4||TRAYCAT!=="lm8")return;document.querySelectorAll('button[data-t]').forEach(b=>{const t=b.dataset.t;if(t!=="lm_xmas"&&!LMK[t])return;
+  const ck=b.querySelector(".cost");if(t==="lm_xmas"&&ck)ck.textContent="🎄 겨울 선물";
+  if(!isLocked(t))return;let lk=b.querySelector(".lock");if(!lk){lk=document.createElement("span");lk.className="lock";b.appendChild(lk)}
+  lk.textContent=t==="lm_xmas"?(g4XmasBuilt()?"✓ 세웠어요":"🔒 기간 끝"):(g4LmBuilt(t)?"✓ 세웠어요":!g4LmOpen()?"🎓 졸업하면":(LMK[t].cond&&!LMK[t].cond())?"🔒 "+LMK[t].ct:"🔒")})}catch(e){}}}
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
 })();
