@@ -4357,7 +4357,7 @@ setInterval(()=>{if(!g4BalOn())return;const G=S.g4;if(G.balTip||!g4Bal().on||!$(
 {const _cap20=g4Cap;g4Cap=function(){return _cap20()+STOREADD*bList().filter(x=>x.type==="collect4"&&!x.building).length}}
 DEFS.hmart4={nm:"대형마트",img:"hmart4",n:2,fill:1,m:400,w:0,xp:20,tip:"남는 농수산물을 한 달에 🌾 15개까지 많이 쓰지만, 1개에 💰12씩 돈을 많이 벌어다 줘요. 근처(10칸 안) 집은 행복이 오르고 주민이 더 빨리 늘어요. 도시에 하나만 지을 수 있어요."};
 SHOPF.hmart4=6;RANGE.hmart4=10;
-{const _cp21=canPlace;canPlace=function(type){if(G4&&type==="hmart4"&&bList().some(x=>x.type==="hmart4"))return{ok:false,why:"대형마트는 도시에 하나만 지을 수 있어요."};return _cp21.apply(this,arguments)}}
+{const _cp21=canPlace;canPlace=function(type){if(G4&&type==="hmart4"&&!arguments[3]&&bList().some(x=>x.type==="hmart4"))return{ok:false,why:"대형마트는 도시에 하나만 지을 수 있어요."};return _cp21.apply(this,arguments)}}
 {const _hh21=houseHappy;houseHappy=function(x){let v=_hh21(x);if(G4&&bList().some(f=>f.type==="hmart4"&&!f.building&&!(S.b[f.k]&&S.b[f.k].short)&&rdist(f,x.r,x.c)<=RANGE.hmart4))v+=4;return v}}
 setInterval(()=>{if(!G4||!S||!S.g4||!S.g4.s4)return;const G=S.g4;if(!G.hmartOK&&G.s4doneM!=null&&bList().some(x=>x.type==="collect4"&&!x.building)){G.hmartOK=1;G.collTip=1;G.coll4Said=1;save();update();toast("🧺 집하장 위 「농산물 모두 거두기」로 농수산물을 한꺼번에 거둬요. 🛒 대형마트를 지으면 남는 농수산물로 돈을 많이 벌어요.");return}if(G.hmartOK||!bList().some(x=>x.type==="collect4"&&!x.building)||!$("veil").hidden||!$("elder").hidden||!g4Story())return;G.hmartOK=1;G.collTip=1;g4StoryUse();update();
   g4Say(["농산물 집하장이 생겨서 들에서 거둔 농산물이 도시로 많이 들어와요!","이제 집하장 위 「🧺 농산물 모두 거두기」를 누르면 들과 바닷가의 농수산물을 한꺼번에 거둘 수 있어요. 자재는 물류센터에서 거둬요.","이제 🛒 대형마트를 지을 수 있어요! 대형마트는 농수산물을 한 달에 15개까지 많이 쓰지만, 그만큼 돈을 많이 벌어다 줘요. 근처에 사는 주민도 더 빨리 늘어요."])},1900);
@@ -4465,7 +4465,7 @@ M3COST.logi4={mw:LOGICOST.mw,mm:LOGICOST.mm,mp:LOGICOST.mp};
 {const _co34=costOf;costOf=function(t){const o=_co34(t);if(G4&&t==="logi4"&&o)return Object.assign({},o,M3COST.logi4);return o}}
 {const _il34=isLocked;isLocked=function(t){if(G4&&t==="logi4")return !(g4LogiOpen()&&!g4HasLogi());return _il34.apply(this,arguments)}}
 {const _tco34=tcatOf;tcatOf=function(t){if(G4&&t==="logi4")return "work";return _tco34(t)}}
-{const _cp34=canPlace;canPlace=function(type){if(G4&&type==="logi4"&&g4HasLogi())return{ok:false,why:"물류센터는 도시에 하나만 지을 수 있어요."};return _cp34.apply(this,arguments)}}
+{const _cp34=canPlace;canPlace=function(type){if(G4&&type==="logi4"&&!arguments[3]&&g4HasLogi())return{ok:false,why:"물류센터는 도시에 하나만 지을 수 있어요."};return _cp34.apply(this,arguments)}}
 g4HasLogi=function(){return bList().some(x=>(x.type==="logi4"||x.type==="store4"&&(S.b[x.k].lv||1)>1)&&!x.building)};
 function g4LogiAny(){return bList().some(x=>x.type==="logi4"||x.type==="store4"&&(S.b[x.k].lv||1)>1)}
 g4LogiUp=function(k){const B=S.b[k];if(!B||B.type!=="store4")return;if(g4LogiAny()){toast("물류센터는 도시에 하나만 지을 수 있어요.");return}const c=costOf("logi4");if(!afford(c)){toast(lackMsg(c));return}
@@ -4895,7 +4895,7 @@ function g4H5List(){const H=g4H5();if(!H)return [];const L=[];if(H.musOK)L.push(
 {const _tcl46=tcatList;tcatList=function(c){if(G4&&c==="her5")return g4H5List();return _tcl46(c)}}
 {const _tco46=tcatOf;tcatOf=function(t){if(G4&&(t==="mus5"||t==="hall5"||t==="sign5"))return "her5";return _tco46(t)}}
 {const _il46=isLocked;isLocked=function(t){if(G4&&(t==="mus5"||t==="hall5"||t==="sign5"))return !g4H5List().includes(t)||((t==="mus5"||t==="hall5")&&bList().some(x=>x.type===t));return _il46.apply(this,arguments)}}
-{const _cp47=canPlace;canPlace=function(type,r,c){if(G4&&(type==="mus5"||type==="hall5")&&bList().some(x=>x.type===type))return{ok:false,why:jo(DEFS[type].nm,"은","는")+" 하나만 있으면 돼요."};return _cp47.apply(this,arguments)}}
+{const _cp47=canPlace;canPlace=function(type,r,c){if(G4&&(type==="mus5"||type==="hall5")&&!arguments[3]&&bList().some(x=>x.type===type))return{ok:false,why:jo(DEFS[type].nm,"은","는")+" 하나만 있으면 돼요."};return _cp47.apply(this,arguments)}}
 /* 박물관 누르면 도감 */
 {const _si46=showInfo;showInfo=function(x){_si46.apply(this,arguments);if(!G4||!x)return;const el=$("info");if(!el||el.hidden)return;const H=g4H5();
   if(x.type==="mus5"&&H){el.insertAdjacentHTML("beforeend",'<p class="fine" style="margin-top:8px">🏺 전시 중인 유물 '+H.found.length+'/'+REL5.length+'개 · 달마다 관람 수입 💰'+(H.found.length*5+(H.exh?20:0))+'</p>')}}}
@@ -7254,7 +7254,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612171510";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612180955";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
