@@ -4445,7 +4445,7 @@ function g4CollectAll(x){const got={},left={};let any=0;
 STASK.logi=()=>g4HasLogi();
 setInterval(()=>{try{if(!G4||!S||!S.g4)return;const G=S.g4;if(G.logiAsk||!g4LogiOpen()||g4HasLogi())return;if(bList().filter(x=>FAC4[x.type]).length<4)return;
   if(!$("veil").hidden||!$("elder").hidden||!g4Story())return;G.logiAsk=1;G.logiAskM=S.seasonsTotal;g4StoryUse("logi");const st=bList().find(x=>x.type==="store4");
-  g4Say(["시장님, 공장과 농장이 많아져서 하나씩 눌러 거두기 힘드시죠?","「공장·농장」 칸에서 🚚 물류센터를 골라 넓은 빈자리(2×2)에 지어 보세요. 물류센터는 창고와 다른 새 건물이에요. 한 번 누르면 도시의 모든 공장 자재를 한꺼번에 거둘 수 있어요!"],()=>{GSAY=null;g4LogiShow(st)})}catch(e){}},1500);
+  g4Say(["시장님, 공장과 농장이 많아져서 하나씩 눌러 거두기 힘드시죠?","「🏭 일터」 칸에서 🚚 물류센터를 골라 넓은 빈자리(2×2)에 지어 보세요. 물류센터는 창고와 다른 새 건물이에요. 한 번 누르면 도시의 모든 공장 자재를 한꺼번에 거둘 수 있어요!"],()=>{GSAY=null;g4LogiShow(st)})}catch(e){}},1500);
 /* 물류센터 옆에 트럭 */
 function g4LogiObjs(objs){if(!G4||!S||IMG.logi4)return;const im=IMG.truck4_f||(need("truck4_f"),null);if(!im)return;const m=META.truck4_f||{w:200,h:151,ax:.4,ay:1};
   bList().forEach(x=>{if(x.type!=="store4"||(S.b[x.k].lv||1)<2||x.building)return;const z=view.z;objs.push({depth:x.r+x.c+2.3,box:[x.r+1.1,x.r+1.15,x.c+.45,x.c+.5],f:()=>{const p=wpos(x.r+1.25,x.c+.45);const w=TW*.62,h=w*m.h/m.w;ctx.drawImage(im,(p.x-m.ax*w)*z+view.x,(p.y-m.ay*h)*z+view.y,w*z,h*z)}})})}
@@ -7397,7 +7397,7 @@ function g4XmasBuilt(){return bList().some(x=>x.type==="lm_xmas")}
   if(!isLocked(t))return;let lk=b.querySelector(".lock");if(!lk){lk=document.createElement("span");lk.className="lock";b.appendChild(lk)}
   lk.textContent=t==="lm_xmas"?(g4XmasBuilt()?"✓ 세웠어요":"🔒 기간 끝"):(g4LmBuilt(t)?"✓ 세웠어요":!g4LmOpen()?"🎓 졸업하면":(LMK[t].cond&&!LMK[t].cond())?"🔒 "+LMK[t].ct:"🔒")})}catch(e){}}}
 /* 12/21: 창고 1·2·3단계(창고 +10 → 큰 창고 +30 → 대형 창고 +60, 땅 1칸)와 물류센터 따로 짓기.
-   큰 창고 단계는 B.wsz에 적어요(B.lv>1은 예전 방식 물류센터라서 건드리지 않아요). 물류센터는 「공장·농장」 칸에서 바로 지어요(창고가 없어지지 않아요). */
+   큰 창고 단계는 B.wsz에 적어요(B.lv>1은 예전 방식 물류센터라서 건드리지 않아요). 물류센터는 「🏭 일터」 칸에서 바로 지어요(창고가 없어지지 않아요). */
 Object.assign(META,{"wh2": {"w": 521, "h": 345, "ax": 0.5, "ay": 0.9967}, "wh3": {"w": 521, "h": 331, "ax": 0.5, "ay": 0.9965}});
 const WHUP={2:{nm:"큰 창고",m:150,w:0,mw:3,mm:3},3:{nm:"대형 창고",m:300,w:0,mw:5,mm:5,mp:3}},WHADD={1:10,2:30,3:60};
 function g4Wsz(B){return Math.min(3,Math.max(1,B&&B.wsz||1))}
@@ -7413,9 +7413,9 @@ function g4WhUp(k){const B=S.b[k];if(!B||B.type!=="store4"||(B.lv||1)>1||B.build
   else html+='<div class="fine" style="margin-top:6px;color:#2f7a55">가장 큰 창고예요 👍</div>';
   el.insertAdjacentHTML("beforeend",html);const b=el.querySelector(".g4whup");if(b)b.onclick=()=>g4WhUp(x.k)}catch(e){}}}
 /* 물류센터: 「공장·농장」 칸에서 바로 짓기 (도시에 하나만) */
-{const _tclL=tcatList;tcatList=function(c){const L=_tclL(c);try{if(G4&&c==="work"&&g4LogiOpen()&&!g4HasLogi()&&!L.includes("logi4")){const i=L.indexOf("store4");const L2=L.slice();L2.splice(i<0?L2.length:i+1,0,"logi4");return L2}}catch(e){}return L}}
-g4LogiUp=function(){try{$("info").hidden=true;TRAYCAT="work";update();pulse("logi4")}catch(e){}toast("🚚 물류센터는 「공장·농장」 칸에서 바로 지어요. 창고는 그대로 있어요.")};
-g4LogiShow=function(){try{$("info").hidden=true;TRAYCAT="work";update();pulse("logi4")}catch(e){}};
+{const _tclL=tcatList;tcatList=function(c){const L=_tclL(c);try{if(G4&&(c==="work"||c==="workN")&&g4LogiOpen()&&!g4HasLogi()&&!L.includes("logi4")){const i=L.indexOf("store4");const L2=L.slice();L2.splice(i<0?L2.length:i+1,0,"logi4");return L2}}catch(e){}return L}}
+g4LogiUp=function(){try{$("info").hidden=true;TRAYCAT="workN";update();pulse("logi4")}catch(e){}toast("🚚 물류센터는 「🏭 일터」 칸에서 바로 지어요. 창고는 그대로 있어요.")};
+g4LogiShow=function(){try{$("info").hidden=true;TRAYCAT="workN";update();pulse("logi4")}catch(e){}};
 /* 예전 방식(창고를 옮겨 키우기)에서 남은 표시를 지워요: 물류센터를 들고 있지 않으면 창고를 지우지 않게 */
 setInterval(()=>{try{if(G4&&S&&S.g4&&S.g4.logiFrom&&tool!=="logi4"){S.g4.logiFrom=null;save()}}catch(e){}},1000);
 /* 이미 「창고가 가득」 안내를 들은 시장님: 다음에 가득 차면 창고 키우기를 한 번 알려요 */
