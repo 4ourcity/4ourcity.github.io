@@ -902,7 +902,10 @@ function moneyTipTick(){if(!S||S.moneyTip||(S.tut||0)<3||(S.seasonsTotal||0)<1||
     '<div class="pact"><h4>주민이 늘면 한 달에 들어오는 돈</h4>'+ex.map(([n,m])=>'<div class="fbar"><div><span>주민 '+n+'명</span><b>약 '+m+'원</b></div><span class="tr"><i style="width:'+Math.round(m/125*100)+'%"></i></span></div>').join("")+'<p class="fine">행복이 60쯤일 때 예시예요. 행복이 높으면 더 많이 들어와요.</p></div>'+
     '<p>처음에는 돈이 조금씩 들어오지만, 주민이 늘면 금방 넉넉해져요. <b>참을성 있게 도시를 키워 보세요!</b></p><p class="fine">지금 우리 도시: 주민 '+pop()+'명 · 행복 '+Math.round(S.happy)+' · 다음 달 살림 돈 약 '+(Math.round((G4?g4EqPop():pop())*2*S.happy/100)+5)+'원</p>',[{t:"알겠어요!"}])}
 function itemInfo(){modal("모은 재료",'<div class="pact">'+["seed","lantern","fossil","slide"].map(k=>'<div class="pc" style="flex-direction:row;align-items:center;gap:10px">'+ic(k,34)+'<span style="display:flex;flex-direction:column"><b>'+ITEMS[k].nm+' '+(S.items[k]||0)+'개</b><span>'+ITEMS[k].use+'</span></span></div>').join("")+'</div><p class="fine">재료는 이달의 행사에서 모아요.</p>',[{t:"이달의 행사",ghost:true,f:()=>setTimeout(()=>{eventOpen();update()},50)},{t:"닫기"}])}
-const NOTICES=[{id:"wh1221",until:"20261231",when:()=>{try{return g4S3()}catch(e){return false}},t:"📢 운영자 알림 · 📦 창고를 키울 수 있어요!",
+const NOTICES=[{id:"food1221",until:"20270131",when:()=>{try{return !!(S.g4&&S.g4.hmartOK&&!S.g4.foodTbl)}catch(e){return false}},t:"📢 운영자 알림 · 🌾 농산물을 더 많이 쓸 수 있어요!",
+  b:'<p>이제부터 농산물을 더 많이 쓸 수 있는 <b>🏭 식품 가공 공장</b>과 <b>🧺 로컬푸드 직매장</b>을 지을 수 있어요!</p><div id="g4foodtbl"></div>',
+  onshow:()=>{try{const el=$("g4foodtbl");if(el)el.innerHTML=g4FoodTableHTML();S.g4.foodTbl=1;save()}catch(e){}}},
+  {id:"wh1221",until:"20261231",when:()=>{try{return g4S3()}catch(e){return false}},t:"📢 운영자 알림 · 📦 창고를 키울 수 있어요!",
   b:'<p>이제 창고를 여러 개 짓지 않아도 돼요. <b>창고를 눌러 키우면</b> 자재를 훨씬 많이 보관할 수 있어요!</p>'+
     '<div style="display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:10px 0;background:#eef3e8;border-radius:12px;padding:10px 6px;text-align:center;font-size:13px">'+[["warehouse","창고<br>+10"],["wh2","큰 창고<br>+30"],["wh3","대형 창고<br>+60"]].map(a=>'<div style="flex:1"><img src="assets/'+a[0]+'.webp" alt="" style="width:100%;max-width:110px"><div>'+a[1]+'</div></div>').join("")+'</div>'+
     '<ul><li>창고를 누르고 <b>「⬆ 큰 창고로 키우기」</b>를 눌러요. 땅은 1칸 그대로예요.</li>'+
@@ -4377,7 +4380,7 @@ SHOPF.hmart4=6;RANGE.hmart4=10;
 {const _cp21=canPlace;canPlace=function(type){if(G4&&type==="hmart4"&&!arguments[3]&&bList().some(x=>x.type==="hmart4"))return{ok:false,why:"대형마트는 도시에 하나만 지을 수 있어요."};return _cp21.apply(this,arguments)}}
 {const _hh21=houseHappy;houseHappy=function(x){let v=_hh21(x);if(G4&&bList().some(f=>f.type==="hmart4"&&!f.building&&!(S.b[f.k]&&S.b[f.k].short)&&rdist(f,x.r,x.c)<=RANGE.hmart4))v+=4;return v}}
 setInterval(()=>{if(!G4||!S||!S.g4||!S.g4.s4)return;const G=S.g4;if(!G.hmartOK&&G.s4doneM!=null&&bList().some(x=>x.type==="collect4"&&!x.building)){G.hmartOK=1;G.collTip=1;G.coll4Said=1;save();update();toast("🧺 집하장 위 「농산물 모두 거두기」로 농수산물을 한꺼번에 거둬요. 🛒 대형마트를 지으면 남는 농수산물로 돈을 많이 벌어요.");return}if(G.hmartOK||!bList().some(x=>x.type==="collect4"&&!x.building)||!$("veil").hidden||!$("elder").hidden||!g4Story())return;G.hmartOK=1;G.collTip=1;g4StoryUse();update();
-  g4Say(["농산물 집하장이 생겨서 들에서 거둔 농산물이 도시로 많이 들어와요!","이제 집하장 위 「🧺 농산물 모두 거두기」를 누르면 들과 바닷가의 농수산물을 한꺼번에 거둘 수 있어요. 자재는 물류센터에서 거둬요.","이제 🛒 대형마트를 지을 수 있어요! 대형마트는 농수산물을 한 달에 15개까지 많이 쓰지만, 그만큼 돈을 많이 벌어다 줘요. 근처에 사는 주민도 더 빨리 늘어요."])},1900);
+  g4Say(["농산물 집하장이 생겨서 들에서 거둔 농산물이 도시로 많이 들어와요!","이제 집하장 위 「🧺 농산물 모두 거두기」를 누르면 들과 바닷가의 농수산물을 한꺼번에 거둘 수 있어요. 자재는 물류센터에서 거둬요.","이제 농산물을 쓰는 곳이 많이 생겼어요! 🛒 대형마트, 🧺 로컬푸드 직매장, 🏭 식품 가공 공장 세 곳을 표로 비교해 볼까요?"],()=>{try{g4FoodTable()}catch(e){}})},1900);
 CPS.push(["bal","새 땅에 첫 건물",G=>!!G.balTip]);
 {const _pl22=place;place=function(r,c){const t=tool,n0=Object.keys(S.b).length;_pl22.apply(this,arguments);
   if(G4&&(B4[t]||t==="hmart4")&&Object.keys(S.b).length>n0){S.tov=S.tov||{};let cut=0;const nn=DEFS[t].n||2;for(let i=r;i<r+nn;i++)for(let j=c;j<c+nn;j++)if(T[i][j]==="f"&&S.tov[i+","+j]!=="c"){S.tov[i+","+j]="c";cut++}if(cut){if(t!=="forest4")toast("숲의 나무를 베고 "+DEFS[t].nm+"을(를) 지었어요.");save()}}}}
@@ -7271,7 +7274,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612211455";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612211525";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7435,6 +7438,33 @@ let RDNAT={t:0,n:0,h:0};function g4RoadNat(){const now=performance.now();if(now-
 {const _balR=g4Bal;g4Bal=function(){const B=_balR.apply(this,arguments);try{const R=g4RoadNat(),d=.5*Math.floor(R.n/10)+.5*Math.floor(R.h/5);if(d>0){B.D+=d;B.r=B.D/Math.max(.001,B.D+B.N);B.st=B.r>.65?"dev":B.r<.35?"nat":"ok"}}catch(e){}return B}}
 setInterval(()=>{try{if(!G4||!S||!S.g4||!g4BalLive())return;const G=S.g4;if(G.roadNatTip||g4Busy())return;if(g4RoadNat().h<1)return;G.roadNatTip=1;save();
   g4Say(["시장님, 갯벌이나 숲 위에 길을 냈네요! 🛣️","길도 자연을 바꿔요. 새 땅에 길을 많이 내면 ⚖️ 막대가 개발 쪽으로 움직이고, 특히 갯벌과 숲 위의 길은 생물들이 사는 곳을 더 많이 줄여요. 꼭 필요한 곳에만 길을 내 보세요."])}catch(e){}},2000);
+/* 12/21: 농산물 쓰임새 — 🧺 로컬푸드 직매장(1칸, 한 달 🌾4 → 1개 💰10, 근처 6칸 집 행복 +3)과 🏭 식품 가공 공장(2×2, 도시에 하나, 한 달 🌾 최대 9 → 3개마다 통조림 1개 💰45 = 1개 💰15).
+   농산물 집하장 안내(대형마트가 열릴 때)에 함께 열리고, 세 곳을 표로 한 번 비교해 보여 줘요. 이미 지난 시장님은 표만 한 번. */
+Object.assign(META,{"localfood4": {"w": 420, "h": 329, "ax": 0.4988, "ay": 0.997}, "food4": {"w": 520, "h": 333, "ax": 0.4769, "ay": 0.997}});
+DEFS.localfood4={nm:"로컬푸드 직매장",img:"localfood4",n:1,fill:1,m:120,w:0,xp:8,tip:"우리 도시 농부가 기른 농산물을 우리 주민에게 파는 가게예요. 한 달에 🌾 4개를 1개에 💰10씩 팔고, 근처(6칸 안) 집의 행복이 올라요. 여러 곳 지을 수 있어요."};
+DEFS.food4={nm:"식품 가공 공장",img:"food4",n:2,fill:1,m:250,w:0,xp:15,tip:"농산물로 통조림·주스를 만들어 비싸게 팔아요. 한 달에 🌾 9개까지, 3개마다 통조림 1개(💰45)를 만들어요. 도시에 하나만 지을 수 있어요."};
+M3COST.localfood4={mw:3};M3COST.food4={mw:5,mm:5};RANGE.localfood4=6;
+const LF4={use:4,pay:10},FD4={max:9,per:3,pay:45};
+function g4FoodOpen(){return !!(G4&&S&&S.g4&&S.g4.hmartOK)}
+{const _giF=g4ImgSrc;g4ImgSrc=function(im,n){if(n==="localfood4"||n==="food4"){im.src="assets/"+n+".webp";return}return _giF.apply(this,arguments)}}
+{const _coF=costOf;costOf=function(t){const o=_coF(t);if(G4&&o&&M3COST[t]&&(t==="localfood4"||t==="food4"))return Object.assign({},o,M3COST[t]);return o}}
+{const _toF=tcatOf;tcatOf=function(t){if(G4&&t==="localfood4")return "rest";if(G4&&t==="food4")return "work";return _toF(t)}}
+{const _tlF=tcatList;tcatList=function(c){const L=_tlF(c);try{if(!g4FoodOpen())return L;if((c==="restN"||c==="rest")&&!L.includes("localfood4"))return L.concat(["localfood4"]);if((c==="workN"||c==="work")&&!L.includes("food4")&&!bList().some(x=>x.type==="food4"))return L.concat(["food4"])}catch(e){}return L}}
+{const _ilF=isLocked;isLocked=function(t){if(G4&&(t==="localfood4"||t==="food4"))return !g4FoodOpen()||(t==="food4"&&bList().some(x=>x.type==="food4"));return _ilF.apply(this,arguments)}}
+{const _cpF=canPlace;canPlace=function(type){if(G4&&type==="food4"&&!arguments[3]&&bList().some(x=>x.type==="food4"))return{ok:false,why:"식품 가공 공장은 도시에 하나만 지을 수 있어요."};return _cpF.apply(this,arguments)}}
+{const _hhF=houseHappy;houseHappy=function(x){let v=_hhF(x);try{if(G4&&bList().some(f=>f.type==="localfood4"&&!f.building&&!(S.b[f.k]&&S.b[f.k].short)&&rdist(f,x.r,x.c)<=RANGE.localfood4))v+=3}catch(e){}return v}}
+{const _gmF=g4Month;g4Month=function(){const r=_gmF.apply(this,arguments);try{if(!G4||!S||!S.g4)return r;const M=g4M3();let earn=0,used=0;
+  bList().filter(x=>x.type==="localfood4"&&!x.building&&isConn(x)).forEach(x=>{const B=S.b[x.k],n=Math.min(LF4.use,Math.floor(M.f||0));if(n>0){M.f-=n;used+=n;const p=n*LF4.pay;if(!DEVM)S.money+=p;earn+=p;B.short=0;floats.push({r:x.r,c:x.c,txt:"🧺 🌾"+n+" → 💰 +"+p,t0:tAnim})}else B.short=1});
+  bList().filter(x=>x.type==="food4"&&!x.building&&isConn(x)).forEach(x=>{const B=S.b[x.k],cans=Math.floor(Math.min(FD4.max,Math.floor(M.f||0))/FD4.per);if(cans>0){M.f-=cans*FD4.per;used+=cans*FD4.per;const p=cans*FD4.pay;if(!DEVM)S.money+=p;earn+=p;B.short=0;floats.push({r:x.r,c:x.c,txt:"🥫 통조림 "+cans+"개 → 💰 +"+p,t0:tAnim})}else B.short=1});
+  if(earn)setTimeout(()=>toast("🌾 농산물 "+used+"개를 팔고 가공해서 💰"+earn+"을 벌었어요!"),2600);save()}catch(e){}return r}}
+function g4FoodTable(){const G=S.g4;G.foodTbl=1;save();modal("🌾 농산물을 쓰는 곳 비교",g4FoodTableHTML(),[{t:"확인"}])}
+function g4FoodTableHTML(){const cs=t=>{const c=costOf(t)||{};return "💰"+(c.m||0)+(c.mw?" 🌲"+c.mw:"")+(c.mm?" 🔩"+c.mm:"")+(c.mp?" 🧴"+c.mp:"")};
+  const th='style="padding:6px 4px;border-bottom:1px solid #e3dccb;text-align:center"',td='style="padding:6px 4px;border-bottom:1px solid #eee;text-align:center;font-size:14px"';
+  return ('<p>같은 농산물도 어디에 쓰느냐에 따라 얻는 것이 달라요.</p><table style="width:100%;border-collapse:collapse;margin:8px 0"><tr><th '+th+'></th><th '+th+'>🛒 대형마트</th><th '+th+'>🧺 로컬푸드<br>직매장</th><th '+th+'>🏭 식품<br>가공 공장</th></tr>'+
+    '<tr><td '+td+'><b>짓는 값</b></td><td '+td+'>'+cs("hmart4")+'</td><td '+td+'>'+cs("localfood4")+'</td><td '+td+'>'+cs("food4")+'</td></tr>'+
+    '<tr><td '+td+'><b>버는 돈</b></td><td '+td+'>🌾 1개에 💰'+HMART.pay+'</td><td '+td+'>🌾 1개에 💰'+LF4.pay+'</td><td '+td+'>🌾 1개에 💰'+(FD4.pay/FD4.per)+'</td></tr>'+
+    '<tr><td '+td+'><b>좋은 점</b></td><td '+td+'>한 달에 많이('+HMART.max+'개) 팔 수 있어요</td><td '+td+'>근처 집 행복이 올라요</td><td '+td+'>가공해서 가장 비싸게 팔아요</td></tr></table><p class="fine">우리 도시에 맞게 골라 보세요! 대형마트와 직매장은 「🌳 쉼터·놀이」, 가공 공장은 「🏭 일터」 칸에 있어요.</p>')}
+/* 이미 집하장 안내를 지난 시장님은 공지로 한 번 (공지 순서대로 떠요) */
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
 })();
