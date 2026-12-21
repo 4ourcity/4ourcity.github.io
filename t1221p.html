@@ -7478,6 +7478,12 @@ function g4FoodTableHTML(){const cs=t=>{const c=costOf(t)||{};return "💰"+(c.m
       const pv=$("g4nprev"),nx=$("g4nnext");if(pv)pv.style.visibility=i?"visible":"hidden";if(nx)nx.style.visibility=i<p.length-1?"visible":"hidden";
       if(row)row.style.display=i<p.length-1?"none":"";if(!done[i]&&p[i].on){done[i]=1;try{p[i].on()}catch(e){}}try{m.scrollTop=0}catch(e){}};
     const pv=$("g4nprev"),nx=$("g4nnext");if(pv)pv.onclick=()=>go(Math.max(0,i-1));if(nx)nx.onclick=()=>go(Math.min(p.length-1,i+1));go(0)}}}
+/* 12/21 렉 줄이기: 지도를 그릴 때 집마다 행복을 매번 새로 계산하던 것(큰 도시에서 한 장 그리는 데 0.8초)을, 기억해 두었다가 한 장에 몇 집씩만 새로 계산 */
+{const HC=new Map(),MC=new Map();let IND=0,BUD=0;const AGE=3000,PER=10;
+ const memo=(C,orig,dflt)=>function(x){if(!IND||!x||!x.k)return orig.apply(this,arguments);const key=x.k+"|"+x.type+"|"+(x.occ||0)+"|"+(x.lv||0)+"|"+(x.sty||"");const e=C.get(key),now=tAnim||performance.now();
+   if(e&&now-e.t<AGE)return e.v;if(BUD>0){BUD--;const v=orig.apply(this,arguments);C.set(key,{v,t:now});return v}return e?e.v:dflt};
+ houseHappy=memo(HC,houseHappy,100);if(typeof houseMiss==="function")houseMiss=memo(MC,houseMiss,[]);
+ const _dr=draw;draw=function(){BUD=PER;IND=1;if(HC.size>4000){HC.clear();MC.clear()}try{return _dr.apply(this,arguments)}finally{IND=0}}}
 /* PERF TEST ONLY */{const P=window.__perf={draw:0,iso:0,step:0,n:0,objs:0,frames:0};const _d=draw;draw=function(){const t=performance.now();const r=_d.apply(this,arguments);P.draw+=performance.now()-t;P.n++;return r};
 const _i=isoSort;isoSort=function(o){const t=performance.now();P.objs=o.length;const r=_i(o);P.iso+=performance.now()-t;return r};
 const _f=frame;frame=function(now){const t=performance.now();const r=_f(now);P.step+=performance.now()-t;P.frames++;return r};
