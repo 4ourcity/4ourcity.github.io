@@ -791,7 +791,7 @@ function draw(){const RS=(typeof rangeShow==="function")?rangeShow():null;TAGHIT
       else if(x.type==="hall"){name="hall";fill=1.0}
       else if(x.type==="paddy"){name=riceImg();fill=DEFS.paddy.fill}
       else if(x.type==="lumber"&&lumLv(x)>1){name=lumLv(x)===2?"lumber2":"lumber3";fill=lumLv(x)===2?0.958:LUM3F}
-      else{name=DEFS[x.type].img;fill=DEFS[x.type].fill;if(G4&&x.type==="store4"&&(x.lv||1)>1&&(IMG.logi4||(need("logi4"),false))){name="logi4";fill=1}else if(G4&&x.type==="ski4"&&g4SkiImg()!=="ski4"&&(IMG[g4SkiImg()]||(need(g4SkiImg()),false))){name=g4SkiImg();fill=1}else if(G4&&x.type==="farm4"&&(IMG[g4RiceImg()]||(need(g4RiceImg()),false))){name=g4RiceImg();fill=.96}else if(G4&&FAC4[x.type]&&(x.lv||1)>1&&(IMG[x.type+x.lv]||(need(x.type+x.lv),false))){name=x.type+x.lv;fill=x.type==="fac_wood"?(x.lv>2?1.18:1.12):1}else if(G4&&x.type==="playground"&&x.rimg&&(IMG[x.rimg]||(need(x.rimg),false))){name=x.rimg;fill=x.rimg==="sp_merry"?(DEFS.playground.fill||1):1.1}else if(x.sp&&SPECIAL[x.type]&&x.type==="playground"){const si=SPECIAL.playground.st[spLv(x)-1].img;if(IMG[si]){name=si;fill=1.1}}}
+      else{name=DEFS[x.type].img;fill=DEFS[x.type].fill;if(G4&&x.type==="store4"&&(x.lv||1)>1&&(IMG.logi4||(need("logi4"),false))){name="logi4";fill=1}else if(G4&&x.type==="store4"&&(x.wsz||1)>1&&(IMG["wh"+x.wsz]||(need("wh"+x.wsz),false))){name="wh"+x.wsz}else if(G4&&x.type==="ski4"&&g4SkiImg()!=="ski4"&&(IMG[g4SkiImg()]||(need(g4SkiImg()),false))){name=g4SkiImg();fill=1}else if(G4&&x.type==="farm4"&&(IMG[g4RiceImg()]||(need(g4RiceImg()),false))){name=g4RiceImg();fill=.96}else if(G4&&FAC4[x.type]&&(x.lv||1)>1&&(IMG[x.type+x.lv]||(need(x.type+x.lv),false))){name=x.type+x.lv;fill=x.type==="fac_wood"?(x.lv>2?1.18:1.12):1}else if(G4&&x.type==="playground"&&x.rimg&&(IMG[x.rimg]||(need(x.rimg),false))){name=x.rimg;fill=x.rimg==="sp_merry"?(DEFS.playground.fill||1):1.1}else if(x.sp&&SPECIAL[x.type]&&x.type==="playground"){const si=SPECIAL.playground.st[spLv(x)-1].img;if(IMG[si]){name=si;fill=1.1}}}
       const sf=x.building?{name,flip:false}:sprFor(name,x.dir);const R=drawSprite(sf.name,x.r,x.c,n,fill,sf.flip);if(R){R.spr=sf.name;R.flip=sf.flip}RECTS[x.k]=R;
       if(sel&&sel.k===x.k&&R){ctx.strokeStyle="rgba(233,169,44,.95)";ctx.lineWidth=3;const q=toScreen(R.x,R.y);ctx.strokeRect(q.x,q.y,R.w*z,R.h*z)}
       if(R){const top=toScreen(R.x+R.w/2,R.y);
@@ -3723,7 +3723,7 @@ const FACCAP=9;
   if(G.s3===1&&G.s3at!=null&&S.seasonsTotal>G.s3at){G.s3=2;G.s3t=S.seasonsTotal;const M=g4M3();M.w+=5+((G.pub&&G.pub.mat)||0);M.m+=2;if(G.pub)G.pub.mat=0;save();update()}
   if(g4S3())bList().forEach(x=>{if(!FAC4[x.type]||x.building||!isConn(x))return;const B=S.b[x.k];B.stock=Math.min(g4FacCap(B),(B.stock||0)+g4FacEff(B))});save()}}
 {const _so=g4Stage3Open;g4Stage3Open=function(){S.g4.s3at=S.seasonsTotal;_so()}}
-function g4FacCollect(x){const B=S.b[x.k],F=FAC4[x.type],n0=Math.floor(B.stock||0);if(n0<1)return;const n=Math.min(n0,g4Room(F.mat));if(n<1){toast("📦 "+M3N[F.mat]+" 창고가 가득 찼어요! 「공장·농장」 칸에서 창고를 지으면 더 보관할 수 있어요.");g4CapNote();return}B.stock-=n;g4M3()[F.mat]+=n;if(n<n0)setTimeout(()=>toast("📦 창고가 가득 차서 "+M3N[F.mat]+" "+(n0-n)+"개는 공장에 그대로 두었어요."),600);try{sfx("collect")}catch(e){}
+function g4FacCollect(x){const B=S.b[x.k],F=FAC4[x.type],n0=Math.floor(B.stock||0);if(n0<1)return;const n=Math.min(n0,g4Room(F.mat));if(n<1){toast("📦 "+M3N[F.mat]+" 창고가 가득 찼어요! 「공장·농장」 칸에서 창고를 짓거나 키우면 더 보관할 수 있어요.");g4CapNote();return}B.stock-=n;g4M3()[F.mat]+=n;if(n<n0)setTimeout(()=>toast("📦 창고가 가득 차서 "+M3N[F.mat]+" "+(n0-n)+"개는 공장에 그대로 두었어요."),600);try{sfx("collect")}catch(e){}
   floats.push({r:x.r,c:x.c,txt:F.ico+" "+F.mn+" +"+n,t0:tAnim});const G=S.g4;
   if(!G.facTip){G.facTip=1;setTimeout(()=>g4Say(["공장에서 "+jo(F.mn,"을","를")+" 만들었어요! 이렇게 필요한 물건을 만들어 내는 일을 '생산'이라고 해요.","만든 자재로 집을 짓는 것처럼, 물건을 쓰는 일은 '소비'라고 해요."]),300)}
   save();update()}
@@ -3737,12 +3737,12 @@ const SHOP3={w:15,m:25,p:25,f:10};
 function g4M3Chips(){const st=$("stats");if(!st)return;if(!$("g4m3")){const ch=document.createElement("span");ch.className="chip";ch.id="g4m3";ch.style.cursor="pointer";ch.title="자재 · 눌러서 햇살시 상점 열기";
     ch.innerHTML=M3K.map(k=>'<img src="assets/'+M3I[k]+'.webp" alt="'+M3N[k]+'" style="width:22px;height:22px;vertical-align:-5px"><b id="g4m3'+k+'" style="margin:0 6px 0 1px">0</b>').join("");
     ch.onclick=()=>{if(g4Port())g4PortOpen();else g4Shop3()};st.appendChild(ch)}
-  const ch=$("g4m3");ch.hidden=!g4S3();if(g4S3()){const M=g4M3();const cap=g4Cap();M3K.forEach(k=>{const e=$("g4m3"+k),full=M[k]>=cap;e.innerHTML=full?'<span style="color:#c0392b">'+M[k]+'</span><small style="color:#c0392b;font-size:11px;margin-left:2px">가득</small>':String(M[k]);e.title=full?"창고가 가득 찼어요. 창고를 지으면 더 보관할 수 있어요.":""})}}
+  const ch=$("g4m3");ch.hidden=!g4S3();if(g4S3()){const M=g4M3();const cap=g4Cap();M3K.forEach(k=>{const e=$("g4m3"+k),full=M[k]>=cap;e.innerHTML=full?'<span style="color:#c0392b">'+M[k]+'</span><small style="color:#c0392b;font-size:11px;margin-left:2px">가득</small>':String(M[k]);e.title=full?"창고가 가득 찼어요. 창고를 짓거나 키우면 더 보관할 수 있어요.":""})}}
 {const _u5=update;update=function(){_u5();if(G4&&S&&S.g4)g4M3Chips()}}
 function g4Shop3(){const M=g4M3();
   const left=g4TripsLeft(),dis=left<=0?' disabled style="opacity:.45"':'';const row=k=>'<div style="display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px;background:#faf6ec;border-radius:12px"><img src="assets/'+M3I[k]+'.webp" style="width:44px;height:44px"><div style="flex:1"><b>'+M3N[k]+'</b><br><span class="fine">1개 💰'+SHOP3[k]+'</span></div><button class="g4buy" data-k="'+k+'" data-n="1"'+dis+'>1개 사기</button><button class="g4buy" data-k="'+k+'" data-n="5"'+dis+'>5개 💰'+SHOP3[k]*5+'</button></div>';
   modal("☀️ 햇살시 상점",'<p>이웃 도시 햇살시에서 자재를 팔아요. 우리 공장에서 만드는 것보다 조금 비싸요.</p>'+(g4Port()?'':'<p style="font-weight:700;color:'+(left>0?'#2f7a55':'#c0392b')+'">🚚 이번 달 '+(left>0?'한 번 사 올 수 있어요 (한 가지 자재, 최대 5개)':'사 오기는 끝났어요. 다음 달에 다시 와요')+'</p>')+M3K.map(row).join("")+'<p class="fine">우리 도시에 없는 자재는 이웃 도시에서 사 올 수 있어요. 도시끼리 서로 필요한 것을 주고받는 거예요.</p>',[{t:"닫기"}]);
-  $("modal").querySelectorAll(".g4buy").forEach(b=>b.onclick=()=>{const k=b.dataset.k,n=+b.dataset.n,c=SHOP3[k]*n;if(g4TripsLeft()<=0)return;if(g4Room(k)<n){toast("📦 "+M3N[k]+" 창고에 자리가 "+g4Room(k)+"칸밖에 없어요. 창고를 지으면 더 보관할 수 있어요.");return}if(!DEVM&&S.money<c){toast("돈이 부족해요");return}g4TripUse();if(!DEVM)S.money-=c;g4M3()[k]+=n;try{sfx("coin")}catch(e){}save();update();g4ShipTrip("buy",null,"🚢 화물선이 햇살시에서 "+M3N[k]+" "+n+"개를 싣고 돌아왔어요!");g4Shop3()})}
+  $("modal").querySelectorAll(".g4buy").forEach(b=>b.onclick=()=>{const k=b.dataset.k,n=+b.dataset.n,c=SHOP3[k]*n;if(g4TripsLeft()<=0)return;if(g4Room(k)<n){toast("📦 "+M3N[k]+" 창고에 자리가 "+g4Room(k)+"칸밖에 없어요. 창고를 짓거나 키우면 더 보관할 수 있어요.");return}if(!DEVM&&S.money<c){toast("돈이 부족해요");return}g4TripUse();if(!DEVM)S.money-=c;g4M3()[k]+=n;try{sfx("coin")}catch(e){}save();update();g4ShipTrip("buy",null,"🚢 화물선이 햇살시에서 "+M3N[k]+" "+n+"개를 싣고 돌아왔어요!");g4Shop3()})}
 
 /* 공장 카드를 고르면 시우가 짓는 곳을 알려 줘요 (종류마다 처음은 말풍선, 그다음은 짧은 알림) */
 const FACSAY={fac_wood:["목재 공장은 숲에서 2칸 안에 지어요. 숲의 나무로 목재를 만들거든요."],
@@ -3887,7 +3887,7 @@ function g4LoadDraw(){const tr=g4Tr(),Q=g4LoadSum(),M=Q.M;
     [{t:"🚢 화물선 출발!",f:()=>{}},{t:"닫기"}]);
   const md=$("modal");const btns=md.querySelectorAll(".row button");const go=btns[0];if(go){go.disabled=!okGo;if(!okGo)go.style.opacity=".45";go.onclick=e=>{e.stopPropagation();if(okGo)g4ShipGo()}}
   md.querySelectorAll(".g4ld").forEach(c=>c.onchange=()=>{if(c.checked)LOAD.sel[c.dataset.id]=1;else delete LOAD.sel[c.dataset.id];g4LoadDraw()});
-  md.querySelectorAll(".g4bq").forEach(b=>b.onclick=()=>{const k=b.dataset.k,d=+b.dataset.d,Q2=g4LoadSum();if(d>0&&Q2.inn>=SHIPCAP)return;if(d>0&&(LOAD.buy[k]||0)+1>g4Room(k)){toast("📦 "+M3N[k]+" 창고가 가득 차요. 창고를 지으면 더 보관할 수 있어요.");return}LOAD.buy[k]=Math.max(0,LOAD.buy[k]+d);g4LoadDraw()})}
+  md.querySelectorAll(".g4bq").forEach(b=>b.onclick=()=>{const k=b.dataset.k,d=+b.dataset.d,Q2=g4LoadSum();if(d>0&&Q2.inn>=SHIPCAP)return;if(d>0&&(LOAD.buy[k]||0)+1>g4Room(k)){toast("📦 "+M3N[k]+" 창고가 가득 차요. 창고를 짓거나 키우면 더 보관할 수 있어요.");return}LOAD.buy[k]=Math.max(0,LOAD.buy[k]+d);g4LoadDraw()})}
 function g4ShipGo(){const tr=g4Tr(),SD=g4ShipD(),Q=g4LoadSum(),M=g4M3();if(SD.st!=="dock")return;
   const sent=tr.orders.filter(o=>LOAD.sel[String(o.id)]);sent.forEach(o=>{M[o.k]-=o.n});tr.orders=tr.orders.filter(o=>!LOAD.sel[String(o.id)]);
   g4XRec("sun",{sold:sent.map(o=>[o.k,o.n]),pay:Q.pay,buy:{...LOAD.buy},cost:Q.cost});if(!DEVM)S.money-=Q.cost;S.money+=Q.pay;SD.st="away";SD.at=S.seasonsTotal;SD.buy={...LOAD.buy};tr.done=(tr.done||0)+1;
@@ -4123,7 +4123,7 @@ setInterval(()=>{if(!G4||!S||!S.g4||!g4S3())return;const G=S.g4;if(!$("veil").hi
 const MATCAP=30,STOREADD=10;
 function g4Cap(){return MATCAP+STOREADD*bList().filter(x=>(x.type==="store4"||x.type==="logi4")&&!x.building&&isConn(x)).length}
 function g4Room(k){return Math.max(0,g4Cap()-(g4M3()[k]||0))}
-DEFS.store4={nm:"창고",img:"warehouse",n:1,fill:.8,m:80,w:0,xp:8,tip:"자재는 종류마다 30개까지만 보관할 수 있어요. 창고를 길 옆에 지으면 하나에 종류마다 10개씩 더 보관해요."};
+DEFS.store4={nm:"창고",img:"warehouse",n:1,fill:.8,m:80,w:0,xp:8,tip:"자재는 종류마다 30개까지만 보관할 수 있어요. 창고를 길 옆에 지으면 하나에 종류마다 10개씩 더 보관해요. 창고를 눌러 큰 창고(+30)·대형 창고(+60)로 키울 수도 있어요."};
 M3COST.store4={mw:3};
 {const _co12=costOf;costOf=function(t){const o=_co12(t);if(G4&&t==="store4"&&o&&g4S3())return Object.assign({},o,M3COST.store4);return o}}
 {const _tcl12=tcatList;tcatList=function(c){const L=_tcl12(c);if(G4&&c==="work"&&g4S3()&&!L.includes("store4")){const i=L.indexOf("port");const L2=L.slice();L2.splice(i<0?L2.length:i,0,"store4");return L2}return L}}
@@ -4133,8 +4133,8 @@ M3COST.store4={mw:3};
   el.insertAdjacentHTML("beforeend",'<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#faf6ec;font-size:14px;line-height:1.6">📦 자재를 종류마다 10개씩 더 보관해요. 지금은 종류마다 <b>'+g4Cap()+'개</b>까지 보관할 수 있어요.</div>')}}
 function g4CapNote(){const G=S.g4;if(!G.capTip)G.capPend=1}
 setInterval(()=>{if(!G4||!S||!S.g4||!g4S3())return;const G=S.g4;if(G.capTip)return;const M=g4M3(),cap=g4Cap();if(!G.capPend&&M3K.some(k=>M[k]>=cap))G.capPend=1;
-  if(!G.capPend||!$("veil").hidden||!$("elder").hidden||!g4Story())return;G.capTip=1;G.capPend=0;g4StoryUse("cap");
-  g4Say(["시장님, 자재 창고가 가득 찼어요! 자재는 종류마다 "+MATCAP+"개까지만 보관할 수 있어요.","「공장·농장」 칸에서 📦 창고를 길 옆에 지으면 창고 하나에 종류마다 "+STOREADD+"개씩 더 보관할 수 있어요. 아니면 남는 자재를 햇살시에 보내도 좋아요."],()=>{TRAYCAT="work";update()})},1400);
+  if(!G.capPend||!$("veil").hidden||!$("elder").hidden||!g4Story())return;G.capTip=1;G.whTip=1;G.capPend=0;g4StoryUse("cap");
+  g4Say(["시장님, 자재 창고가 가득 찼어요! 자재는 종류마다 "+MATCAP+"개까지만 보관할 수 있어요.","「공장·농장」 칸에서 📦 창고를 길 옆에 지으면 창고 하나에 종류마다 "+STOREADD+"개씩 더 보관할 수 있어요. 창고를 눌러 큰 창고(+30)·대형 창고(+60)로 키울 수도 있어요. 아니면 남는 자재를 햇살시에 보내도 좋아요."],()=>{TRAYCAT="work";update()})},1400);
 
 /* 시우가 설명할 때 교과서의 중요 개념은 초록색 진하게 (말 하나에서 낱말마다 처음 한 번만) */
 const G4TERMS=["간척","보전","개발","기술이 발전한다","기술 발전","합리적 선택","물건 교류","기술 교류","문화 교류","자연환경","인문환경","공공기관","희소성","등고선","방위표","방위","기호","범례","축척","기준","생산","소비","교류","특산물","국가유산","주민들이 함께 만든 시설"];
@@ -4445,7 +4445,7 @@ function g4CollectAll(x){const got={},left={};let any=0;
 STASK.logi=()=>g4HasLogi();
 setInterval(()=>{try{if(!G4||!S||!S.g4)return;const G=S.g4;if(G.logiAsk||!g4LogiOpen()||g4HasLogi())return;if(bList().filter(x=>FAC4[x.type]).length<4)return;
   if(!$("veil").hidden||!$("elder").hidden||!g4Story())return;G.logiAsk=1;G.logiAskM=S.seasonsTotal;g4StoryUse("logi");const st=bList().find(x=>x.type==="store4");
-  g4Say(["시장님, 공장과 농장이 많아져서 하나씩 눌러 거두기 힘드시죠?",st?"창고를 눌러 「물류센터로 키우기」를 해 보세요. 물류센터를 한 번 누르면 도시의 모든 물건을 한꺼번에 거둘 수 있어요!":"「공장·농장」 칸에서 창고를 짓고, 창고를 눌러 「물류센터로 키우기」를 해 보세요. 물류센터를 한 번 누르면 도시의 모든 물건을 한꺼번에 거둘 수 있어요!"],()=>{GSAY=null;if(st)g4LogiShow(st);else{try{update();pulse("store4")}catch(e){}}})}catch(e){}},1500);
+  g4Say(["시장님, 공장과 농장이 많아져서 하나씩 눌러 거두기 힘드시죠?","「🏭 일터」 칸에서 🚚 물류센터를 골라 넓은 빈자리(2×2)에 지어 보세요. 물류센터는 창고와 다른 새 건물이에요. 한 번 누르면 도시의 모든 공장 자재를 한꺼번에 거둘 수 있어요!"],()=>{GSAY=null;g4LogiShow(st)})}catch(e){}},1500);
 /* 물류센터 옆에 트럭 */
 function g4LogiObjs(objs){if(!G4||!S||IMG.logi4)return;const im=IMG.truck4_f||(need("truck4_f"),null);if(!im)return;const m=META.truck4_f||{w:200,h:151,ax:.4,ay:1};
   bList().forEach(x=>{if(x.type!=="store4"||(S.b[x.k].lv||1)<2||x.building)return;const z=view.z;objs.push({depth:x.r+x.c+2.3,box:[x.r+1.1,x.r+1.15,x.c+.45,x.c+.5],f:()=>{const p=wpos(x.r+1.25,x.c+.45);const w=TW*.62,h=w*m.h/m.w;ctx.drawImage(im,(p.x-m.ax*w)*z+view.x,(p.y-m.ay*h)*z+view.y,w*z,h*z)}})})}
@@ -4483,7 +4483,7 @@ g4LogiUp=function(k){const B=S.b[k];if(!B||B.type!=="store4")return;if(g4LogiAny
   floats.push({r,c:cc,txt:"📦 이 창고를 옮겨 키워요",t0:tAnim});toast("🚚 물류센터를 지을 2×2 빈자리를 눌러요. 다 지으면 이 창고는 없어져요.")};
 {const _pl34=place;place=function(r,c){const t=tool,n0=Object.keys(S.b).length;const res=_pl34.apply(this,arguments);
   try{if(G4&&t==="logi4"&&Object.keys(S.b).length>n0){const G=S.g4,k=G.logiFrom;if(k&&S.b[k]&&S.b[k].type==="store4")delete S.b[k];G.logiFrom=null;setTool(null);save();update();
-    if(!G.logiTip){G.logiTip=1;setTimeout(()=>g4Say(["창고를 물류센터로 키웠어요! 물류센터는 여러 곳에서 만든 물건을 한곳에 모으고 필요한 곳으로 나르는 곳이에요.","이제 물류센터를 한 번만 누르면 트럭이 도시 곳곳을 돌며 공장에서 만든 자재(목재·금속·플라스틱)를 한꺼번에 거둬 와요. 단, 창고에 넣을 수 있는 만큼만 가져와요. 농산물은 나중에 농산물 집하장에서 따로 거둬요."]),300)}}}catch(e){}return res}}
+    if(!G.logiTip){G.logiTip=1;setTimeout(()=>g4Say(["물류센터를 지었어요! 물류센터는 여러 곳에서 만든 물건을 한곳에 모으고 필요한 곳으로 나르는 곳이에요.","이제 물류센터를 한 번만 누르면 트럭이 도시 곳곳을 돌며 공장에서 만든 자재(목재·금속·플라스틱)를 한꺼번에 거둬 와요. 단, 창고에 넣을 수 있는 만큼만 가져와요. 농산물은 나중에 농산물 집하장에서 따로 거둬요."]),300)}}}catch(e){}return res}}
 /* 거둘 게 없으면 false → 정보창이 열려요 */
 function g4StockAny(k){return bList().some(b=>FAC4[b.type]&&!b.building&&S.b[b.k]&&Math.floor(S.b[b.k].stock||0)>=1&&g4KindOk(FAC4[b.type],k))}
 {const _ca34=g4CollectAll;g4CollectAll=function(x){const k=x&&x.type==="collect4"?"f":"mat";if(!g4StockAny(k))return false;COLLK=k;try{return _ca34.apply(this,arguments)}finally{COLLK=null}}}
@@ -6431,7 +6431,7 @@ setInterval(()=>{try{if(pulseOn==="fac_up"&&$("info").hidden)pulseOn=null}catch(
   if(x)return{t:"⬆ 공장 하나 키우기",say:"공장을 눌러 「2단계로 키우기」를 해 보세요. 새 기계를 들이면 한 달에 더 많이 만들어요.",p:null,go:()=>{centerOn(x.r+1,x.c+1);clampView();sel=x;showInfo(x)}}}}catch(e){}return r}}
 /* 물류센터 안내: 창고가 있으면 창고 정보를 열고 「물류센터로 키우기」에 스포트라이트, 없으면 창고 카드에 스포트라이트 → 창고를 지으면 이어서 안내 */
 function g4LogiShow(st){try{centerOn(st.r+1,st.c+1);clampView();sel=st;showInfo(st);const b=$("info").querySelector(".g4logi");if(b){b.classList.add("pulse");pulseOn="logi_up"}}catch(e){}}
-setInterval(()=>{try{const G=G4&&S&&S.g4;if(!G||!G.logiAsk||G.logiAsk2||g4HasLogi()||g4Busy()||G4SPOT||tool)return;const st=bList().find(x=>x.type==="store4"&&!x.building);if(!st)return;G.logiAsk2=1;save();
+setInterval(()=>{try{const G=G4&&S&&S.g4;if(!G||!G.logiAsk||G.logiAsk2||g4HasLogi()||g4Busy()||G4SPOT||tool)return;const st=bList().find(x=>x.type==="store4"&&!x.building);if(!st||G4)return;G.logiAsk2=1;save();
   say("창고를 지었어요! 이제 창고를 「물류센터로 키우기」 해 볼까요? 물류센터는 창고보다 커서(2×2), 키우기를 누른 뒤 근처의 넓은 빈자리를 골라 옮겨 지어요.",()=>{GSAY=null;g4LogiShow(st)})}catch(e){}},1200);
 setInterval(()=>{try{if(pulseOn==="logi_up"&&$("info").hidden)pulseOn=null}catch(e){}},500);
 /* 물류센터로 키우기를 처음 누르면: 창고보다 커서 옮겨 짓는다고 시우가 알려 줘요 (도구는 그대로 들고 있어요) */
@@ -7264,7 +7264,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612211045";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612211400";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7396,6 +7396,32 @@ function g4XmasBuilt(){return bList().some(x=>x.type==="lm_xmas")}
   const ck=b.querySelector(".cost");if(t==="lm_xmas"&&ck)ck.textContent="🎄 겨울 선물";
   if(!isLocked(t))return;let lk=b.querySelector(".lock");if(!lk){lk=document.createElement("span");lk.className="lock";b.appendChild(lk)}
   lk.textContent=t==="lm_xmas"?(g4XmasBuilt()?"✓ 세웠어요":"🔒 기간 끝"):(g4LmBuilt(t)?"✓ 세웠어요":!g4LmOpen()?"🎓 졸업하면":(LMK[t].cond&&!LMK[t].cond())?"🔒 "+LMK[t].ct:"🔒")})}catch(e){}}}
+/* 12/21: 창고 1·2·3단계(창고 +10 → 큰 창고 +30 → 대형 창고 +60, 땅 1칸)와 물류센터 따로 짓기.
+   큰 창고 단계는 B.wsz에 적어요(B.lv>1은 예전 방식 물류센터라서 건드리지 않아요). 물류센터는 「🏭 일터」 칸에서 바로 지어요(창고가 없어지지 않아요). */
+Object.assign(META,{"wh2": {"w": 521, "h": 345, "ax": 0.5, "ay": 0.9967}, "wh3": {"w": 521, "h": 331, "ax": 0.5, "ay": 0.9965}});
+const WHUP={2:{nm:"큰 창고",m:150,w:0,mw:3,mm:3},3:{nm:"대형 창고",m:300,w:0,mw:5,mm:5,mp:3}},WHADD={1:10,2:30,3:60};
+function g4Wsz(B){return Math.min(3,Math.max(1,B&&B.wsz||1))}
+{const _gi4=g4ImgSrc;g4ImgSrc=function(im,n){if(/^wh[23]$/.test(n)){im.src="assets/"+n+".webp";return}return _gi4.apply(this,arguments)}}
+{const _capW=g4Cap;g4Cap=function(){let v=_capW();try{bList().forEach(x=>{if(x.type==="store4"&&!x.building&&(x.lv||1)<=1&&isConn(x))v+=WHADD[g4Wsz(x)]-10})}catch(e){}return v}}
+function g4WhUp(k){const B=S.b[k];if(!B||B.type!=="store4"||(B.lv||1)>1||B.building)return;const nx=g4Wsz(B)+1,c=WHUP[nx];if(!c)return;if(!afford(c)){toast(lackMsg(c));return}spend(c);B.wsz=nx;need("wh"+nx);try{sfx("level")}catch(e){}
+  const [r,cc]=k.split(",").map(Number);floats.push({r,c:cc,txt:"📦 "+c.nm+"가 되었어요! 종류마다 +"+WHADD[nx]+"개",t0:tAnim});save();update();try{showInfo({...B,k,r,c:cc})}catch(e){}}
+{const _siW=showInfo;showInfo=function(x){_siW.apply(this,arguments);try{if(!G4||!x||x.type!=="store4")return;const el=$("info"),B=S.b[x.k];if(!el||el.hidden||!B||B.building||(B.lv||1)>1)return;
+  el.querySelectorAll("button.g4logi").forEach(b=>b.remove());el.querySelectorAll("div.fine").forEach(d=>{if(/물류센터/.test(d.textContent))d.remove()});el.querySelectorAll("div").forEach(d=>{if(!d.children.length||d.querySelector("b")){if(/개씩 더 보관해요/.test(d.textContent)&&!d.classList.contains("g4whbox"))d.remove()}});
+  const w=g4Wsz(B),h=el.querySelector("h4");if(h)h.textContent=["창고","큰 창고","대형 창고"][w-1];const nx=WHUP[w+1];
+  let html='<div class="g4whbox" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#f3efe3;font-size:14px;line-height:1.6">📦 <b>'+["창고","큰 창고","대형 창고"][w-1]+' ('+w+'단계)</b> · 자재를 종류마다 <b>+'+WHADD[w]+'개</b> 더 보관해요. 지금은 종류마다 <b>'+g4Cap()+'개</b>까지예요.</div>';
+  if(nx){const ok=afford(nx);html+='<button class="g4whup" style="margin-top:8px;width:100%;padding:10px;border-radius:10px;font-weight:700'+(ok?'':';opacity:.6')+'">⬆ '+nx.nm+'로 키우기 (+'+WHADD[w+1]+'개) · 💰'+nx.m+' 🌲'+nx.mw+' 🔩'+nx.mm+(nx.mp?' 🧴'+nx.mp:'')+'</button><div class="fine" style="margin-top:4px">창고를 여러 개 짓는 대신 키우면 땅을 아낄 수 있어요.</div>'}
+  else html+='<div class="fine" style="margin-top:6px;color:#2f7a55">가장 큰 창고예요 👍</div>';
+  el.insertAdjacentHTML("beforeend",html);const b=el.querySelector(".g4whup");if(b)b.onclick=()=>g4WhUp(x.k)}catch(e){}}}
+/* 물류센터: 「공장·농장」 칸에서 바로 짓기 (도시에 하나만) */
+{const _tclL=tcatList;tcatList=function(c){const L=_tclL(c);try{if(G4&&(c==="work"||c==="workN")&&g4LogiOpen()&&!g4HasLogi()&&!L.includes("logi4")){const i=L.indexOf("store4");const L2=L.slice();L2.splice(i<0?L2.length:i+1,0,"logi4");return L2}}catch(e){}return L}}
+g4LogiUp=function(){try{$("info").hidden=true;TRAYCAT="workN";update();pulse("logi4")}catch(e){}toast("🚚 물류센터는 「🏭 일터」 칸에서 바로 지어요. 창고는 그대로 있어요.")};
+g4LogiShow=function(){try{$("info").hidden=true;TRAYCAT="workN";update();pulse("logi4")}catch(e){}};
+/* 예전 방식(창고를 옮겨 키우기)에서 남은 표시를 지워요: 물류센터를 들고 있지 않으면 창고를 지우지 않게 */
+setInterval(()=>{try{if(G4&&S&&S.g4&&S.g4.logiFrom&&tool!=="logi4"){S.g4.logiFrom=null;save()}}catch(e){}},1000);
+/* 이미 「창고가 가득」 안내를 들은 시장님: 다음에 가득 차면 창고 키우기를 한 번 알려요 */
+setInterval(()=>{try{if(!G4||!S||!S.g4||!g4S3())return;const G=S.g4;if(!G.capTip||G.whTip||!$("veil").hidden||!$("elder").hidden||g4Busy())return;
+  const st=bList().find(x=>x.type==="store4"&&!x.building&&(x.lv||1)<=1&&g4Wsz(x)<3);if(!st)return;const M=g4M3(),cap=g4Cap();if(!M3K.some(k=>(M[k]||0)>=cap))return;if(!g4Story())return;G.whTip=1;g4StoryUse();
+  g4Say(["시장님, 자재 창고가 또 가득 찼어요! 📦","이제 창고를 여러 개 짓지 않아도 돼요. 창고를 눌러 「큰 창고로 키우기」를 하면 보관량이 +10에서 +30으로, 「대형 창고」까지 키우면 +60으로 늘어나요. 땅도 아낄 수 있어요!"],()=>{try{centerOn(st.r,st.c);clampView();sel=st;showInfo(st)}catch(e){}})}catch(e){}},1600);
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
 })();
