@@ -902,7 +902,14 @@ function moneyTipTick(){if(!S||S.moneyTip||(S.tut||0)<3||(S.seasonsTotal||0)<1||
     '<div class="pact"><h4>주민이 늘면 한 달에 들어오는 돈</h4>'+ex.map(([n,m])=>'<div class="fbar"><div><span>주민 '+n+'명</span><b>약 '+m+'원</b></div><span class="tr"><i style="width:'+Math.round(m/125*100)+'%"></i></span></div>').join("")+'<p class="fine">행복이 60쯤일 때 예시예요. 행복이 높으면 더 많이 들어와요.</p></div>'+
     '<p>처음에는 돈이 조금씩 들어오지만, 주민이 늘면 금방 넉넉해져요. <b>참을성 있게 도시를 키워 보세요!</b></p><p class="fine">지금 우리 도시: 주민 '+pop()+'명 · 행복 '+Math.round(S.happy)+' · 다음 달 살림 돈 약 '+(Math.round((G4?g4EqPop():pop())*2*S.happy/100)+5)+'원</p>',[{t:"알겠어요!"}])}
 function itemInfo(){modal("모은 재료",'<div class="pact">'+["seed","lantern","fossil","slide"].map(k=>'<div class="pc" style="flex-direction:row;align-items:center;gap:10px">'+ic(k,34)+'<span style="display:flex;flex-direction:column"><b>'+ITEMS[k].nm+' '+(S.items[k]||0)+'개</b><span>'+ITEMS[k].use+'</span></span></div>').join("")+'</div><p class="fine">재료는 이달의 행사에서 모아요.</p>',[{t:"이달의 행사",ghost:true,f:()=>setTimeout(()=>{eventOpen();update()},50)},{t:"닫기"}])}
-const NOTICES=[{id:"xmas1217",until:"20270131",when:()=>true,t:"📢 운영자 알림 · 🎄 크리스마스 트리를 선물로 드려요!",
+const NOTICES=[{id:"wh1221",until:"20261231",when:()=>{try{return g4S3()}catch(e){return false}},t:"📢 운영자 알림 · 📦 창고를 키울 수 있어요!",
+  b:'<p>이제 창고를 여러 개 짓지 않아도 돼요. <b>창고를 눌러 키우면</b> 자재를 훨씬 많이 보관할 수 있어요!</p>'+
+    '<div style="display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:10px 0;background:#eef3e8;border-radius:12px;padding:10px 6px;text-align:center;font-size:13px">'+[["warehouse","창고<br>+10"],["wh2","큰 창고<br>+30"],["wh3","대형 창고<br>+60"]].map(a=>'<div style="flex:1"><img src="assets/'+a[0]+'.webp" alt="" style="width:100%;max-width:110px"><div>'+a[1]+'</div></div>').join("")+'</div>'+
+    '<ul><li>창고를 누르고 <b>「⬆ 큰 창고로 키우기」</b>를 눌러요. 땅은 1칸 그대로예요.</li>'+
+    '<li>🚚 <b>물류센터</b>는 이제 창고를 키우는 게 아니라 <b>「🏭 일터」 칸에서 따로 짓는 건물</b>이에요. 지어도 창고는 없어지지 않아요.</li>'+
+    '<li>이미 지은 창고와 물류센터는 그대로 쓸 수 있어요.</li></ul>',
+  go:{t:"🏭 일터 칸 보기",f:()=>{try{TRAYCAT="workN";update()}catch(e){}}}},
+  {id:"xmas1217",until:"20270131",when:()=>true,t:"📢 운영자 알림 · 🎄 크리스마스 트리를 선물로 드려요!",
   b:'<div style="text-align:center;margin:6px 0"><img src="assets/lm_xmas.webp" alt="크리스마스 트리" style="max-height:150px;max-width:100%"></div>'+
     '<p>🎄 <b>모든 시장님께 크리스마스 트리를 선물</b>로 드려요! <b>1월 31일까지</b> 아래 「🗼 랜드마크」 칸에서 <b>공짜로 하나</b> 세울 수 있어요.</p>'+
     '<ul><li>트리를 세우면 도시 사람들의 <b>행복이 조금 올라요</b>. 1월이 지나도 트리는 그대로 남아요.</li>'+
@@ -7264,7 +7271,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612211400";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612211440";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
