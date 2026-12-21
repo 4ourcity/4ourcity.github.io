@@ -908,6 +908,16 @@ const NOTICES=[{id:"xmas1217",until:"20270131",when:()=>true,t:"📢 운영자 �
     '<ul><li>트리를 세우면 도시 사람들의 <b>행복이 조금 올라요</b>. 1월이 지나도 트리는 그대로 남아요.</li>'+
     '<li>랜드마크 칸에는 첨성대, 에펠탑 같은 <b>세계의 랜드마크</b>도 있어요. 이건 <b>🎓 졸업장을 받은 시장님</b>만 세울 수 있어요. 도시를 키워서 꼭 도전해 보세요!</li></ul>',
   go:{t:"🗼 랜드마크 칸 보기",f:()=>{try{TRAYCAT="lm8";update()}catch(e){}}}},
+  {id:"feat1221",daily:true,until:"20261222",when:()=>true,t:"📢 운영자 알림 · 주민 6,797명! 또 하나의 멋진 도시가 나타났어요",
+  b:'<p><b>목동초 감자전</b> 시장님이 만든 도시예요. 정말 대단하죠?</p>'+
+    '<div id="featpic3" style="min-height:120px;border-radius:12px;background:#d8e6ee;display:flex;align-items:center;justify-content:center;color:#5d7350;font-size:13px;overflow:hidden">도시 사진을 불러오는 중…</div>'+
+    '<p style="margin-top:10px">🏆 주민이 무려 <b>6,797명</b>이나 사는 <b>큰 도시</b>예요! 긴 아파트 단지가 도시를 둘러싸고, 강을 따라 바닷가 항구까지 도시가 넓게 펼쳐져 있어요.</p>'+
+    '<p>여러분도 할 수 있어요! 👉 <b>지금 할 일</b>을 하나씩 따라가며 도시를 키워 보세요. 멋지게 키우면 <b>📸 자랑</b>에 올려 보세요. 다음에는 여러분 도시가 소개될지도 몰라요!</p>',
+  onshow:()=>{const box=$("featpic3");if(!box)return;const id="b-odrxYlqInWcnf9TACJ3B9Fex5fA2-20261220";
+    const show=src=>{if(!src){box.textContent="사진은 📸 자랑 게시판에서 볼 수 있어요.";return}box.innerHTML='<img src="'+src+'" alt="감자전 시장님의 도시" style="width:100%;display:block;cursor:zoom-in" title="눌러서 크게 보기">';box.querySelector("img").onclick=()=>zoomView(src)};
+    if(BIMG[id])return show(BIMG[id]);let tries=0;
+    const go=()=>{if(!ACCT.db||!ACCT.db.collection){if(++tries<20)return setTimeout(go,500);return show("")}
+      TMO(ACCT.db.collection("boastimg").doc(id).get(),10000).then(d=>{const v=d&&d.exists&&d.data();if(v&&v.img)BIMG[id]=v.img;show(v&&v.img)}).catch(()=>show(""))};go()}},
   {id:"feat1217",daily:true,until:"20261219",when:()=>true,t:"📢 운영자 알림 · 주민 5,535명! 놀라운 도시가 나타났어요",
   b:'<p><b>역북초 즐후</b> 시장님이 만든 도시예요. 정말 대단하죠?</p>'+
     '<div id="featpic2" style="min-height:120px;border-radius:12px;background:#d8e6ee;display:flex;align-items:center;justify-content:center;color:#5d7350;font-size:13px;overflow:hidden">도시 사진을 불러오는 중…</div>'+
@@ -7254,7 +7264,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612180955";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612211045";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
