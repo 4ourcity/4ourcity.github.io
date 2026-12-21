@@ -902,7 +902,13 @@ function moneyTipTick(){if(!S||S.moneyTip||(S.tut||0)<3||(S.seasonsTotal||0)<1||
     '<div class="pact"><h4>주민이 늘면 한 달에 들어오는 돈</h4>'+ex.map(([n,m])=>'<div class="fbar"><div><span>주민 '+n+'명</span><b>약 '+m+'원</b></div><span class="tr"><i style="width:'+Math.round(m/125*100)+'%"></i></span></div>').join("")+'<p class="fine">행복이 60쯤일 때 예시예요. 행복이 높으면 더 많이 들어와요.</p></div>'+
     '<p>처음에는 돈이 조금씩 들어오지만, 주민이 늘면 금방 넉넉해져요. <b>참을성 있게 도시를 키워 보세요!</b></p><p class="fine">지금 우리 도시: 주민 '+pop()+'명 · 행복 '+Math.round(S.happy)+' · 다음 달 살림 돈 약 '+(Math.round((G4?g4EqPop():pop())*2*S.happy/100)+5)+'원</p>',[{t:"알겠어요!"}])}
 function itemInfo(){modal("모은 재료",'<div class="pact">'+["seed","lantern","fossil","slide"].map(k=>'<div class="pc" style="flex-direction:row;align-items:center;gap:10px">'+ic(k,34)+'<span style="display:flex;flex-direction:column"><b>'+ITEMS[k].nm+' '+(S.items[k]||0)+'개</b><span>'+ITEMS[k].use+'</span></span></div>').join("")+'</div><p class="fine">재료는 이달의 행사에서 모아요.</p>',[{t:"이달의 행사",ghost:true,f:()=>setTimeout(()=>{eventOpen();update()},50)},{t:"닫기"}])}
-const NOTICES=[{id:"wh1221",until:"20261231",when:()=>{try{return g4S3()}catch(e){return false}},t:"📢 운영자 알림 · 📦 창고를 키울 수 있어요!",
+const NOTICES=[{id:"road1221",until:"20261231",when:()=>{try{return g4BalLive()}catch(e){return false}},t:"📢 운영자 알림 · 🛣️ 이제 길도 자연에 영향을 줘요",
+  b:'<p>새 땅(들·산·바닷가)에 낸 <b>길도 ⚖️ 자연과 개발 막대</b>에 들어가요.</p>'+
+    '<ul><li>새 땅에 길을 <b>10칸</b> 낼 때마다 막대가 개발 쪽으로 조금 움직여요.</li>'+
+    '<li><b>갯벌·모래밭·숲 위의 길</b>은 생물이 사는 곳을 더 많이 줄여서, <b>5칸</b>마다 움직여요.</li>'+
+    '<li>꼭 필요한 곳에만 길을 내고, 쓰지 않는 길은 없애면 막대가 다시 돌아와요.</li></ul>'+
+    '<p class="fine">길이 자연을 바꾸는 것처럼, 사람들이 만든 것(인문환경)은 자연환경에 영향을 줘요.</p>'},
+  {id:"wh1221",until:"20261231",when:()=>{try{return g4S3()}catch(e){return false}},t:"📢 운영자 알림 · 📦 창고를 키울 수 있어요!",
   b:'<p>이제 창고를 여러 개 짓지 않아도 돼요. <b>창고를 눌러 키우면</b> 자재를 훨씬 많이 보관할 수 있어요!</p>'+
     '<div style="display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:10px 0;background:#eef3e8;border-radius:12px;padding:10px 6px;text-align:center;font-size:13px">'+[["warehouse","창고<br>+10"],["wh2","큰 창고<br>+30"],["wh3","대형 창고<br>+60"]].map(a=>'<div style="flex:1"><img src="assets/'+a[0]+'.webp" alt="" style="width:100%;max-width:110px"><div>'+a[1]+'</div></div>').join("")+'</div>'+
     '<ul><li>창고를 누르고 <b>「⬆ 큰 창고로 키우기」</b>를 눌러요. 땅은 1칸 그대로예요.</li>'+
@@ -7271,7 +7277,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612211440";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612211450";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7429,6 +7435,12 @@ setInterval(()=>{try{if(G4&&S&&S.g4&&S.g4.logiFrom&&tool!=="logi4"){S.g4.logiFro
 setInterval(()=>{try{if(!G4||!S||!S.g4||!g4S3())return;const G=S.g4;if(!G.capTip||G.whTip||!$("veil").hidden||!$("elder").hidden||g4Busy())return;
   const st=bList().find(x=>x.type==="store4"&&!x.building&&(x.lv||1)<=1&&g4Wsz(x)<3);if(!st)return;const M=g4M3(),cap=g4Cap();if(!M3K.some(k=>(M[k]||0)>=cap))return;if(!g4Story())return;G.whTip=1;g4StoryUse();
   g4Say(["시장님, 자재 창고가 또 가득 찼어요! 📦","이제 창고를 여러 개 짓지 않아도 돼요. 창고를 눌러 「큰 창고로 키우기」를 하면 보관량이 +10에서 +30으로, 「대형 창고」까지 키우면 +60으로 늘어나요. 땅도 아낄 수 있어요!"],()=>{try{centerOn(st.r,st.c);clampView();sel=st;showInfo(st)}catch(e){}})}catch(e){}},1600);
+/* 12/21: 새 땅(들·산·바닷가)에 놓은 길도 자연 균형에 들어가요. 길 10칸마다 개발 +0.5, 갯벌·모래·숲 위의 길은 5칸마다 +0.5 */
+let RDNAT={t:0,n:0,h:0};function g4RoadNat(){const now=performance.now();if(now-RDNAT.t<700)return RDNAT;let n=0,h=0;try{const G=S&&S.g4;if(G&&G.o4){const regs=["P","M","B"].filter(k=>G.o4[k]).map(k=>G4REG[k]);
+  for(const k in (S.roads||{})){const [r,c]=k.split(",").map(Number);if(!regs.some(R0=>g4InReg(R0,r,c)))continue;const t=T[r]&&T[r][c];if(t==="s"||t==="f")h++;else n++}}}catch(e){}RDNAT={t:now,n,h};return RDNAT}
+{const _balR=g4Bal;g4Bal=function(){const B=_balR.apply(this,arguments);try{const R=g4RoadNat(),d=.5*Math.floor(R.n/10)+.5*Math.floor(R.h/5);if(d>0){B.D+=d;B.r=B.D/Math.max(.001,B.D+B.N);B.st=B.r>.65?"dev":B.r<.35?"nat":"ok"}}catch(e){}return B}}
+setInterval(()=>{try{if(!G4||!S||!S.g4||!g4BalLive())return;const G=S.g4;if(G.roadNatTip||g4Busy())return;if(g4RoadNat().h<1)return;G.roadNatTip=1;save();
+  g4Say(["시장님, 갯벌이나 숲 위에 길을 냈네요! 🛣️","길도 자연을 바꿔요. 새 땅에 길을 많이 내면 ⚖️ 막대가 개발 쪽으로 움직이고, 특히 갯벌과 숲 위의 길은 생물들이 사는 곳을 더 많이 줄여요. 꼭 필요한 곳에만 길을 내 보세요."])}catch(e){}},2000);
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
 })();
