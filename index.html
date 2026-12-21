@@ -7274,7 +7274,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612211525";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612211530";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7465,6 +7465,19 @@ function g4FoodTableHTML(){const cs=t=>{const c=costOf(t)||{};return "💰"+(c.m
     '<tr><td '+td+'><b>버는 돈</b></td><td '+td+'>🌾 1개에 💰'+HMART.pay+'</td><td '+td+'>🌾 1개에 💰'+LF4.pay+'</td><td '+td+'>🌾 1개에 💰'+(FD4.pay/FD4.per)+'</td></tr>'+
     '<tr><td '+td+'><b>좋은 점</b></td><td '+td+'>한 달에 많이('+HMART.max+'개) 팔 수 있어요</td><td '+td+'>근처 집 행복이 올라요</td><td '+td+'>가공해서 가장 비싸게 팔아요</td></tr></table><p class="fine">우리 도시에 맞게 골라 보세요! 대형마트와 직매장은 「🌳 쉼터·놀이」, 가공 공장은 「🏭 일터」 칸에 있어요.</p>')}
 /* 이미 집하장 안내를 지난 시장님은 공지로 한 번 (공지 순서대로 떠요) */
+/* 12/21 공지 정리: 크리스마스 공지 빼고, 도시 소개·창고·농산물을 한 공지에서 「다음 ▶」으로 넘겨 보기 (화요일까지) */
+{const N=NOTICES,gi=id=>N.find(x=>x.id===id);const F=gi("feat1221"),W=gi("wh1221"),D=gi("food1221");
+ ["xmas1217","wh1221","food1221"].forEach(id=>{const k=N.findIndex(x=>x.id===id);if(k>=0)N.splice(k,1)});
+ if(F&&W&&D){const fb=F.b,fo=F.onshow,ft=F.t;
+  const pages=()=>{const p=[{t:ft,b:fb,on:fo}];try{if(g4S3())p.push({t:W.t,b:W.b})}catch(e){}try{if(S.g4&&S.g4.hmartOK)p.push({t:D.t,b:D.b,on:D.onshow})}catch(e){}return p};
+  Object.defineProperty(F,"b",{configurable:true,get(){const p=pages();F._p=p;
+    return p.map((x,i)=>'<div class="g4np"'+(i?' hidden':'')+'>'+x.b+'</div>').join("")+
+    (p.length>1?'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px"><button class="ghost" id="g4nprev" style="visibility:hidden">◀ 이전</button><span id="g4npg" style="font-size:13px;color:#777">1 / '+p.length+'</span><button id="g4nnext">다음 ▶</button></div>':'')}});
+  F.onshow=()=>{const p=F._p||[],m=$("modal");if(!m)return;const els=[...m.querySelectorAll(".g4np")],h=m.querySelector("h2"),row=m.querySelector(".row"),done={};let i=0;
+    const go=k=>{i=k;els.forEach((e,j)=>e.hidden=j!==i);if(h)h.innerHTML=p[i].t;const pg=$("g4npg");if(pg)pg.textContent=(i+1)+" / "+p.length;
+      const pv=$("g4nprev"),nx=$("g4nnext");if(pv)pv.style.visibility=i?"visible":"hidden";if(nx)nx.style.visibility=i<p.length-1?"visible":"hidden";
+      if(row)row.style.display=i<p.length-1?"none":"";if(!done[i]&&p[i].on){done[i]=1;try{p[i].on()}catch(e){}}try{m.scrollTop=0}catch(e){}};
+    const pv=$("g4nprev"),nx=$("g4nnext");if(pv)pv.onclick=()=>go(Math.max(0,i-1));if(nx)nx.onclick=()=>go(Math.min(p.length-1,i+1));go(0)}}}
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
 })();
