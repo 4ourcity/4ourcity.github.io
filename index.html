@@ -7274,7 +7274,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612211530";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612211545";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7478,6 +7478,18 @@ function g4FoodTableHTML(){const cs=t=>{const c=costOf(t)||{};return "💰"+(c.m
       const pv=$("g4nprev"),nx=$("g4nnext");if(pv)pv.style.visibility=i?"visible":"hidden";if(nx)nx.style.visibility=i<p.length-1?"visible":"hidden";
       if(row)row.style.display=i<p.length-1?"none":"";if(!done[i]&&p[i].on){done[i]=1;try{p[i].on()}catch(e){}}try{m.scrollTop=0}catch(e){}};
     const pv=$("g4nprev"),nx=$("g4nnext");if(pv)pv.onclick=()=>go(Math.max(0,i-1));if(nx)nx.onclick=()=>go(Math.min(p.length-1,i+1));go(0)}}}
+/* 12/21 렉 줄이기: 지도를 그릴 때 집마다 행복을 매번 새로 계산하던 것(큰 도시에서 한 장 그리는 데 0.8초)을, 기억해 두었다가 한 장에 몇 집씩만 새로 계산 */
+{const HC=new Map(),MC=new Map();let IND=0,BUD=0;const AGE=5000,PER=3;
+ const memo=(C,orig,dflt)=>function(x){if(!IND||!x||!x.k)return orig.apply(this,arguments);const key=x.k+"|"+x.type+"|"+(x.occ||0)+"|"+(x.lv||0)+"|"+(x.sty||"");const e=C.get(key),now=tAnim||performance.now();
+   if(e&&now-e.t<AGE)return e.v;if(BUD>0){BUD--;const v=orig.apply(this,arguments);C.set(key,{v,t:now});return v}return e?e.v:dflt};
+ houseHappy=memo(HC,houseHappy,100);if(typeof houseMiss==="function")houseMiss=memo(MC,houseMiss,[]);
+ const _dr=draw;draw=function(){BUD=PER;IND=1;if(HC.size>4000){HC.clear();MC.clear()}try{return _dr.apply(this,arguments)}finally{IND=0}}}
+/* 12/21 렉 줄이기 ②: 컴퓨터가 버거워하면(한 장 그리는 데 30ms 넘게) 걷는 사람·차·날리는 꽃잎/잎/눈을 저절로 줄이고, 다시 괜찮아지면 되돌려요 */
+{let acc=0,cnt=0;window.G4SLOW=0;const _fr=frame;frame=function(now){const t=performance.now();const r=_fr(now);const d=performance.now()-t;if(d<500){acc+=d;cnt++}
+   if(cnt>=60){const avg=acc/cnt;if(avg>30)G4SLOW=Math.min(2,G4SLOW+1);else if(avg<12&&G4SLOW>0)G4SLOW--;acc=0;cnt=0}return r};
+ const _sw=stepWalkers;stepWalkers=function(dt){const r=_sw.apply(this,arguments);if(G4SLOW){const cap=G4SLOW>1?8:16;if(WALK.length>cap)WALK.length=cap}return r};
+ if(typeof g4CarTick==="function"){const _ct=g4CarTick;g4CarTick=function(){const r=_ct.apply(this,arguments);try{if(G4SLOW){const cap=G4SLOW>1?4:10;if(CARS.length>cap)CARS.length=cap}}catch(e){}return r}}
+ const _fx=fxStep;fxStep=function(now){const r=_fx.apply(this,arguments);if(G4SLOW){const keep=G4SLOW>1?.25:.5;let n=0,lim=0;for(const f of FX)if(f.k!=="g")lim++;lim=Math.ceil(lim*keep);for(let i=FX.length-1;i>=0;i--){if(FX[i].k==="g")continue;if(++n>lim)FX.splice(i,1)}}return r}}
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
 })();
