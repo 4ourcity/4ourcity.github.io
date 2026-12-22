@@ -7274,7 +7274,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612211545";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612221330";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7490,6 +7490,16 @@ function g4FoodTableHTML(){const cs=t=>{const c=costOf(t)||{};return "💰"+(c.m
  const _sw=stepWalkers;stepWalkers=function(dt){const r=_sw.apply(this,arguments);if(G4SLOW){const cap=G4SLOW>1?8:16;if(WALK.length>cap)WALK.length=cap}return r};
  if(typeof g4CarTick==="function"){const _ct=g4CarTick;g4CarTick=function(){const r=_ct.apply(this,arguments);try{if(G4SLOW){const cap=G4SLOW>1?4:10;if(CARS.length>cap)CARS.length=cap}}catch(e){}return r}}
  const _fx=fxStep;fxStep=function(now){const r=_fx.apply(this,arguments);if(G4SLOW){const keep=G4SLOW>1?.25:.5;let n=0,lim=0;for(const f of FX)if(f.k!=="g")lim++;lim=Math.ceil(lim*keep);for(let i=FX.length-1;i>=0;i--){if(FX[i].k==="g")continue;if(++n>lim)FX.splice(i,1)}}return r}}
+/* 12/22 주민 투표 멈춤 막기: ① 「🤝 소수 의견 존중하기」 할 일 카드를 누르면 고르는 창이 다시 열려요 ② 개표 화면이 6.5초 넘게 그대로이거나 개표 계산에 오류가 나도 결과로 넘어가요(오류는 S.g4.s7.vErr에 남김) */
+function g4MinorOpen(){const s=g4S7();if(!s||s.st!=="minor"||!s.vote||s.minor)return;const b=s.ballot||[],lose=s.vote.win===b[0]?b[1]:b[0];const ids=(s.vote.rows||[]).filter(r=>r.v===lose).map(r=>r.id);
+  if(ids.length)g4MinorPick(ids);else{s.st="next";s.m1=S.seasonsTotal;save();update()}}
+{const _td=g4Todo;g4Todo=function(){const r=_td.apply(this,arguments);try{const s=G4&&S&&S.g4&&S.g4.s7;if(r&&s&&s.st==="minor"&&s.vote&&!s.minor&&!r.go)r.go=g4MinorOpen}catch(e){}return r}}
+function g4VoteErr(e){try{const s=g4S7();s.vErr=String((e&&e.stack)||e).slice(0,500);s.vErrAt=Date.now();save()}catch(_){}}
+function g4VoteFallback(){const s=g4S7();if(!s)return;const [a,b]=s.ballot||["A","C"];s.vote={T:{[a]:1,[b]:0},win:a,rows:[]};s.st="minor";save();
+  modal("🗳️ 주민 투표 결과",'<p>개표가 끝났어요. 표가 더 많은 안으로 정해요(<b>다수결</b>).</p><p style="margin-top:10px">🎉 <b>'+PARK7[a].t+'</b>'+jo(PARK7[a].t,"으로","로").slice(PARK7[a].t.length)+' 정해졌어요!</p>',[{t:"다음",f:()=>{try{g4VoteDo(a,b)}catch(e){g4VoteErr(e);s.st="next";s.m1=S.seasonsTotal;save();update()}}}])}
+{const _va=g4VoteAnim;g4VoteAnim=function(done){let ran=0;const safe=()=>{if(ran)return;ran=1;try{done()}catch(e){g4VoteErr(e);try{g4VoteFallback()}catch(e2){g4VoteErr(e2);$("veil").hidden=true}}};
+  _va.call(this,safe);setTimeout(()=>{try{const h=$("modal").querySelector("h2");if(!$("veil").hidden&&h&&h.textContent==="🗳️ 주민 투표"&&$("g4vl")){if(!ran)safe();else{g4VoteErr("stuck after done");g4VoteFallback()}}}catch(e){}},6500)}}
+{const _vd=g4VoteDo;g4VoteDo=function(win,lose){try{return _vd.apply(this,arguments)}catch(e){g4VoteErr(e);try{update()}catch(_){}}}}
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
 })();
