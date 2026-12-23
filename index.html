@@ -7274,7 +7274,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612231050";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612231415";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7567,6 +7567,13 @@ NOTICES.unshift({id:"feat1223",daily:true,until:"20261225",when:()=>true,t:"📢
     const go=()=>{if(!ACCT.db||!ACCT.db.collection){if(++tries<20)return setTimeout(go,500);return show("")}
       TMO(ACCT.db.collection("boastimg").doc(id).get(),10000).then(d=>{const v=d&&d.exists&&d.data();if(v&&v.img)BIMG[id]=v.img;show(v&&v.img)}).catch(()=>show(""))};go()},
   go:{t:"📸 자랑 게시판 가기",f:()=>setTimeout(()=>boastOpen(),50)}});
+/* 12/23: 축제 게이트를 옮기면 게임이 처음 자리만 보고 있어서 "길이 끊겨 있어요"만 반복되던 문제.
+   이제 게이트가 있는 진짜 자리를 따라가고(s.gate 맞추기), 게이트를 지웠으면 「축제」 칸에 다시 나와요. */
+function g4GateSync(){try{const s=G4&&S&&g4S8();if(!s||!s.gate||s.festOn)return;const g=bList().find(b=>b.type==="gate8");
+  if(!g){if(!s.prep){s.gate=null;save();update()}return}if(g.k!==s.gate){s.gate=g.k;s.connTipM=null;save()}}catch(e){}}
+{const _gcG=g4GateConn;g4GateConn=function(){g4GateSync();return _gcG.apply(this,arguments)}}
+{const _mtG=moveTo;moveTo=function(){const r=_mtG.apply(this,arguments);g4GateSync();return r}}
+setInterval(g4GateSync,2000);
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
 })();
