@@ -7274,7 +7274,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612221330";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612231010";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7461,7 +7461,7 @@ function g4FoodTable(){const G=S.g4;G.foodTbl=1;save();modal("🌾 농산물을 
 function g4FoodTableHTML(){const cs=t=>{const c=costOf(t)||{};return "💰"+(c.m||0)+(c.mw?" 🌲"+c.mw:"")+(c.mm?" 🔩"+c.mm:"")+(c.mp?" 🧴"+c.mp:"")};
   const th='style="padding:6px 4px;border-bottom:1px solid #e3dccb;text-align:center"',td='style="padding:6px 4px;border-bottom:1px solid #eee;text-align:center;font-size:14px"';
   return ('<p>같은 농산물도 어디에 쓰느냐에 따라 얻는 것이 달라요.</p><table style="width:100%;border-collapse:collapse;margin:8px 0"><tr><th '+th+'></th><th '+th+'>🛒 대형마트</th><th '+th+'>🧺 로컬푸드<br>직매장</th><th '+th+'>🏭 식품<br>가공 공장</th></tr>'+
-    '<tr><td '+td+'><b>짓는 값</b></td><td '+td+'>'+cs("hmart4")+'</td><td '+td+'>'+cs("localfood4")+'</td><td '+td+'>'+cs("food4")+'</td></tr>'+
+    '<tr><td '+tl+'><b>짓는 값</b></td><td '+td+'>'+cs("hmart4")+'</td><td '+td+'>'+cs("localfood4")+'</td><td '+td+'>'+cs("food4")+'</td></tr>'+
     '<tr><td '+td+'><b>버는 돈</b></td><td '+td+'>🌾 1개에 💰'+HMART.pay+'</td><td '+td+'>🌾 1개에 💰'+LF4.pay+'</td><td '+td+'>🌾 1개에 💰'+(FD4.pay/FD4.per)+'</td></tr>'+
     '<tr><td '+td+'><b>좋은 점</b></td><td '+td+'>한 달에 많이('+HMART.max+'개) 팔 수 있어요</td><td '+td+'>근처 집 행복이 올라요</td><td '+td+'>가공해서 가장 비싸게 팔아요</td></tr></table><p class="fine">우리 도시에 맞게 골라 보세요! 대형마트와 직매장은 「🌳 쉼터·놀이」, 가공 공장은 「🏭 일터」 칸에 있어요.</p>')}
 /* 이미 집하장 안내를 지난 시장님은 공지로 한 번 (공지 순서대로 떠요) */
@@ -7500,6 +7500,49 @@ function g4VoteFallback(){const s=g4S7();if(!s)return;const [a,b]=s.ballot||["A"
 {const _va=g4VoteAnim;g4VoteAnim=function(done){let ran=0;const safe=()=>{if(ran)return;ran=1;try{done()}catch(e){g4VoteErr(e);try{g4VoteFallback()}catch(e2){g4VoteErr(e2);$("veil").hidden=true}}};
   _va.call(this,safe);setTimeout(()=>{try{const h=$("modal").querySelector("h2");if(!$("veil").hidden&&h&&h.textContent==="🗳️ 주민 투표"&&$("g4vl")){if(!ran)safe();else{g4VoteErr("stuck after done");g4VoteFallback()}}}catch(e){}},6500)}}
 {const _vd=g4VoteDo;g4VoteDo=function(win,lose){try{return _vd.apply(this,arguments)}catch(e){g4VoteErr(e);try{update()}catch(_){}}}}
+/* 12/23: ⚡ 발전소 3종류 — 🏭 화력(2×2, 싸고 공장마다 한 달 +3, 자연 많이 망가뜨리고 근처 5칸 집 행복 −3) · 🌬️ 풍력(1칸, 산·바닷가에만, +2, 자연 조금) · ☀️ 태양광(3×3, 비싸고 +1, 자연 그대로).
+   여러 개면 더해지고 공장마다 최대 +5. 없어도 손해 없음. 공장을 처음 키운 직후 시우가 비교표로 안내(이미 키운 시장님은 이야기가 비는 달에 한 번). */
+Object.assign(META,{"coal4":{"w":560,"h":509,"ax":0.4994,"ay":1.0},"wind4":{"w":300,"h":544,"ax":0.5006,"ay":1.0},"solar4":{"w":720,"h":418,"ax":0.5003,"ay":1.0}});
+DEFS.coal4={nm:"화력 발전소",img:"coal4",n:2,fill:1,m:150,w:0,xp:12,tip:"석탄을 태워 전기를 만들어요. 값이 싸고 공장이 가장 빨라지지만(공장마다 한 달 +3개), 주변 공기가 나빠져서 근처(5칸 안) 집 주민들이 불편해하고 자연도 많이 망가져요."};
+DEFS.wind4={nm:"풍력 발전기",img:"wind4",n:1,fill:.9,m:220,w:0,xp:10,tip:"바람으로 날개를 돌려 전기를 만들어요. 공장이 조금 빨라지고(공장마다 한 달 +2개) 자연은 조금만 바뀌어요. 바람이 센 산과 바닷가에만 지을 수 있어요."};
+DEFS.solar4={nm:"태양광 발전소",img:"solar4",n:3,fill:1,m:300,w:0,xp:10,tip:"햇빛으로 전기를 만들어요. 자연을 망가뜨리지 않지만 값이 비싸고 땅을 많이 써요. 공장이 조금 빨라져요(공장마다 한 달 +1개)."};
+M3COST.coal4={mm:3};M3COST.wind4={mm:4};M3COST.solar4={mm:3,mp:4};RANGE.coal4=5;
+const PW4={coal4:{up:3,dev:1.5,ico:"🏭"},wind4:{up:2,dev:0,ico:"🌬️"},solar4:{up:1,dev:-.5,ico:"☀️"}},PWMAX=5,PWT=Object.keys(PW4);
+function g4PwOpen(){try{const G=S&&S.g4;if(!G4||!G)return false;if(G.pwTbl)return true;return bList().some(x=>FAC4[x.type]&&!FAC4[x.type].farm&&(S.b[x.k].lv||1)>1)}catch(e){return false}}
+function g4PwUp(){let n=0;try{bList().forEach(x=>{const p=PW4[x.type];if(p&&!x.building&&isConn(x))n+=p.up})}catch(e){}return Math.min(PWMAX,n)}
+{const _giP=g4ImgSrc;g4ImgSrc=function(im,n){if(PW4[n]){im.src="assets/"+n+".webp";return}return _giP.apply(this,arguments)}}
+{const _coP=costOf;costOf=function(t){const o=_coP(t);if(G4&&o&&PW4[t])return Object.assign({},o,M3COST[t]);return o}}
+{const _toP=tcatOf;tcatOf=function(t){if(G4&&PW4[t])return "work";return _toP(t)}}
+{const _tlP=tcatList;tcatList=function(c){const L=_tlP(c);try{if((c==="workN"||c==="work")&&g4PwOpen())return L.concat(PWT.filter(t=>!L.includes(t)))}catch(e){}return L}}
+{const _ilP=isLocked;isLocked=function(t){if(G4&&PW4[t])return !g4PwOpen();return _ilP.apply(this,arguments)}}
+{const _cpP=canPlace;canPlace=function(type,r,c){if(G4&&type==="wind4"){const k=g4RegOf(r,c);if(k!=="M"&&k!=="B")return{ok:false,why:"풍력 발전기는 바람이 센 산이나 바닷가에만 지을 수 있어요."}}return _cpP.apply(this,arguments)}}
+/* 공장이 빨라져요 (논·온실 빼고, 멈춘 공장은 그대로) */
+{const _frP=g4FacRate;g4FacRate=function(x){const v=_frP.apply(this,arguments);try{const F=x&&FAC4[x.type];if(G4&&F&&!F.farm&&v>0)return v+g4PwUp()}catch(e){}return v}}
+/* 자연 균형: 화력 많이, 풍력은 원래 새 땅 건물만큼(조금), 태양광은 그대로 */
+{const _balP=g4Bal;g4Bal=function(){const B=_balP.apply(this,arguments);try{let d=0;bList().forEach(x=>{const p=PW4[x.type];if(!p||x.building)return;let v=p.dev;if(x.type==="solar4"&&!["P","M","B"].some(k=>g4InReg(G4REG[k],x.r,x.c)))v=0;d+=v});if(d){B.D=Math.max(0,B.D+d);B.r=B.D/Math.max(.001,B.D+B.N);B.st=B.r>.65?"dev":B.r<.35?"nat":"ok"}}catch(e){}return B}}
+/* 화력 근처 집: 공기가 나빠요 */
+function g4CoalNear(x){try{return bList().some(f=>f.type==="coal4"&&!f.building&&rdist(f,x.r,x.c)<=RANGE.coal4)}catch(e){return false}}
+{const _hhP=houseHappy;houseHappy=function(x){let v=_hhP(x);try{if(G4&&g4CoalNear(x))v-=3}catch(e){}return v}}
+{const _siP=showInfo;showInfo=function(x){_siP.apply(this,arguments);try{if(!G4||!x)return;const el=$("info");if(!el||el.hidden)return;
+  if(isHouse(x)&&g4CoalNear(x))el.insertAdjacentHTML("beforeend",'<div class="fine" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#f3eee6">😷 근처 화력 발전소 때문에 공기가 나빠서 주민들이 불편해해요. (행복 −3)</div>');
+  else if(FAC4[x.type]&&!FAC4[x.type].farm&&g4PwUp())el.insertAdjacentHTML("beforeend",'<div class="fine" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#eef4fb">⚡ 발전소 덕분에 한 달에 +'+g4PwUp()+'개 더 만들어요.</div>');
+  else if(PW4[x.type])el.insertAdjacentHTML("beforeend",'<div class="fine" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#eef4fb">⚡ 지금 도시의 공장들이 한 달에 +'+g4PwUp()+'개씩 더 만들어요. (발전소를 더 지으면 최대 +'+PWMAX+')</div>')}catch(e){}}}
+/* 화력 발전소 위에 「😷」 */
+{const _loP=g4LogiObjs;g4LogiObjs=function(objs){_loP(objs);try{if(!G4||!S)return;bList().forEach(x=>{if(x.type!=="coal4"||x.building)return;objs.push({depth:x.r+x.c+4.2,box:[x.r+2,x.r+2.05,x.c+2,x.c+2.05],f:()=>{const z=view.z,p=wpos(x.r+1,x.c+1);tag(p.x*z+view.x,(p.y-TW*1.05)*z+view.y,"😷 공기가 나빠요",false)}})})}catch(e){}}}
+/* 비교표 */
+function g4PwTableHTML(){const th='style="padding:6px 4px;border-bottom:1px solid #e3dccb;text-align:center"',td='style="padding:7px 4px;border-bottom:1px solid #eee;text-align:center;font-size:14px;line-height:1.45"';
+  const tl='style="padding:7px 6px;border-bottom:1px solid #eee;text-align:center;font-size:14px;white-space:nowrap"';const im=n=>'<img src="assets/'+n+'.webp" alt="" style="height:54px;max-width:100%;display:block;margin:0 auto 2px">';
+  return '<p>발전소마다 좋은 점과 아쉬운 점이 달라요.</p><table style="width:100%;border-collapse:collapse;margin:8px 0"><tr><th '+th+'></th><th '+th+'>'+im("coal4")+'🏭 화력</th><th '+th+'>'+im("wind4")+'🌬️ 풍력</th><th '+th+'>'+im("solar4")+'☀️ 태양광</th></tr>'+
+  '<tr><td '+tl+'><b>짓는 값</b></td><td '+td+'>💰 적음</td><td '+td+'>💰💰 보통</td><td '+td+'>💰💰💰 비쌈</td></tr>'+
+  '<tr><td '+tl+'><b>공장 빨라짐</b></td><td '+td+'>⚡⚡⚡ 많이</td><td '+td+'>⚡⚡ 보통</td><td '+td+'>⚡ 조금</td></tr>'+
+  '<tr><td '+tl+'><b>자연 파괴</b></td><td '+td+'>🌳🌳🌳 많이</td><td '+td+'>🌳 조금</td><td '+td+'>없음</td></tr>'+
+  '<tr><td '+tl+'><b>한마디</b></td><td '+td+'>싸고 빠르지만 주변 공기가 나빠져서 근처 집 주민들이 불편해해요 😷</td><td '+td+'>바닷가·산에서만 돌아요</td><td '+td+'>깨끗하지만 비싸고 땅을 많이 써요</td></tr></table>'+
+  '<p class="fine">발전소는 「🏭 일터」 칸에 있어요. 발전소가 없어도 괜찮아요. 우리 도시에 맞게 골라 보세요!</p>'}
+function g4PwIntro(){const G=S.g4;G.pwTbl=1;save();try{update()}catch(e){}
+  g4Say(["시장님! 공장을 더 빨리 돌리는 방법이 있어요. 바로 전기예요! ⚡","발전소에는 세 가지가 있어요. 표로 비교해 볼까요?"],()=>setTimeout(()=>modal("⚡ 발전소 비교",g4PwTableHTML(),[{t:"확인",f:()=>{try{TRAYCAT="workN";update()}catch(e){}}}]),200))}
+/* 처음 공장을 키운 직후 이어서 안내 */
+{const _fuP=g4FacUp;g4FacUp=function(k){const before=g4PwOpen();const r=_fuP.apply(this,arguments);try{const G=S.g4;if(G4&&G&&!before&&!G.pwTbl&&g4PwOpen()){G.pwPend=1;save()}}catch(e){}return r}}
+setInterval(()=>{try{if(!G4||!S||!S.g4||!g4S3())return;const G=S.g4;if(G.pwTbl||g4Busy()||!g4PwOpen())return;if(G.pwPend){G.pwPend=0;g4PwIntro();return}if(!g4Story())return;g4StoryUse("pw");g4PwIntro()}catch(e){}},1500);
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
 })();
