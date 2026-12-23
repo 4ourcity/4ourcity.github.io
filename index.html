@@ -7274,7 +7274,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612231035";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612231040";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7549,6 +7549,12 @@ NOTICES.unshift({id:"pw1223",until:"20270131",when:()=>{try{return !!(G4&&S.g4&&
   b:'<p>이제 <b>발전소</b>를 지어 공장을 더 빨리 돌릴 수 있어요! 발전소마다 좋은 점과 아쉬운 점이 달라요.</p><div id="g4pwtbl"></div>',
   onshow:()=>{try{const el=$("g4pwtbl");if(el)el.innerHTML=g4PwTableHTML().replace(/^<p>[^<]*<\/p>/,"");S.g4.pwTbl=1;S.g4.pwPend=0;save()}catch(e){}},
   go:{t:"🏭 일터 칸 보기",f:()=>{try{TRAYCAT="workN";update()}catch(e){}}}});
+/* 12/23: 쓰레기 민원(h_trash)은 문구대로 "하나 더" 지으면 해결. 민원이 올 때 처리 시설 수를 기억(trBase)하고, 진행 표시에 몇 곳이면 해결인지 보여 줘요.
+   이미 열려 있던 민원은 기억이 없으니 바로 해결로 봐요. 같은 민원은 4달에 한 번까지만. */
+function g4TrBase(){const G=S.g4;if(G.trBase==null)G.trBase=Math.max(0,g4TrashCap()-1);return G.trBase}
+{const it=MW.find(x=>x.id==="h_trash");if(it){it.ok=()=>{try{return !g4TrashLack()||g4TrashCap()>=g4TrBase()+1}catch(e){return false}};
+  it.prog=()=>{try{const c=g4TrashCap(),n=g4TrBase()+1;return "처리 시설 "+c+"곳 / "+n+"곳이면 해결"}catch(e){return ""}};it.goal="재활용 센터나 소각장 하나 더 짓기"}}
+{const _hmT=g4HopeMw;g4HopeMw=function(id,line){try{const G=S.g4;if(id==="h_trash"){if(G.mw.includes(id))return;if(G.trLastM!=null&&S.seasonsTotal-G.trLastM<4)return;G.trLastM=S.seasonsTotal;G.trBase=g4TrashCap()}}catch(e){}return _hmT.apply(this,arguments)}}
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
 })();
