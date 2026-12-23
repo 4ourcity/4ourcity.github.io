@@ -7274,7 +7274,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612231040";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612231050";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7555,6 +7555,18 @@ function g4TrBase(){const G=S.g4;if(G.trBase==null)G.trBase=Math.max(0,g4TrashCa
 {const it=MW.find(x=>x.id==="h_trash");if(it){it.ok=()=>{try{return !g4TrashLack()||g4TrashCap()>=g4TrBase()+1}catch(e){return false}};
   it.prog=()=>{try{const c=g4TrashCap(),n=g4TrBase()+1;return "처리 시설 "+c+"곳 / "+n+"곳이면 해결"}catch(e){return ""}};it.goal="재활용 센터나 소각장 하나 더 짓기"}}
 {const _hmT=g4HopeMw;g4HopeMw=function(id,line){try{const G=S.g4;if(id==="h_trash"){if(G.mw.includes(id))return;if(G.trLastM!=null&&S.seasonsTotal-G.trLastM<4)return;G.trLastM=S.seasonsTotal;G.trBase=g4TrashCap()}}catch(e){}return _hmT.apply(this,arguments)}}
+/* 12/23: 자랑 게시판 첫 주민 1만 명 도시(부 운영자) 소개 — 12/25까지 하루 한 번 */
+NOTICES.unshift({id:"feat1223",daily:true,until:"20261225",when:()=>true,t:"📢 운영자 알림 · 🎉 드디어 주민 1만 명을 넘은 도시가 나타났어요!",
+  b:'<p><b>부 운영자</b> 시장님이 만든 도시예요. 자랑 게시판에 올라온 도시 가운데 <b>처음으로 주민 1만 명</b>을 넘었어요!</p>'+
+    '<div id="featpic4" style="min-height:120px;border-radius:12px;background:#d8e6ee;display:flex;align-items:center;justify-content:center;color:#5d7350;font-size:13px;overflow:hidden">도시 사진을 불러오는 중…</div>'+
+    '<p style="margin-top:10px">🏆 주민이 무려 <b>12,484명</b>! 도시 한가운데에 높은 아파트와 빌딩이 빽빽하게 모여 있고, 강을 따라 바닷가 항구까지 도시가 길게 이어져 있어요. 북쪽 산의 숲도 푸르게 잘 지켰어요.</p>'+
+    '<p>여러분 도시도 1만 명을 넘을 수 있어요! 👉 <b>지금 할 일</b>을 하나씩 따라가며 도시를 키워 보세요. 멋지게 키우면 <b>📸 자랑</b>에 올려 보세요. 다음에는 여러분 도시가 소개될지도 몰라요!</p>',
+  onshow:()=>{const box=$("featpic4");if(!box)return;const id="b-Ve1XfV6RzFfu0S5Wrgvg1CmzQkQ2-20261223";
+    const show=src=>{if(!src){box.textContent="사진은 📸 자랑 게시판에서 볼 수 있어요.";return}box.innerHTML='<img src="'+src+'" alt="부 운영자 시장님의 도시" style="width:100%;display:block;cursor:zoom-in" title="눌러서 크게 보기">';box.querySelector("img").onclick=()=>zoomView(src)};
+    if(BIMG[id])return show(BIMG[id]);let tries=0;
+    const go=()=>{if(!ACCT.db||!ACCT.db.collection){if(++tries<20)return setTimeout(go,500);return show("")}
+      TMO(ACCT.db.collection("boastimg").doc(id).get(),10000).then(d=>{const v=d&&d.exists&&d.data();if(v&&v.img)BIMG[id]=v.img;show(v&&v.img)}).catch(()=>show(""))};go()},
+  go:{t:"📸 자랑 게시판 가기",f:()=>setTimeout(()=>boastOpen(),50)}});
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
 })();
