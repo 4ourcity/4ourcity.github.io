@@ -7274,7 +7274,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612231010";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612231035";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7543,6 +7543,12 @@ function g4PwIntro(){const G=S.g4;G.pwTbl=1;save();try{update()}catch(e){}
 /* 처음 공장을 키운 직후 이어서 안내 */
 {const _fuP=g4FacUp;g4FacUp=function(k){const before=g4PwOpen();const r=_fuP.apply(this,arguments);try{const G=S.g4;if(G4&&G&&!before&&!G.pwTbl&&g4PwOpen()){G.pwPend=1;save()}}catch(e){}return r}}
 setInterval(()=>{try{if(!G4||!S||!S.g4||!g4S3())return;const G=S.g4;if(G.pwTbl||g4Busy()||!g4PwOpen())return;if(G.pwPend){G.pwPend=0;g4PwIntro();return}if(!g4Story())return;g4StoryUse("pw");g4PwIntro()}catch(e){}},1500);
+/* 12/23 ②: 발전소는 3단계(공장이 생긴 뒤) 시장님 모두에게 바로 열고, 공지로 비교표를 한 번씩 보여 줘요(본 사람은 시우 안내 안 나옴) */
+{const _poP=g4PwOpen;g4PwOpen=function(){try{if(G4&&S&&S.g4&&g4S3())return true}catch(e){}return _poP.apply(this,arguments)}}
+NOTICES.unshift({id:"pw1223",until:"20270131",when:()=>{try{return !!(G4&&S.g4&&g4S3())}catch(e){return false}},t:"📢 운영자 알림 · ⚡ 발전소를 지을 수 있어요!",
+  b:'<p>이제 <b>발전소</b>를 지어 공장을 더 빨리 돌릴 수 있어요! 발전소마다 좋은 점과 아쉬운 점이 달라요.</p><div id="g4pwtbl"></div>',
+  onshow:()=>{try{const el=$("g4pwtbl");if(el)el.innerHTML=g4PwTableHTML().replace(/^<p>[^<]*<\/p>/,"");S.g4.pwTbl=1;S.g4.pwPend=0;save()}catch(e){}},
+  go:{t:"🏭 일터 칸 보기",f:()=>{try{TRAYCAT="workN";update()}catch(e){}}}});
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
 })();
