@@ -7274,7 +7274,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612231415";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612241035";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7527,8 +7527,11 @@ function g4CoalNear(x){try{return bList().some(f=>f.type==="coal4"&&!f.building&
   if(isHouse(x)&&g4CoalNear(x))el.insertAdjacentHTML("beforeend",'<div class="fine" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#f3eee6">😷 근처 화력 발전소 때문에 공기가 나빠서 주민들이 불편해해요. (행복 −3)</div>');
   else if(FAC4[x.type]&&!FAC4[x.type].farm&&g4PwUp())el.insertAdjacentHTML("beforeend",'<div class="fine" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#eef4fb">⚡ 발전소 덕분에 한 달에 +'+g4PwUp()+'개 더 만들어요.</div>');
   else if(PW4[x.type])el.insertAdjacentHTML("beforeend",'<div class="fine" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#eef4fb">⚡ 지금 도시의 공장들이 한 달에 +'+g4PwUp()+'개씩 더 만들어요. (발전소를 더 지으면 최대 +'+PWMAX+')</div>')}catch(e){}}}
-/* 화력 발전소 위에 「😷」 */
-{const _loP=g4LogiObjs;g4LogiObjs=function(objs){_loP(objs);try{if(!G4||!S)return;bList().forEach(x=>{if(x.type!=="coal4"||x.building)return;objs.push({depth:x.r+x.c+4.2,box:[x.r+2,x.r+2.05,x.c+2,x.c+2.05],f:()=>{const z=view.z,p=wpos(x.r+1,x.c+1);tag(p.x*z+view.x,(p.y-TW*1.05)*z+view.y,"😷 공기가 나빠요",false)}})})}catch(e){}}}
+/* 화력 발전소 위에 「😷」: 근처(5칸 안)에 집이 있을 때만, 몇 채인지 */
+let COALN={t:0,v:{}};function g4CoalHouses(x){const now=tAnim||performance.now();if(now-COALN.t>1000){COALN={t:now,v:{}};try{const H=bList().filter(h=>isHouse(h)&&!h.building);bList().forEach(f=>{if(f.type==="coal4"&&!f.building)COALN.v[f.k]=H.filter(h=>rdist(f,h.r,h.c)<=RANGE.coal4).length})}catch(e){}}return COALN.v[x.k]||0}
+{const _loP=g4LogiObjs;g4LogiObjs=function(objs){_loP(objs);try{if(!G4||!S)return;bList().forEach(x=>{if(x.type!=="coal4"||x.building)return;const n=g4CoalHouses(x);if(!n)return;objs.push({depth:x.r+x.c+4.2,box:[x.r+2,x.r+2.05,x.c+2,x.c+2.05],f:()=>{const z=view.z,p=wpos(x.r+1,x.c+1);tag(p.x*z+view.x,(p.y-TW*1.05)*z+view.y,"😷 근처 집 "+n+"채가 불편해요",false)}})})}catch(e){}}}
+{const _siC=showInfo;showInfo=function(x){_siC.apply(this,arguments);try{if(!G4||!x||x.type!=="coal4"||x.building)return;const el=$("info");if(!el||el.hidden)return;const n=g4CoalHouses(x);
+  el.insertAdjacentHTML("beforeend",n?'<div class="fine" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#fbeee6">😷 근처(5칸 안) 집 <b>'+n+'채</b>가 공기가 나빠서 불편해해요.<br>👉 집에서 <b>6칸 넘게 떨어진 곳</b>으로 옮기면 해결돼요.</div>':'<div class="fine" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#eaf5ea">✅ 근처에 집이 없어서 공기 때문에 불편한 주민이 없어요.</div>')}catch(e){}}}
 /* 비교표 */
 function g4PwTableHTML(){const th='style="padding:6px 4px;border-bottom:1px solid #e3dccb;text-align:center"',td='style="padding:7px 4px;border-bottom:1px solid #eee;text-align:center;font-size:14px;line-height:1.45"';
   const tl='style="padding:7px 6px;border-bottom:1px solid #eee;text-align:center;font-size:14px;white-space:nowrap"';const im=n=>'<img src="assets/'+n+'.webp" alt="" style="height:54px;max-width:100%;display:block;margin:0 auto 2px">';
