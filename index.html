@@ -7274,7 +7274,7 @@ try{const w=MW.find(x=>x.id==="l3");if(w){w.text="우리 도시가 얼마나 커
   return Object.assign({},r,{say:w.nm+"의 부탁: "+(w.goal||w.text)+(pg?" (지금 "+pg+")":"")+(L.length>1?" · 남은 부탁 "+L.length+"개":"")+". 「📮 민원함」에서 자세히 볼 수 있어요."})}catch(e){}return r}}
 /* ===== 12/10: 새 버전 알림 — 5분마다 version.json(GitHub, Firebase 한도 안 씀)을 확인해서
    새 버전이면 위에 띠를 띄우고, 아이가 안 누르면 한가할 때 저장하고 알아서 새로 고침해요 ===== */
-const G4BUILD="202612241035";let G4NEWV=null,G4LASTIN=Date.now();
+const G4BUILD="202612241245";let G4NEWV=null,G4LASTIN=Date.now();
 ["pointerdown","keydown","wheel"].forEach(ev=>document.addEventListener(ev,()=>{G4LASTIN=Date.now()},true));
 let G4VERAT=0;function g4VerCheck(force){if(!G4||/^__/.test(G4BUILD)||G4NEWV)return;if(!force&&Date.now()-G4VERAT<300000)return;G4VERAT=Date.now();fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==G4BUILD&&j.v>G4BUILD){G4NEWV=j;g4VerBar()}}).catch(()=>{})}
 function g4VerBar(){if($("g4verbar"))return;const d=document.createElement("div");d.id="g4verbar";
@@ -7577,6 +7577,27 @@ function g4GateSync(){try{const s=G4&&S&&g4S8();if(!s||!s.gate||s.festOn)return;
 {const _gcG=g4GateConn;g4GateConn=function(){g4GateSync();return _gcG.apply(this,arguments)}}
 {const _mtG=moveTo;moveTo=function(){const r=_mtG.apply(this,arguments);g4GateSync();return r}}
 setInterval(g4GateSync,2000);
+/* 12/24: 「길이 또 막혀요」(h_traf) 민원을 작은 사건처럼 — 도시 문제를 마친 뒤 달이 바뀔 때 막힌 길이 있으면 가장 막힌 한 곳에만 🚗 아이콘(S.g4.tj).
+   아이콘을 누르면 길 넓히기·버스·신호등 카드, 그 자리가 안 막히면 해결(💰30). 3달에 한 번까지. 열려 있던 h_traf 민원은 해결로 처리. */
+const TJM=30;let TJTAG=null;
+function g4TjOk(){try{const G=S.g4;return !!(G4&&G&&G.s6doneM!=null&&S.seasonsTotal>G.s6doneM)}catch(e){return false}}
+function g4TjAt(){const t=S.g4.tj;return t?t.k.split(",").map(Number):null}
+function g4TjCard(){const t=S.g4&&S.g4.tj;if(!t)return;const [r,c]=g4TjAt();try{centerOn(r,c);clampView()}catch(e){}
+  const look=()=>{try{centerOn(r,c);clampView()}catch(e){}};
+  const O=TRAFO.map((o,i)=>Object.assign({},o,{f:()=>{setTool(["wide6","bus6","sig6"][i]);look();if(i===0)setTimeout(()=>{try{g4WideAsk(r,c)}catch(e){}},300)}}));
+  g4S6Cards("🚗 이 길이 꽉 막혔어요!","주민이 늘어서 이 길에 차가 너무 많아요. 어떤 방법으로 뚫어 볼까요? <b>여러 방법을 함께 써도 돼요.</b>",O,"🚗 아이콘이 있는 길이 더 이상 막히지 않으면 해결돼요.")}
+{const _hmJ=g4HopeMw;g4HopeMw=function(id){if(id==="h_traf")return;return _hmJ.apply(this,arguments)}}
+{const _gmJ=g4Month;g4Month=function(){const r=_gmJ.apply(this,arguments);try{const G=S.g4;if(!g4TjOk()||G.tj)return r;if(G.tjLast!=null&&S.seasonsTotal-G.tjLast<3)return r;REDC=0;TRAFC=0;const RD=g4Red();if(RD.length<3)return r;
+  const R=g4TrafRaw();let best=RD[0],bv=-1;RD.forEach(k=>{const v=g4TrafEff(k,R[k]||0);if(v>bv){bv=v;best=k}});G.tj={k:best,m:S.seasonsTotal};save();
+  const [a,b]=best.split(",").map(Number),d=g4Dong(a,b);g4Hope(["시장님! "+(d?d.nm+" ":"")+"길 한 곳이 꽉 막혔어요! 🚗 아이콘이 있는 곳을 눌러서 길을 뚫어 주세요."],()=>{try{centerOn(a,b);clampView()}catch(e){}},()=>!!S.g4.tj)}catch(e){}return r}}
+setInterval(()=>{try{if(!G4||!S||!S.g4)return;const G=S.g4;
+  if(G.mw&&G.mw.includes("h_traf")){const w=MW.find(x=>x.id==="h_traf");if(w&&$("veil").hidden&&$("elder").hidden)g4MwDone(w);else if(!w)G.mw=G.mw.filter(x=>x!=="h_traf")}
+  if(!G.tj)return;if(!S.roads||!S.roads[G.tj.k]){delete G.tj;save();return}REDC=0;TRAFC=0;if(g4Red().includes(G.tj.k))return;
+  const [a,b]=g4TjAt();delete G.tj;G.tjLast=S.seasonsTotal;if(!DEVM)S.money+=TJM;sfx("good");floats.push({r:a,c:b,txt:"🚗 길이 뚫렸어요!",t0:tAnim});toast("🚗 막힌 길이 뚫렸어요! 돈 +"+TJM);save();update()}catch(e){}},2000);
+{const _loJ=g4LogiObjs;g4LogiObjs=function(objs){_loJ(objs);TJTAG=null;try{if(!G4||!S||!S.g4||!S.g4.tj)return;const [r,c]=g4TjAt();objs.push({depth:10000,box:[r,r+.01,c,c+.01],f:()=>{const z=view.z,q=wpos(r+.5,c+.5),x=q.x*z+view.x,y=q.y*z+view.y-(70+6*Math.sin(performance.now()/220))*z;
+  ctx.save();ctx.fillStyle="rgba(230,55,45,"+(.45+.15*Math.sin(performance.now()/200))+")";const a=TW/2*z,b=TH/2*z,p=wpos(r,c);diamondPath(p.x*z+view.x,p.y*z+view.y+b,a*1.25,b*1.25);ctx.fill();ctx.restore();
+  tag(x,y,"🚗 꽉 막혔어요! 눌러 보세요",true);ctx.font="700 "+(COARSE?15:13)+"px "+FONT;const w=ctx.measureText("🚗 꽉 막혔어요! 눌러 보세요").width+(COARSE?22:16),h=COARSE?30:24;TJTAG={x0:x-w/2-6,y0:y-h-6,x1:x+w/2+6,y1:y+6}}})}catch(e){}}}
+{const _taJ=tapAt;tapAt=function(x,y){try{if(G4&&!tool&&TJTAG&&x>=TJTAG.x0&&x<=TJTAG.x1&&y>=TJTAG.y0&&y<=TJTAG.y1){sfx("click");g4TjCard();return}}catch(e){}return _taJ.apply(this,arguments)}}
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
 })();
